@@ -67,11 +67,16 @@ func run()->void:
 	check(str(plan._cost_label.text).contains("8 ДРЕВЕСИНЫ"),"gate costs eight wood")
 	check(is_instance_valid(plan._selector.find_child("ExactGate3DPreview",true,false)),"gate slot shows its own 3D preview")
 	plan._move_carousel(1); await process_frame
-	check(str(plan._carousel_name.text)=="АМБАР","fourth slot keeps a future name")
+	check(str(plan._carousel_name.text)=="БАШНЯ ЛУЧНИКА","fourth slot is the archer tower")
+	check(bool(plan._current_building().get("ready",false)),"tower is buildable")
+	check(str(plan._cost_label.text).contains("30 ДРЕВЕСИНЫ"),"tower costs thirty wood")
+	check(is_instance_valid(plan._selector.find_child("ExactTower3DPreview",true,false)),"tower slot shows its own 3D preview")
+	plan._move_carousel(1); await process_frame
+	check(str(plan._carousel_name.text)=="АМБАР","fifth slot keeps a future name")
 	check(not bool(plan._current_building().get("ready",false)),"empty slot is not buildable")
 	plan._choose_current_building(); await process_frame
 	check(not plan.placing,"empty slot does not start placement")
-	plan._move_carousel(-1); plan._move_carousel(-1); plan._move_carousel(-1); await process_frame
+	plan._move_carousel(-1); plan._move_carousel(-1); plan._move_carousel(-1); plan._move_carousel(-1); await process_frame
 	check(plan._carousel_index==0 and str(plan._carousel_name.text)=="КИБИТКА","carousel returns to the hut")
 	plan._move_carousel(-1); await process_frame
 	check(plan._carousel_index==plan._building_catalog.size()-1,"left arrow wraps to the last slot")
@@ -231,5 +236,29 @@ func run()->void:
 	check(fence_hp-float(fence_built.snapshot().hp)<2.0,"fence also resists the sword")
 	fence_built.call("apply_explosion",{"position":fence_built.global_position+Vector3(0.0,1.0,0.0),"power":40.0,"radius":3.0,"event_id":"castletest"})
 	check(bool(fence_built.snapshot().destroyed),"explosion destroys the fence at once")
+	# Сторожевая башня: 30 дерева, сруб с площадкой и подъём по наружной лестнице.
+	check(resources.add_resource("wood",30),"seed tower wood")
+	plan._carousel_index=3; plan._refresh_carousel_card(); plan._refresh_selector()
+	plan._choose_current_building(); await process_frame
+	check(plan.placing,"tower starts placement")
+	check(plan._placement_shape.size==Vector3(3.8,5.4,3.8),"tower uses its own placement volume")
+	var tower_at:=Transform3D.IDENTITY
+	for offset:Vector3 in [Vector3(0.0,0.0,-12.0),Vector3(12.0,0.0,0.0),Vector3(-12.0,0.0,0.0),Vector3(0.0,0.0,14.0)]:
+		var spot:=Transform3D(Basis.IDENTITY,chosen.origin+offset)
+		if str(plan._placement_reason(spot)).is_empty(): tower_at=spot; break
+	check(tower_at!=Transform3D.IDENTITY,"free spot for the tower found")
+	plan._candidate=tower_at; plan._confirm(); await process_frame
+	check(resources.count("wood")==0,"tower costs thirty wood once")
+	var tower:Node=plan.huts[plan.huts.size()-1]
+	for i in 6: tower._physics_process(1.0)
+	check(bool(tower.snapshot().complete),"tower completes in bounded build")
+	check(int(tower.snapshot().pieces)>50,"tower is a full log structure")
+	# Лестница поднимает героя на площадку.
+	player.global_position=tower.to_global(Vector3(1.85,0.1,0.0))
+	tower.set("_climbing",true)
+	Input.action_press("preview_move_forward")
+	for i in 12: tower.call("climb_assist",player,0.1)
+	Input.action_release("preview_move_forward")
+	check(player.global_position.y>2.0,"tower ladder lifts the hero")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)

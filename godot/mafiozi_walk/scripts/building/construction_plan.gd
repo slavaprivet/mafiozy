@@ -5,10 +5,13 @@ const WoodFence = preload("res://scripts/building/player_wood_fence.gd")
 const WoodFencePreview3D = preload("res://scripts/building/wood_fence_preview_3d.gd")
 const WoodGate = preload("res://scripts/building/player_wood_gate.gd")
 const WoodGatePreview3D = preload("res://scripts/building/wood_gate_preview_3d.gd")
+const WoodTower = preload("res://scripts/building/player_wood_tower.gd")
+const WoodTowerPreview3D = preload("res://scripts/building/wood_tower_preview_3d.gd")
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
 const FENCE_COST := 5
 const GATE_COST := 8
+const TOWER_COST := 30
 const CASTLE_MARGIN := 20.0
 const BUILDING_CATALOG := [
 	{
@@ -30,6 +33,12 @@ const BUILDING_CATALOG := [
 		"footprint":Vector3(2.9,2.5,0.62), "snap_width":2.6
 	},
 	{
+		"id":"wood_tower", "title":"БАШНЯ ЛУЧНИКА",
+		"description":"Сруб с площадкой · 5.2 м\nЛестница снаружи: W — залезть\nСтреляй сверху через перила",
+		"resource":"wood", "cost":TOWER_COST, "preview":"wood_tower", "ready":true,
+		"footprint":Vector3(3.8,5.4,3.8), "snap_width":3.2
+	},
+	{
 		"id":"barn", "title":"АМБАР",
 		"description":"Слот свободен\nМодель и фото добавим позже",
 		"resource":"wood", "cost":25, "preview":"", "ready":false
@@ -43,11 +52,6 @@ const BUILDING_CATALOG := [
 		"id":"house", "title":"ДОМ",
 		"description":"Слот свободен\nМодель и фото добавим позже",
 		"resource":"wood", "cost":40, "preview":"", "ready":false
-	},
-	{
-		"id":"watchtower", "title":"СТОРОЖЕВАЯ БАШНЯ",
-		"description":"Слот свободен\nМодель и фото добавим позже",
-		"resource":"wood", "cost":50, "preview":"", "ready":false
 	}
 ]
 const RESOURCE_TITLES := {"wood":"ДРЕВЕСИНА", "stone":"КАМЕНЬ", "iron":"ЖЕЛЕЗО"}
@@ -300,6 +304,7 @@ func _confirm() -> void:
 	if not bool(inventory.call("spend_resource","wood",cost)):
 		_notice("Не хватает древесины",false); return
 	var building:=_make_building(str(item.get("id","")))
+	if building.has_method("bind_player"): building.call("bind_player",player)
 	building.name="PlayerBuild_%d"%huts.size(); scene.add_child(building)
 	var result:Dictionary=building.install(_candidate)
 	if not bool(result.get("ok",false)):
@@ -322,6 +327,7 @@ func _confirm() -> void:
 func _make_building(id: String) -> Node3D:
 	if id=="wood_fence": return WoodFence.new() as Node3D
 	if id=="wood_gate": return WoodGate.new() as Node3D
+	if id=="wood_tower": return WoodTower.new() as Node3D
 	return WoodHut.new() as Node3D
 
 func _notice(value:String,positive:bool)->void:
@@ -342,6 +348,7 @@ func _rebuild_ghost(item: Dictionary) -> void:
 	var specs:Array=WoodHut.specification()
 	if str(item.get("id",""))=="wood_fence": specs=WoodFence.ghost_specification()
 	elif str(item.get("id",""))=="wood_gate": specs=WoodGate.ghost_specification()
+	elif str(item.get("id",""))=="wood_tower": specs=WoodTower.ghost_specification()
 	_ghost_mm.instance_count=specs.size()
 	for i in specs.size():
 		var piece:Dictionary=specs[i]
@@ -458,6 +465,8 @@ func _refresh_carousel_card()->void:
 		var fence_preview:=WoodFencePreview3D.new(); fence_preview.name="ExactFence3DPreview"; _carousel_preview.add_child(fence_preview)
 	elif str(item.get("preview",""))=="wood_gate":
 		var gate_preview:=WoodGatePreview3D.new(); gate_preview.name="ExactGate3DPreview"; _carousel_preview.add_child(gate_preview)
+	elif str(item.get("preview",""))=="wood_tower":
+		var tower_preview:=WoodTowerPreview3D.new(); tower_preview.name="ExactTower3DPreview"; _carousel_preview.add_child(tower_preview)
 	else:
 		# Пустой слот: фото и модель появятся, когда постройка будет придумана.
 		var column:=VBoxContainer.new(); column.alignment=BoxContainer.ALIGNMENT_CENTER
