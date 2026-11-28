@@ -1,0 +1,245 @@
+extends Node3D
+## Деревянные ворота: два столба, перекладина и две створки с раскосами.
+##
+## Ширина 3.2 м — встают в проём между секциями забора (2.6 м) и читаются как
+## вход во двор. Створки ходят на петлях вокруг столбов и открываются по E через
+## общий обработчик подсказок мира (тот же, что у замковых ворот).
+
+const BUILD_SECONDS := 3.2
+const PIECE_HP := 38.0
+const GATE_WIDTH := 2.6
+const SWING_SECONDS := 0.55
+const OPEN_ANGLE := 1.62
+
+var _pieces: Array[Dictionary] = []
+var _hp: PackedFloat32Array
+var _multimeshes: Dictionary = {}
+var _piece_slots: Array[Dictionary] = []
+var _base: Array[Transform3D] = []
+var _base_rotation: Array[Basis] = []
+var _leaf_side: Array[int] = []
+var _body: StaticBody3D
+var _shapes: Array[CollisionShape3D] = []
+var _build_clock := 0.0
+var _complete := false
+var _open := false
+var _swing := 0.0
+var _post_material: StandardMaterial3D
+var _plank_material: StandardMaterial3D
+var _beam_material: StandardMaterial3D
+
+
+static func specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var half := GATE_WIDTH * 0.5
+	# Габарит как у секции забора: 2.6 м в ширину и ~1.9 м по столбам.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"post","p":Vector3(side * half,0.95,0.0),"s":Vector3(0.28,1.9,0.28)})
+	result.append({"kind":"beam","p":Vector3(0.0,1.72,0.0),"s":Vector3(GATE_WIDTH + 0.3,0.20,0.20)})
+	result.append({"kind":"beam","p":Vector3(0.0,1.88,0.0),"s":Vector3(GATE_WIDTH + 0.1,0.10,0.10)})
+	# Две створки: доски, две перекладины и раскос.
+	for side: float in [-1.0,1.0]:
+		for index in 5:
+			var x: float = side * (0.12 + index * 0.25)
+			result.append({"kind":"plank","p":Vector3(x,0.85,0.0),"s":Vector3(0.22,1.42,0.06)})
+		for y: float in [0.35,1.35]:
+			result.append({"kind":"beam","p":Vector3(side * 0.65,y,-0.07),"s":Vector3(1.15,0.12,0.06)})
+		result.append({"kind":"plank","p":Vector3(side * 0.65,0.85,-0.08),"s":Vector3(1.25,0.11,0.05),"r":Vector3(0.0,0.0,side * 0.55)})
+	return result
+
+
+static func ghost_specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for piece in specification():
+		result.append({"p":piece.p,"s":piece.s,"r":piece.get("r",Vector3.ZERO)})
+	return result
+
+
+static func footprint() -> Vector3:
+	return Vector3(GATE_WIDTH + 0.3,2.05,0.62)
+
+
+static func target_transform(piece: Dictionary) -> Transform3D:
+	var basis := Basis.from_euler(piece.get("r",Vector3.ZERO)).scaled_local(piece.s)
+	return Transform3D(basis,piece.p)
+
+
+func install(at: Transform3D) -> Dictionary:
+	global_transform = at
+	_pieces = specification(); _hp.resize(_pieces.size())
+	_post_material = _material(Color("6f4526"),0.88)
+	_plank_material = _material(Color("9a6034"),0.86)
+	_beam_material = _material(Color("7d4d2b"),0.9)
+	_create_multimesh("post",_post_mesh()); _create_multimesh("plank",_box_mesh(_plank_material)); _create_multimesh("beam",_box_mesh(_beam_material))
+	_body = StaticBody3D.new(); _body.collision_layer = 1; _body.collision_mask = 1
+	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
+	add_to_group("player_wood_hut_destructible")
+	add_to_group("player_wood_gate")
+	var counts := {"post":0,"plank":0,"beam":0}
+	for i in _pieces.size():
+		var piece := _pieces[i]; var kind := str(piece.get("kind","plank")); var slot := int(counts[kind]); counts[kind] = slot + 1
+		var base := target_transform(piece); var rotation := Basis.from_euler(piece.get("r",Vector3.ZERO))
+		_piece_slots.append({"kind":kind,"slot":slot}); _base.append(base); _base_rotation.append(rotation)
+		_leaf_side.append(_side_of(piece))
+		_hp[i] = PIECE_HP
+		var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
+		shape.shape = box; shape.transform = Transform3D(rotation,piece.p); shape.disabled = true
+		_body.add_child(shape); _shapes.append(shape)
+	for kind: String in ["post","plank","beam"]: (_multimeshes[kind] as MultiMesh).instance_count = int(counts[kind])
+	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
+	set_physics_process(true)
+	return {"ok":true,"pieces":_pieces.size(),"build_seconds":BUILD_SECONDS}
+
+
+## Створки — всё, что висит вдали от оси: столбы и перекладины остаются на месте.
+func _side_of(piece: Dictionary) -> int:
+	if str(piece.get("kind","")) == "post": return 0
+	var x := float(piece.p.x)
+	if absf(x) < 0.05: return 0
+	return 1 if x > 0.0 else -1
+
+
+func _material(color: Color, roughness: float) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new(); material.albedo_color = color; material.roughness = roughness; return material
+
+
+func _post_mesh() -> CylinderMesh:
+	var mesh := CylinderMesh.new(); mesh.height = 1.0; mesh.top_radius = 0.5; mesh.bottom_radius = 0.5
+	mesh.radial_segments = 9; mesh.rings = 1; mesh.material = _post_material; return mesh
+
+
+func _box_mesh(material: Material) -> BoxMesh:
+	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh
+
+
+func _mesh_for(kind: String) -> Mesh:
+	if kind == "post": return _post_mesh()
+	if kind == "beam": return _box_mesh(_beam_material)
+	return _box_mesh(_plank_material)
+
+
+func _create_multimesh(kind: String, mesh: Mesh) -> void:
+	var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D; multimesh.mesh = mesh
+	var visual := MultiMeshInstance3D.new(); visual.name = kind.capitalize() + "Batch"; visual.multimesh = multimesh
+	_multimeshes[kind] = multimesh; add_child(visual)
+
+
+func _start_transform(index: int, piece: Dictionary) -> Transform3D:
+	var target := target_transform(piece)
+	target.origin += Vector3(0.0,-2.2 - float(index % 4) * 0.3,0.0)
+	return target
+
+
+func _set_piece_transform(index: int, value: Transform3D) -> void:
+	var mapping: Dictionary = _piece_slots[index]
+	(_multimeshes[str(mapping.kind)] as MultiMesh).set_instance_transform(int(mapping.slot),value)
+
+
+func _physics_process(delta: float) -> void:
+	if _complete: return
+	_build_clock = minf(BUILD_SECONDS,_build_clock + delta)
+	for i in _pieces.size():
+		var delay := float(i) / maxf(1.0,float(_pieces.size())) * 1.6
+		var t := clampf((_build_clock - delay) / 1.4,0.0,1.0); t = t * t * (3.0 - 2.0 * t)
+		_set_piece_transform(i,_start_transform(i,_pieces[i]).interpolate_with(_base[i],t))
+	if _build_clock >= BUILD_SECONDS:
+		_complete = true
+		for i in _pieces.size(): _set_piece_transform(i,_base[i])
+		for shape in _shapes: shape.set_deferred("disabled",false)
+		set_physics_process(false)
+
+
+# --- створки -------------------------------------------------------------
+
+func action() -> Dictionary:
+	if not _complete: return {}
+	return {"owner":"gate","key":"E",
+		"label":"Открыть ворота" if not _open else "Закрыть ворота",
+		"world":global_position + Vector3.UP * 2.5}
+
+func is_open() -> bool:
+	return _open
+
+func toggle() -> bool:
+	if not _complete: return false
+	# Пока створки не дошли до крайнего положения, второй раз не дёргаем.
+	if not is_equal_approx(_swing,1.0 if _open else 0.0): return false
+	_open = not _open
+	set_process(true)
+	return true
+
+func _process(delta: float) -> void:
+	var target := 1.0 if _open else 0.0
+	_swing = move_toward(_swing,target,delta / SWING_SECONDS)
+	_apply_swing(_swing)
+	if is_equal_approx(_swing,target): set_process(false)
+
+
+func _apply_swing(value: float) -> void:
+	for i in _pieces.size():
+		var side := _leaf_side[i]
+		if side == 0: continue
+		var pivot := Vector3(side * GATE_WIDTH * 0.5,0.0,0.0)
+		var basis := Basis(Vector3.UP,side * value * OPEN_ANGLE)
+		var origin := pivot + basis * (_base[i].origin - pivot)
+		_set_piece_transform(i,Transform3D(basis * _base[i].basis,origin))
+		if _hp[i] > 0.0:
+			_shapes[i].transform = Transform3D(basis * _base_rotation[i],origin)
+
+
+# --- урон ----------------------------------------------------------------
+
+func apply_melee_hit(_collider: Node, point: Vector3, speed: float, _impulse: Vector3, weapon_id: String = "sword") -> Dictionary:
+	if not _complete: return {"ok":false,"reason":"building"}
+	var local := to_local(point); var best := -1; var distance := INF
+	for i in _pieces.size():
+		if _hp[i] <= 0.0: continue
+		var d: float = local.distance_squared_to(_pieces[i].p)
+		if d < distance: distance = d; best = i
+	if best < 0: return {"ok":false,"reason":"empty"}
+	var multiplier := 1.55 if weapon_id == "axe" else 1.25 if weapon_id == "hatchet" else 0.55 if weapon_id == "sledge" else 0.28 if weapon_id == "mace" else 0.14
+	var damage := clampf(speed * 5.0 * multiplier,1.0,26.0); _hp[best] = maxf(0.0,_hp[best] - damage)
+	if _hp[best] <= 0.0: _break_piece(best,point,1.8)
+	return {"ok":true,"damage":damage,"piece":best,"destroyed":_hp[best] <= 0.0}
+
+
+func apply_explosion(event: Dictionary) -> Dictionary:
+	if not _complete: return {"ok":false,"reason":"building","detached":0}
+	var world_point: Vector3 = event.get("position",global_position)
+	var local_point := to_local(world_point)
+	var radius := maxf(0.35,float(event.get("radius",1.0)))
+	var power := maxf(0.0,float(event.get("power",0.0)))
+	var direct: Array[int] = []
+	for i in _pieces.size():
+		if _hp[i] <= 0.0: continue
+		var distance := local_point.distance_to(_pieces[i].p)
+		if distance > radius: continue
+		var falloff := 1.0 - distance / maxf(radius,0.001)
+		_hp[i] = maxf(0.0,_hp[i] - power * (0.5 + 0.7 * falloff))
+		if _hp[i] <= 0.0: direct.append(i)
+	for index: int in direct: _break_piece(index,world_point,clampf(power / 38.0,1.5,6.5))
+	return {"ok":not direct.is_empty(),"detached":direct.size(),"queued":0,"event_id":str(event.get("event_id",""))}
+
+
+func _break_piece(index: int, world_point: Vector3, force: float = 2.0) -> void:
+	_shapes[index].set_deferred("disabled",true)
+	_set_piece_transform(index,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001),Vector3(0,-1000,0)))
+	var piece := _pieces[index]; var kind := str(piece.get("kind","plank"))
+	var debris := RigidBody3D.new(); debris.mass = 4.0; debris.collision_layer = 1; debris.collision_mask = 1
+	var box := BoxShape3D.new(); box.size = piece.s
+	var collision := CollisionShape3D.new(); collision.shape = box; debris.add_child(collision)
+	var mesh_instance := MeshInstance3D.new(); mesh_instance.mesh = _mesh_for(kind)
+	mesh_instance.transform = Transform3D(_base_rotation[index],Vector3.ZERO); debris.add_child(mesh_instance)
+	get_parent().add_child(debris); debris.global_transform = Transform3D(_base_rotation[index],to_global(piece.p))
+	var away := debris.global_position - world_point
+	if away.length_squared() < 0.01: away = Vector3.UP
+	debris.apply_central_impulse(away.normalized() * force + Vector3.UP * (0.6 + force * 0.3))
+	debris.apply_torque_impulse(Vector3(randf_range(-1.0,1.0),randf_range(-1.0,1.0),randf_range(-1.0,1.0)) * force * 0.5)
+	get_tree().create_timer(12.0).timeout.connect(debris.queue_free)
+
+
+func snapshot() -> Dictionary:
+	var alive := 0
+	for value in _hp:
+		if value > 0.0: alive += 1
+	return {"complete":_complete,"build_clock":_build_clock,"pieces":_pieces.size(),"alive":alive,"open":_open,"draw_batches":_multimeshes.size()}

@@ -62,11 +62,16 @@ func run()->void:
 	check(str(plan._cost_label.text).contains("5 ДРЕВЕСИНЫ"),"fence costs five wood")
 	check(is_instance_valid(plan._selector.find_child("ExactFence3DPreview",true,false)),"fence slot shows its own 3D preview")
 	plan._move_carousel(1); await process_frame
-	check(str(plan._carousel_name.text)=="АМБАР","third slot keeps a future name")
+	check(str(plan._carousel_name.text)=="ДЕРЕВЯННЫЕ ВОРОТА","third slot is the wooden gate")
+	check(bool(plan._current_building().get("ready",false)),"gate is buildable")
+	check(str(plan._cost_label.text).contains("8 ДРЕВЕСИНЫ"),"gate costs eight wood")
+	check(is_instance_valid(plan._selector.find_child("ExactGate3DPreview",true,false)),"gate slot shows its own 3D preview")
+	plan._move_carousel(1); await process_frame
+	check(str(plan._carousel_name.text)=="АМБАР","fourth slot keeps a future name")
 	check(not bool(plan._current_building().get("ready",false)),"empty slot is not buildable")
 	plan._choose_current_building(); await process_frame
 	check(not plan.placing,"empty slot does not start placement")
-	plan._move_carousel(-1); plan._move_carousel(-1); await process_frame
+	plan._move_carousel(-1); plan._move_carousel(-1); plan._move_carousel(-1); await process_frame
 	check(plan._carousel_index==0 and str(plan._carousel_name.text)=="КИБИТКА","carousel returns to the hut")
 	plan._move_carousel(-1); await process_frame
 	check(plan._carousel_index==plan._building_catalog.size()-1,"left arrow wraps to the last slot")
@@ -155,5 +160,40 @@ func run()->void:
 	check(not plan.placing,"chain closes when the wood runs out")
 	check(plan.huts.size()==4,"second chained section is built")
 	check(resources.count("wood")==0,"all ten wood spent")
+	# Ворота: третий слот, 8 дерева, створки открываются по E.
+	check(resources.add_resource("wood",8),"seed gate wood")
+	plan._carousel_index=2; plan._refresh_carousel_card(); plan._refresh_selector()
+	plan._choose_current_building(); await process_frame
+	check(plan.placing,"gate starts placement")
+	check(plan._placement_shape.size==Vector3(2.9,2.05,0.62),"gate uses its own placement volume")
+	var gate_at:=Transform3D.IDENTITY
+	for offset:Vector3 in [Vector3(0.0,0.0,-10.0),Vector3(10.0,0.0,0.0),Vector3(-10.0,0.0,0.0),Vector3(0.0,0.0,12.0)]:
+		var spot:=Transform3D(Basis.IDENTITY,chosen.origin+offset)
+		if str(plan._placement_reason(spot)).is_empty(): gate_at=spot; break
+	check(gate_at!=Transform3D.IDENTITY,"free spot for the gate found")
+	plan._candidate=gate_at; plan._confirm(); await process_frame
+	check(resources.count("wood")==0,"gate costs eight wood once")
+	check(plan.huts.size()==5,"gate is appended to the build list")
+	var gate:Node=plan.huts[4]
+	for i in 4: gate._physics_process(1.0)
+	check(bool(gate.snapshot().complete),"gate completes in bounded build")
+	check(int(gate.snapshot().pieces)>18,"gate is a full two-leaf assembly")
+	check(gate.has_method("action") and gate.has_method("toggle"),"gate exposes the E interaction")
+	player._free_mouse_look=true
+	player.global_position=gate.global_position+Vector3(0.0,0.1,2.4)
+	await process_frame
+	var gate_prompt:Dictionary=scene._current_door_action()
+	check(str(gate_prompt.get("owner",""))=="gate","world prompt points at the player gate")
+	check(str(gate_prompt.get("key",""))=="E","gate prompt uses E")
+	var e_key:=InputEventKey.new(); e_key.pressed=true; e_key.physical_keycode=KEY_E; e_key.keycode=KEY_E
+	player._free_mouse_look=true
+	scene._unhandled_input(e_key)
+	await process_frame
+	check(bool(gate.is_open()),"E opens the gate")
+	gate._process(1.0)
+	check(bool(gate.snapshot().open),"gate reports the open state")
+	player._free_mouse_look=true
+	scene._unhandled_input(e_key); await process_frame
+	check(not bool(gate.is_open()),"E closes the gate again")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)

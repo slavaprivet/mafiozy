@@ -3,9 +3,12 @@ const WoodHut = preload("res://scripts/building/player_wood_hut.gd")
 const WoodHutPreview3D = preload("res://scripts/building/wood_hut_preview_3d.gd")
 const WoodFence = preload("res://scripts/building/player_wood_fence.gd")
 const WoodFencePreview3D = preload("res://scripts/building/wood_fence_preview_3d.gd")
+const WoodGate = preload("res://scripts/building/player_wood_gate.gd")
+const WoodGatePreview3D = preload("res://scripts/building/wood_gate_preview_3d.gd")
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
 const FENCE_COST := 5
+const GATE_COST := 8
 const CASTLE_MARGIN := 20.0
 const BUILDING_CATALOG := [
 	{
@@ -19,6 +22,12 @@ const BUILDING_CATALOG := [
 		"description":"Секция палисада · 2.6 м\nТочёные брёвна с конусами\nСтавится встык к другим",
 		"resource":"wood", "cost":FENCE_COST, "preview":"wood_fence", "ready":true,
 		"footprint":Vector3(2.8,1.95,0.62)
+	},
+	{
+		"id":"wood_gate", "title":"ДЕРЕВЯННЫЕ ВОРОТА",
+		"description":"Створки с раскосами · 2.6 м\nСтолбы и перекладина\nОткрываются по E",
+		"resource":"wood", "cost":GATE_COST, "preview":"wood_gate", "ready":true,
+		"footprint":Vector3(2.9,2.05,0.62)
 	},
 	{
 		"id":"barn", "title":"АМБАР",
@@ -275,6 +284,7 @@ func _confirm() -> void:
 
 func _make_building(id: String) -> Node3D:
 	if id=="wood_fence": return WoodFence.new() as Node3D
+	if id=="wood_gate": return WoodGate.new() as Node3D
 	return WoodHut.new() as Node3D
 
 func _notice(value:String,positive:bool)->void:
@@ -294,6 +304,7 @@ func _rebuild_ghost(item: Dictionary) -> void:
 	if not is_instance_valid(_ghost_mm): return
 	var specs:Array=WoodHut.specification()
 	if str(item.get("id",""))=="wood_fence": specs=WoodFence.ghost_specification()
+	elif str(item.get("id",""))=="wood_gate": specs=WoodGate.ghost_specification()
 	_ghost_mm.instance_count=specs.size()
 	for i in specs.size():
 		var piece:Dictionary=specs[i]
@@ -408,6 +419,8 @@ func _refresh_carousel_card()->void:
 		var preview:=WoodHutPreview3D.new(); preview.name="ExactHut3DPreview"; _carousel_preview.add_child(preview)
 	elif str(item.get("preview",""))=="wood_fence":
 		var fence_preview:=WoodFencePreview3D.new(); fence_preview.name="ExactFence3DPreview"; _carousel_preview.add_child(fence_preview)
+	elif str(item.get("preview",""))=="wood_gate":
+		var gate_preview:=WoodGatePreview3D.new(); gate_preview.name="ExactGate3DPreview"; _carousel_preview.add_child(gate_preview)
 	else:
 		# Пустой слот: фото и модель появятся, когда постройка будет придумана.
 		var column:=VBoxContainer.new(); column.alignment=BoxContainer.ALIGNMENT_CENTER

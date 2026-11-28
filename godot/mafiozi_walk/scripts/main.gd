@@ -1365,6 +1365,12 @@ func _current_door_action() -> Dictionary:
 	if is_instance_valid(preview_battlefield_props):
 		var log_action: Dictionary=preview_battlefield_props.tree_log_action(_player.global_position)
 		if not log_action.is_empty(): return log_action
+	# DSH_PLAYER_GATES: построенные ворота открываются по E тем же подсказчиком,
+	# что и замковые: створки ходят на петлях, пока игрок рядом.
+	var player_gate: Node3D = _nearest_player_gate()
+	if is_instance_valid(player_gate):
+		var gate_action: Dictionary = player_gate.call("action")
+		if not gate_action.is_empty(): return gate_action
 	# DSH_SHIP61: while the player is on or near the ship, she owns the F prompt.
 	if is_instance_valid(preview_siege_tower):  # DSH_TOWER
 		var tower_action: Dictionary = preview_siege_tower.call("action")
@@ -1431,11 +1437,21 @@ func _current_door_action() -> Dictionary:
 	if not clone_action.is_empty(): return clone_action
 	return _printshop.nearest_action(_player.global_position) if is_instance_valid(_printshop) else {}
 
+func _nearest_player_gate() -> Node3D:
+	if not is_instance_valid(_player): return null
+	var nearest: Node3D = null
+	var best := 4.6
+	for node: Node in get_tree().get_nodes_in_group("player_wood_gate"):
+		if not is_instance_valid(node) or not bool(node.get("_complete")): continue
+		var distance: float = (node as Node3D).global_position.distance_to(_player.global_position)
+		if distance < best: best = distance; nearest = node as Node3D
+	return nearest
+
 func _update_door_hint() -> void:
 	if _door_hint == null:
 		return
 	var action: Dictionary = _current_door_action()
-	if action.get("owner", "") in ["palazzo", "clone", "castle", "castle_chest", "castle_pickup", "tree_log", "barrel", "horse", "balloon", "ship", "powder", "tower"]:
+	if action.get("owner", "") in ["palazzo", "clone", "castle", "castle_chest", "castle_pickup", "tree_log", "barrel", "horse", "balloon", "ship", "powder", "tower", "gate"]:
 		_door_hint_world = action.world
 	elif not _printshop_data.is_empty():
 		_door_hint_world = _v3(_printshop_data.doors.public.anchor) + Vector3.UP * 2.2
@@ -1539,6 +1555,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if str(action.get("owner", "")) == "fort":
 		if preview_fort.call("interact", action):
+			get_viewport().set_input_as_handled()
+		_update_door_hint()
+		return
+	# DSH_PLAYER_GATES: створки построенных ворот.
+	if str(action.get("owner", "")) == "gate":
+		var gate: Node3D = _nearest_player_gate()
+		if is_instance_valid(gate) and bool(gate.call("toggle")):
 			get_viewport().set_input_as_handled()
 		_update_door_hint()
 		return
