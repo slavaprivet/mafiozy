@@ -14,13 +14,21 @@ const WEAPON_DESCRIPTIONS := {
 	"axe": "широкий замах двуручного топора, самый сильный урон.",
 	"sledge": "медленная, но пробивает любую защиту.",
 	"spear": "дальний укол, держит врага на расстоянии.",
+	"armor_helm": "тяжёлый шлем: закрывает голову, самый дешёвый из доспехов.",
+	"armor_body": "тяжёлый нагрудник: максимальная защита корпуса.",
+	"armor_pants": "тяжёлые поножи: защита бёдер и колен.",
+	"armor_boots": "тяжёлые наголенники: закрывают голени и стопы.",
 }
 const CRAFT_RECIPES := {
-	"sword": {"title":"МЕЧ","wood":2,"iron":3},
-	"mace": {"title":"БУЛАВА","wood":2,"iron":4},
-	"axe": {"title":"ТОПОР","wood":2,"iron":5},
-	"sledge": {"title":"КУВАЛДА","wood":2,"iron":6},
-	"spear": {"title":"КОПЬЁ","wood":2,"iron":4},
+	"sword": {"title":"МЕЧ","wood":2,"iron":3,"category":"weapon"},
+	"mace": {"title":"БУЛАВА","wood":2,"iron":4,"category":"weapon"},
+	"axe": {"title":"ТОПОР","wood":2,"iron":5,"category":"weapon"},
+	"sledge": {"title":"КУВАЛДА","wood":2,"iron":6,"category":"weapon"},
+	"spear": {"title":"КОПЬЁ","wood":2,"iron":4,"category":"weapon"},
+	"armor_helm": {"title":"ТЯЖЁЛЫЙ ШЛЕМ","wood":1,"iron":9,"category":"armor"},
+	"armor_body": {"title":"ТЯЖЁЛЫЙ НАГРУДНИК","wood":2,"iron":18,"category":"armor"},
+	"armor_pants": {"title":"ТЯЖЁЛЫЕ ПОНЯТИ","wood":1,"iron":14,"category":"armor"},
+	"armor_boots": {"title":"ТЯЖЁЛЫЕ НАГОЛЕННИКИ","wood":1,"iron":11,"category":"armor"},
 }
 
 var _pieces: Array[Dictionary] = []
@@ -57,6 +65,9 @@ var _table_weapon := ""
 var _table_item: Node3D
 var _table_label: Label3D
 var _resource_cards: Dictionary = {}
+var _tab_buttons: Dictionary = {}
+var _active_category := "weapon"
+var _armor_pieces: Array[String] = []
 
 
 static func specification() -> Array[Dictionary]:
@@ -396,6 +407,12 @@ func _build_ui() -> void:
 	var title := Label.new(); title.text = "КУЗНЯ"; title.add_theme_font_size_override("font_size",20); title.add_theme_color_override("font_color",Color("3a2c1c")); column.add_child(title)
 	var hint := Label.new(); hint.text = "Выбери оружие и перетащи ресурсы из колонки справа в ячейки · Esc — закрыть"
 	hint.add_theme_font_size_override("font_size",11); hint.add_theme_color_override("font_color",Color("7a6446")); column.add_child(hint)
+	# Вкладки: оружие или доспехи на одном столе.
+	var tabs := HBoxContainer.new(); tabs.add_theme_constant_override("separation",6); column.add_child(tabs)
+	for category: String in ["weapon","armor"]:
+		var tab := Button.new(); tab.text = "ОРУДИЕ" if category == "weapon" else "ДОСПЕХИ"
+		tab.custom_minimum_size = Vector2(150,28); tab.add_theme_font_size_override("font_size",12); _style_button(tab)
+		tab.pressed.connect(_select_category.bind(category)); tabs.add_child(tab); _tab_buttons[category] = tab
 	# Иконки оружия: наведение показывает описание, нажатие выбирает рецепт.
 	var weapons_row := HBoxContainer.new(); weapons_row.add_theme_constant_override("separation",6); column.add_child(weapons_row)
 	for id: String in CRAFT_RECIPES:
@@ -462,6 +479,17 @@ func _show_description(id: String) -> void:
 	_desc_label.text = "%s — %s" % [str(CRAFT_RECIPES[id].title),str(WEAPON_DESCRIPTIONS.get(id,""))]
 
 
+func _select_category(category: String) -> void:
+	if category == _active_category: return
+	_active_category = category
+	_refund_pending()
+	for id: String in CRAFT_RECIPES:
+		if str(CRAFT_RECIPES[id].get("category","weapon")) == category:
+			_selected_recipe = id; break
+	_show_description(_selected_recipe)
+	_refresh_ui()
+
+
 func _select_recipe(id: String) -> void:
 	if not CRAFT_RECIPES.has(id): return
 	_refund_pending()
@@ -498,7 +526,11 @@ func _refresh_ui() -> void:
 		slot.set_stored(int(_pending.get(id,0)))
 	for id: String in _weapon_buttons:
 		var button: Button = _weapon_buttons[id]
+		button.visible = str(CRAFT_RECIPES[id].get("category","weapon")) == _active_category
 		button.modulate = Color(1,1,1,1) if id == _selected_recipe else Color(1,1,1,0.7)
+	for category: String in _tab_buttons:
+		var tab: Button = _tab_buttons[category]
+		tab.modulate = Color(1,1,1,1) if category == _active_category else Color(1,1,1,0.62)
 	if is_instance_valid(_result_icon): _result_icon.set_weapon(_selected_recipe)
 	for id: String in _resource_cards:
 		var card: ForgeResourceCard = _resource_cards[id]
@@ -536,20 +568,51 @@ func _spawn_table_item(id: String) -> void:
 	if is_instance_valid(_table_item): _table_item.queue_free()
 	if is_instance_valid(_table_label): _table_label.queue_free()
 	var holder := Node3D.new(); holder.name = "ForgeTableItem"; add_child(holder)
-	# Инструмент лежит плашмя на столешнице, не проваливаясь внутрь.
-	holder.position = Vector3(1.9,1.15,0.9); holder.rotation = Vector3(PI * 0.5,0.35,0.0)
-	var metal := StandardMaterial3D.new(); metal.albedo_color = Color("cfd4da"); metal.metallic = 0.7; metal.roughness = 0.35
-	var blade := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = Vector3(0.07,0.58,0.11); box.material = metal
-	blade.mesh = box; blade.rotation.z = -0.55; holder.add_child(blade)
-	var handle := MeshInstance3D.new(); var cylinder := CylinderMesh.new(); cylinder.height = 0.24
-	cylinder.top_radius = 0.035; cylinder.bottom_radius = 0.035
-	var wood := StandardMaterial3D.new(); wood.albedo_color = Color("6b4426"); cylinder.material = wood
-	handle.mesh = cylinder; handle.position = Vector3(0.12,-0.34,0.0); handle.rotation.z = -0.55; holder.add_child(handle)
+	if id.begins_with("armor_"):
+		holder.position = Vector3(1.9,1.14,0.9)
+		_build_armor_model(holder,id)
+	else:
+		# Инструмент лежит плашмя на столешнице, не проваливаясь внутрь.
+		holder.position = Vector3(1.9,1.15,0.9); holder.rotation = Vector3(PI * 0.5,0.35,0.0)
+		var metal := StandardMaterial3D.new(); metal.albedo_color = Color("cfd4da"); metal.metallic = 0.7; metal.roughness = 0.35
+		var blade := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = Vector3(0.07,0.58,0.11); box.material = metal
+		blade.mesh = box; blade.rotation.z = -0.55; holder.add_child(blade)
+		var handle := MeshInstance3D.new(); var cylinder := CylinderMesh.new(); cylinder.height = 0.24
+		cylinder.top_radius = 0.035; cylinder.bottom_radius = 0.035
+		var wood := StandardMaterial3D.new(); wood.albedo_color = Color("6b4426"); cylinder.material = wood
+		handle.mesh = cylinder; handle.position = Vector3(0.12,-0.34,0.0); handle.rotation.z = -0.55; holder.add_child(handle)
 	# Подпись висит над столом и не крутится вместе с инструментом.
 	var label := Label3D.new(); label.text = "Взять E · %s" % str(CRAFT_RECIPES[id].title)
 	label.font_size = 52; label.pixel_size = 0.005; label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position = Vector3(1.9,1.95,0.9); label.modulate = Color("ffe6a6"); add_child(label)
 	_table_item = holder; _table_label = label
+
+
+## Тяжёлая броня на столе: простая, но читаемая модель из плит.
+func _build_armor_model(holder: Node3D, id: String) -> void:
+	var metal := StandardMaterial3D.new(); metal.albedo_color = Color("aeb6bf"); metal.metallic = 0.65; metal.roughness = 0.4
+	var dark := StandardMaterial3D.new(); dark.albedo_color = Color("767e88"); dark.metallic = 0.6; dark.roughness = 0.45
+	match id:
+		"armor_body":
+			_plate(holder,Vector3(0.34,0.46,0.22),Vector3(0.0,0.10,0.0),metal)
+			_plate(holder,Vector3(0.16,0.12,0.20),Vector3(-0.26,0.28,0.0),dark)
+			_plate(holder,Vector3(0.16,0.12,0.20),Vector3(0.26,0.28,0.0),dark)
+		"armor_helm":
+			_plate(holder,Vector3(0.28,0.26,0.28),Vector3(0.0,0.10,0.0),metal)
+			_plate(holder,Vector3(0.30,0.05,0.30),Vector3(0.0,0.26,0.0),dark)
+		"armor_pants":
+			_plate(holder,Vector3(0.34,0.10,0.20),Vector3(0.0,0.16,0.0),dark)
+			for side: float in [-0.09,0.09]:
+				_plate(holder,Vector3(0.14,0.40,0.18),Vector3(side,-0.08,0.0),metal)
+		"armor_boots":
+			for side: float in [-0.10,0.10]:
+				_plate(holder,Vector3(0.14,0.24,0.16),Vector3(side,0.10,0.0),metal)
+				_plate(holder,Vector3(0.16,0.08,0.26),Vector3(side,-0.04,0.04),dark)
+
+
+func _plate(parent: Node3D, size: Vector3, at: Vector3, material: Material) -> void:
+	var piece := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = size; box.material = material
+	piece.mesh = box; piece.position = at; parent.add_child(piece)
 
 
 func take_weapon() -> bool:
@@ -558,7 +621,12 @@ func take_weapon() -> bool:
 	_table_weapon = ""
 	if is_instance_valid(_table_item): _table_item.queue_free(); _table_item = null
 	if is_instance_valid(_table_label): _table_label.queue_free(); _table_label = null
-	if is_instance_valid(_weapons) and _weapons.has_method("equip"): _weapons.call("equip",id)
+	if str(CRAFT_RECIPES[id].get("category","weapon")) == "armor":
+		if not _armor_pieces.has(id): _armor_pieces.append(id)
+		if is_instance_valid(_inventory) and _inventory.has_method("notify"):
+			_inventory.call("notify","%s в инвентаре"%str(CRAFT_RECIPES[id].title),true)
+	elif is_instance_valid(_weapons) and _weapons.has_method("equip"):
+		_weapons.call("equip",id)
 	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
 		_inventory.call("notify","%s в инвентаре"%str(CRAFT_RECIPES[id].title),true)
 	_refresh_ui()
@@ -572,4 +640,5 @@ func interact() -> bool:
 
 func snapshot() -> Dictionary:
 	return {"complete":_complete,"pieces":_pieces.size(),"destroyed":_destroyed,"hp":_integrity,
-		"crafted":_crafted.duplicate(),"table":_table_weapon,"ui":is_instance_valid(_ui) and _ui.visible}
+		"crafted":_crafted.duplicate(),"table":_table_weapon,"armor":_armor_pieces.duplicate(),
+		"ui":is_instance_valid(_ui) and _ui.visible}

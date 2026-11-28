@@ -43,7 +43,51 @@ func _draw() -> void:
 		"mace": _draw_mace()
 		"sledge": _draw_sledge()
 		"spear": _draw_spear()
+		"armor_body": _draw_armor_body()
+		"armor_helm": _draw_armor_helm()
+		"armor_pants": _draw_armor_pants()
+		"armor_boots": _draw_armor_boots()
 		_: _draw_sword()
+
+
+## Тяжёлый нагрудник: кираса с наплечниками и заклёпками.
+func _draw_armor_body() -> void:
+	_poly([Vector2(0.22,0.20),Vector2(0.40,0.12),Vector2(0.60,0.12),Vector2(0.78,0.20),
+		Vector2(0.72,0.62),Vector2(0.60,0.86),Vector2(0.40,0.86),Vector2(0.28,0.62)],METAL)
+	_poly([Vector2(0.40,0.12),Vector2(0.60,0.12),Vector2(0.62,0.30),Vector2(0.38,0.30)],METAL_LIGHT)
+	for side: float in [0.28,0.72]:
+		draw_circle(_p(side,0.22),minf(size.x,size.y) * 0.045,METAL_DARK)
+	_bar(Vector2(0.50,0.32),Vector2(0.50,0.80),METAL_DARK,0.014,false)
+	_poly([Vector2(0.14,0.24),Vector2(0.26,0.20),Vector2(0.28,0.46),Vector2(0.16,0.50)],METAL_DARK)
+	_poly([Vector2(0.74,0.20),Vector2(0.86,0.24),Vector2(0.84,0.50),Vector2(0.72,0.46)],METAL_DARK)
+
+
+## Тяжёлый шлем: купол, наносник и прорезь.
+func _draw_armor_helm() -> void:
+	_poly([Vector2(0.26,0.62),Vector2(0.30,0.26),Vector2(0.50,0.12),Vector2(0.70,0.26),Vector2(0.74,0.62)],METAL)
+	_poly([Vector2(0.50,0.12),Vector2(0.70,0.26),Vector2(0.70,0.34),Vector2(0.50,0.22)],METAL_LIGHT)
+	_poly([Vector2(0.24,0.62),Vector2(0.76,0.62),Vector2(0.74,0.70),Vector2(0.26,0.70)],METAL_DARK)
+	draw_rect(Rect2(_p(0.30,0.42),Vector2(minf(size.x,size.y) * 0.16,minf(size.x,size.y) * 0.07)),OUTLINE)
+	draw_rect(Rect2(_p(0.54,0.42),Vector2(minf(size.x,size.y) * 0.16,minf(size.x,size.y) * 0.07)),OUTLINE)
+	_bar(Vector2(0.50,0.24),Vector2(0.50,0.62),METAL_LIGHT,0.014,false)
+
+
+## Тяжёлые поножи (штаны): пояс и две штанины.
+func _draw_armor_pants() -> void:
+	_poly([Vector2(0.28,0.16),Vector2(0.72,0.16),Vector2(0.70,0.34),Vector2(0.30,0.34)],METAL_DARK)
+	_poly([Vector2(0.30,0.34),Vector2(0.48,0.34),Vector2(0.46,0.86),Vector2(0.32,0.86)],METAL)
+	_poly([Vector2(0.52,0.34),Vector2(0.70,0.34),Vector2(0.68,0.86),Vector2(0.54,0.86)],METAL)
+	_bar(Vector2(0.32,0.40),Vector2(0.32,0.82),METAL_LIGHT,0.012,false)
+	_bar(Vector2(0.54,0.40),Vector2(0.54,0.82),METAL_LIGHT,0.012,false)
+
+
+## Тяжёлые наголенники (ноги): два сапога с пластинами.
+func _draw_armor_boots() -> void:
+	for side: float in [0.0,0.5]:
+		var x := 0.24 + side
+		_poly([Vector2(x,0.30),Vector2(x + 0.22,0.30),Vector2(x + 0.22,0.70),Vector2(x,0.70)],METAL)
+		_poly([Vector2(x,0.66),Vector2(x + 0.34,0.66),Vector2(x + 0.34,0.82),Vector2(x,0.82)],METAL_DARK)
+		_bar(Vector2(x + 0.11,0.34),Vector2(x + 0.11,0.66),METAL_LIGHT,0.012,false)
 
 
 func _draw_sword() -> void:
