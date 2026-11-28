@@ -43,14 +43,17 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	if not is_instance_valid(inventory): return null
 	var amount := int(inventory.call("count",resource_id))
 	if amount <= 0: return null
-	var preview := PanelContainer.new(); preview.custom_minimum_size = Vector2(84,64)
+	var preview := PanelContainer.new(); preview.custom_minimum_size = Vector2(92,72); preview.size = Vector2(92,72)
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new(); style.bg_color = Color("f3e6c8"); style.border_color = Color("b07f36")
-	style.set_border_width_all(2); style.set_corner_radius_all(8); preview.add_theme_stylebox_override("panel",style)
-	var icon := ResourceIcon.new(); icon.set_kind(resource_id); icon.custom_minimum_size = Vector2(80,60)
+	var style := StyleBoxFlat.new(); style.bg_color = Color("f6ecd4"); style.border_color = Color("d9a441")
+	style.set_border_width_all(3); style.set_corner_radius_all(9)
+	style.shadow_color = Color(0,0,0,0.35); style.shadow_size = 6
+	preview.add_theme_stylebox_override("panel",style)
+	var icon := ResourceIcon.new(); icon.set_kind(resource_id); icon.custom_minimum_size = Vector2(86,64); icon.size = Vector2(86,64)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE; preview.add_child(icon)
-	var label := Label.new(); label.text = "× %d" % amount; label.position = Vector2(52,42)
-	label.add_theme_font_size_override("font_size",13); label.add_theme_color_override("font_color",Color("3a2c1c"))
+	var label := Label.new(); label.text = "× %d" % amount; label.position = Vector2(52,44)
+	label.add_theme_font_size_override("font_size",14); label.add_theme_color_override("font_color",Color("3a2c1c"))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE; preview.add_child(label)
+	# Курсор «несёт» саму иконку ресурса с количеством.
 	set_drag_preview(preview)
 	return {"resource_id":resource_id,"amount":amount}

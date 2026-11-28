@@ -377,10 +377,10 @@ func _build_ui() -> void:
 	if is_instance_valid(_ui): return
 	_ui = CanvasLayer.new(); _ui.layer = 31; _ui.visible = false; add_child(_ui)
 	var room := CenterContainer.new(); room.set_anchors_preset(Control.PRESET_FULL_RECT); _ui.add_child(room)
-	# Окно сдвинуто влево: справа остаётся место для окна инвентаря (B),
-	# из которого в ячейки перетаскивают ресурсы.
-	room.position = Vector2(-200,0); room.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_panel = PanelContainer.new(); room.add_child(_panel)
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation",10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE; room.add_child(row)
+	_panel = PanelContainer.new(); row.add_child(_panel)
 	var content := HBoxContainer.new(); content.add_theme_constant_override("separation",12); _panel.add_child(content)
 	var style := StyleBoxFlat.new(); style.bg_color = Color("e7d5ad"); style.border_color = Color("8a6a44")
 	style.set_border_width_all(2); style.set_corner_radius_all(8)
@@ -420,14 +420,13 @@ func _build_ui() -> void:
 	var close_button := Button.new(); close_button.text = "ВЫЙТИ"; close_button.custom_minimum_size = Vector2(430,30)
 	close_button.add_theme_font_size_override("font_size",12); _style_button(close_button)
 	close_button.pressed.connect(close_crafting); column.add_child(close_button)
-	# Справа у края экрана — маленькое окно с ресурсами: их перетаскивают в ячейки.
+	# Рядом со столом — панель ресурсов, чтобы тащить было близко.
 	var resources_panel := PanelContainer.new(); resources_panel.name = "ForgeResources"
-	resources_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT); resources_panel.position = Vector2(-244,210)
-	resources_panel.custom_minimum_size = Vector2(224,0)
+	resources_panel.custom_minimum_size = Vector2(214,0)
 	var res_style := StyleBoxFlat.new(); res_style.bg_color = Color("e7d5ad"); res_style.border_color = Color("8a6a44")
 	res_style.set_border_width_all(2); res_style.set_corner_radius_all(8)
 	res_style.content_margin_left = 12; res_style.content_margin_right = 12; res_style.content_margin_top = 10; res_style.content_margin_bottom = 10
-	resources_panel.add_theme_stylebox_override("panel",res_style); _ui.add_child(resources_panel)
+	resources_panel.add_theme_stylebox_override("panel",res_style); row.add_child(resources_panel)
 	var resources_column := VBoxContainer.new(); resources_column.add_theme_constant_override("separation",6)
 	resources_panel.add_child(resources_column)
 	var resources_title := Label.new(); resources_title.text = "РЕСУРСЫ"
