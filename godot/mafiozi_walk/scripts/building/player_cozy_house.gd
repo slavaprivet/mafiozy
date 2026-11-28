@@ -29,6 +29,9 @@ var _stone_material: StandardMaterial3D
 var _stone_alt_material: StandardMaterial3D
 var _iron_material: StandardMaterial3D
 var _ember_material: StandardMaterial3D
+var _openings: Array[Dictionary] = []
+var _open := false
+var _swing := 0.0
 
 
 static func wood_specification() -> Array[Dictionary]:
@@ -39,13 +42,25 @@ static func wood_specification() -> Array[Dictionary]:
 	# Стены из брёвен: 7 венцов, передняя с проёмом двери.
 	for course in 7:
 		var y := 0.3 + course * 0.48
-		for index in 11:
-			var x := -4.1 + index * 0.82
-			if absf(x) > HALF_X - 0.4: continue
-			result.append({"kind":"log","axis":"x","p":Vector3(x * 0.0,y,-HALF_Z),"s":Vector3(HALF_X * 2.0,0.44,0.34)})
-			result.append({"kind":"log","axis":"x","p":Vector3(x * 0.0,y,HALF_Z),"s":Vector3(HALF_X * 2.0,0.44,0.34)})
+		result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,-HALF_Z),"s":Vector3(HALF_X * 2.0,0.44,0.34)})
+		# Передняя стена с проёмом двери 1.75 м.
+		result.append({"kind":"log","axis":"x","p":Vector3(-2.65,y,HALF_Z),"s":Vector3(3.7,0.44,0.34)})
+		result.append({"kind":"log","axis":"x","p":Vector3(2.65,y,HALF_Z),"s":Vector3(3.7,0.44,0.34)})
 		for side: float in [-1.0,1.0]:
-			result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,0.0),"s":Vector3(0.34,0.44,HALF_Z * 2.0)})
+			# Боковая стена: в поясе 0.8..2.3 м окно 1.4 м.
+			if y > 0.8 and y < 2.3:
+				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,-2.3),"s":Vector3(0.34,0.44,2.6)})
+				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,2.3),"s":Vector3(0.34,0.44,2.6)})
+			else:
+				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,0.0),"s":Vector3(0.34,0.44,HALF_Z * 2.0)})
+	# Дверь: две створки на петлях у косяков.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"door","p":Vector3(side * 0.44,1.2,HALF_Z),"s":Vector3(0.86,2.3,0.14)})
+	# Окна: рама и две деревянные ставни на каждом.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"window","p":Vector3(side * HALF_X,1.55,0.0),"s":Vector3(0.12,1.3,1.4)})
+		for leaf: float in [-1.0,1.0]:
+			result.append({"kind":"shutter","p":Vector3(side * (HALF_X + 0.16),1.55,leaf * 0.36),"s":Vector3(0.1,1.22,0.64)})
 	# Угловые столбы.
 	for sx: float in [-1.0,1.0]:
 		for sz: float in [-1.0,1.0]:
@@ -149,7 +164,7 @@ func _rebuild(specs: Array) -> void:
 	for child: Node in get_children():
 		if child is MultiMeshInstance3D: child.queue_free()
 	for shape in _shapes: shape.queue_free()
-	_shapes.clear(); _piece_slots.clear(); _hp.clear(); _multimeshes.clear()
+	_shapes.clear(); _piece_slots.clear(); _hp.clear(); _multimeshes.clear(); _openings.clear()
 	_pieces.clear()
 	for piece: Dictionary in specs: _pieces.append(piece)
 	_hp.resize(_pieces.size())
@@ -163,7 +178,11 @@ func _rebuild(specs: Array) -> void:
 			shape.shape = box; shape.transform = Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),piece.p)
 			shape.disabled = true; _body.add_child(shape); _shapes.append(shape)
 	for kind: String in _multimeshes: (_multimeshes[kind] as MultiMesh).instance_count = int(counts.get(kind,0))
-	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
+	for i in _pieces.size():
+		var piece := _pieces[i]
+		if str(piece.get("kind","")) == "door" or str(piece.get("kind","")) == "shutter":
+			_openings.append({"index":i,"base":target_transform(piece),"kind":str(piece.get("kind","")),"side":-1.0 if float(piece.p.x) < 0.0 else 1.0})
+		_set_piece_transform(i,_start_transform(i,_pieces[i]))
 
 
 func _material(color: Color, roughness: float, metallic: float = 0.0, emission: Color = Color.BLACK, energy: float = 0.0) -> StandardMaterial3D:
@@ -184,6 +203,8 @@ func _mesh_for(kind: String) -> Mesh:
 		var stone_roof := BoxMesh.new(); stone_roof.size = Vector3.ONE; stone_roof.material = _stone_alt_material; return stone_roof
 	if kind == "iron":
 		var iron := BoxMesh.new(); iron.size = Vector3.ONE; iron.material = _iron_material; return iron
+	if kind == "door" or kind == "shutter" or kind == "window":
+		var furniture := BoxMesh.new(); furniture.size = Vector3.ONE; furniture.material = _plank_material; return furniture
 	if kind == "ember":
 		var ember := BoxMesh.new(); ember.size = Vector3.ONE; ember.material = _ember_material; return ember
 	var block := BoxMesh.new(); block.size = Vector3.ONE; block.material = _stone_material; return block
@@ -311,6 +332,51 @@ func _collapse(point: Vector3) -> void:
 		debris.apply_central_impulse(away.normalized() * 3.0 + Vector3.UP * 2.2)
 		get_tree().create_timer(10.0).timeout.connect(debris.queue_free)
 	set_physics_process(false)
+
+
+func action() -> Dictionary:
+	if not _complete or _destroyed: return {}
+	return {"owner":"cozy_house","key":"E","label":"Закрыть" if _open else "Открыть","world":to_global(Vector3(0.0,1.7,HALF_Z + 0.4))}
+
+
+func toggle() -> bool:
+	if not _complete or _destroyed: return false
+	_open = not _open
+	set_process(true)
+	return true
+
+
+func _process(delta: float) -> void:
+	if _openings.is_empty(): return
+	var target := 1.45 if _open else 0.0
+	if is_equal_approx(_swing,target):
+		set_process(false); return
+	_swing = move_toward(_swing,target,delta * 2.4)
+	_apply_openings()
+
+
+func _apply_openings() -> void:
+	for entry: Dictionary in _openings:
+		var index := int(entry["index"]); var base: Transform3D = entry["base"]; var side := float(entry["side"])
+		var is_door := str(entry["kind"]) == "door"
+		var pivot := Vector3(0.02 * side,0.0,HALF_Z) if is_door else Vector3(side * (HALF_X + 0.16),0.0,0.0)
+		var rotation := Basis(Vector3.UP,-_swing * side) if is_door else Basis(Vector3.UP,_swing * side)
+		var transform := base
+		transform.origin = pivot + rotation * (transform.origin - pivot)
+		transform.basis = rotation * transform.basis
+		_set_piece_transform(index,transform)
+
+
+func _input(event: InputEvent) -> void:
+	if not _complete or _destroyed: return
+	if not (event is InputEventKey) or not event.pressed or event.echo or event.keycode != KEY_E: return
+	var scene: Node = get_tree().current_scene
+	if not is_instance_valid(scene): return
+	var hero: Node3D = scene.get("_player") as Node3D
+	if not is_instance_valid(hero): return
+	if global_position.distance_to(hero.global_position) > 7.0: return
+	toggle()
+	get_viewport().set_input_as_handled()
 
 
 func snapshot() -> Dictionary:
