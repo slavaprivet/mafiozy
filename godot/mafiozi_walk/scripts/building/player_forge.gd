@@ -60,31 +60,28 @@ static func specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var half_x := 3.1
 	var half_z := 2.6
-	# Пол: четыре плиты, вход свободен.
+	# Пол: тонкие плиты без коллайдеров, чтобы свободно заходить внутрь.
 	for cx in 2:
 		for cz in 2:
-			result.append({"kind":"block","p":Vector3(-1.55 + cx * 3.1,0.06,-1.3 + cz * 2.6),"s":Vector3(3.05,0.12,2.55)})
-	# Задняя и боковые стены: кладка без дыр, чётные и нечётные ряды чуть
-	# отличаются оттенком — так швы читаются даже без текстур.
+			result.append({"kind":"block","floor":true,"p":Vector3(-1.55 + cx * 3.1,0.03,-1.3 + cz * 2.6),"s":Vector3(3.05,0.06,2.55)})
+	# Задняя и боковые стены: кладка без щелей, блоки почти встык, углы перекрыты.
 	for course in 4:
 		var y := 0.5 + course * 0.86
 		var wide := course % 2 == 1
 		var kind := "block_alt" if wide else "block"
-		# Задняя стена.
 		if wide:
 			for index in 4:
-				result.append({"kind":kind,"p":Vector3(-2.325 + index * 1.55,y,-half_z),"s":Vector3(1.46,0.8,0.38)})
+				result.append({"kind":kind,"p":Vector3(-2.22 + index * 1.48,y,-half_z),"s":Vector3(1.44,0.8,0.38)})
 		else:
 			for index in 5:
-				result.append({"kind":kind,"p":Vector3(-2.6 + index * 1.3,y,-half_z),"s":Vector3(1.2,0.8,0.38)})
-		# Боковые стены.
+				result.append({"kind":kind,"p":Vector3(-2.56 + index * 1.28,y,-half_z),"s":Vector3(1.26,0.8,0.38)})
 		for side: float in [-1.0,1.0]:
 			if wide:
 				for index in 3:
-					result.append({"kind":kind,"p":Vector3(side * half_x,y,-1.7 + index * 1.7),"s":Vector3(0.38,0.8,1.56)})
+					result.append({"kind":kind,"p":Vector3(side * half_x,y,-1.55 + index * 1.55),"s":Vector3(0.38,0.8,1.5)})
 			else:
 				for index in 4:
-					result.append({"kind":kind,"p":Vector3(side * half_x,y,-1.95 + index * 1.3),"s":Vector3(0.38,0.8,1.2)})
+					result.append({"kind":kind,"p":Vector3(side * half_x,y,-1.92 + index * 1.28),"s":Vector3(0.38,0.8,1.26)})
 	# Пояс под крышей: закрывает щель между кладкой и скатами.
 	for index in 5:
 		result.append({"kind":"block","p":Vector3(-2.6 + index * 1.3,3.66,-half_z),"s":Vector3(1.24,0.26,0.42)})
@@ -111,12 +108,19 @@ static func specification() -> Array[Dictionary]:
 		for sz: float in [-1.0,1.0]:
 			result.append({"kind":"roof","p":Vector3(1.9 + sx * 0.55,0.48,0.9 + sz * 0.38),"s":Vector3(0.12,1.0,0.12)})
 	result.append({"kind":"roof","p":Vector3(1.9,1.0,0.9),"s":Vector3(1.4,0.14,1.0)})
-	# Наковальня на пне, бочка и куча угля.
+	# Наковальня на пне, бочка, куча угля и точильный круг.
 	result.append({"kind":"block","p":Vector3(0.35,0.36,1.55),"s":Vector3(0.42,0.72,0.42)})
 	result.append({"kind":"iron","p":Vector3(0.35,0.82,1.55),"s":Vector3(0.66,0.28,0.3)})
 	result.append({"kind":"roof","p":Vector3(2.6,0.55,1.8),"s":Vector3(0.66,0.9,0.66)})
 	result.append({"kind":"iron","p":Vector3(2.6,1.02,1.8),"s":Vector3(0.7,0.06,0.7)})
 	result.append({"kind":"block","p":Vector3(-2.6,0.25,1.75),"s":Vector3(1.0,0.3,0.9)})
+	result.append({"kind":"iron","p":Vector3(-2.5,0.52,1.85),"s":Vector3(0.44,0.1,0.32)})
+	# Точильный круг на стойке и инструменты на столе.
+	result.append({"kind":"block","p":Vector3(-0.35,0.5,1.85),"s":Vector3(0.30,0.9,0.30)})
+	result.append({"kind":"iron","p":Vector3(-0.35,1.02,1.85),"s":Vector3(0.5,0.22,0.10)})
+	result.append({"kind":"iron","p":Vector3(0.75,1.12,0.9),"s":Vector3(0.08,0.06,0.5)})
+	result.append({"kind":"iron","p":Vector3(0.95,1.12,0.9),"s":Vector3(0.08,0.06,0.42)})
+	result.append({"kind":"iron","p":Vector3(1.15,1.12,0.9),"s":Vector3(0.08,0.06,0.46)})
 	return result
 
 
@@ -159,12 +163,57 @@ func install(at: Transform3D) -> Dictionary:
 		var piece := _pieces[i]; var kind := str(piece.get("kind","block")); var slot := int(counts[kind]); counts[kind] = slot + 1
 		_piece_slots.append({"kind":kind,"slot":slot}); _hp[i] = 24.0
 		var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
-		shape.shape = box; shape.transform = Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),piece.p); shape.disabled = true
-		_body.add_child(shape); _shapes.append(shape)
+		shape.shape = box; shape.transform = Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),piece.p)
+		# Плиты пола коллайдеров не получают: внутрь кузни заходят свободно.
+		if bool(piece.get("floor",false)):
+			shape.free()
+			_shapes.append(null)
+		else:
+			shape.disabled = true
+			_body.add_child(shape); _shapes.append(shape)
 	for kind: String in ["block","block_alt","roof","iron","ember"]: (_multimeshes[kind] as MultiMesh).instance_count = int(counts[kind])
 	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
+	_spawn_fire()
 	set_physics_process(true)
 	return {"ok":true,"pieces":_pieces.size(),"build_seconds":BUILD_SECONDS}
+
+
+## Живой горн: пламя и дым на устье печи.
+func _spawn_fire() -> void:
+	var fire := GPUParticles3D.new(); fire.name = "ForgeFire"
+	fire.position = Vector3(-1.9,0.92,-1.08); fire.amount = 26; fire.lifetime = 0.9; fire.emitting = true
+	var fire_process := ParticleProcessMaterial.new()
+	fire_process.direction = Vector3(0,1,0); fire_process.spread = 14.0
+	fire_process.initial_velocity_min = 0.4; fire_process.initial_velocity_max = 1.1
+	fire_process.gravity = Vector3(0,0.6,0); fire_process.scale_min = 0.5; fire_process.scale_max = 1.1
+	var fire_quad := QuadMesh.new(); fire_quad.size = Vector2(0.4,0.55)
+	var fire_material := StandardMaterial3D.new()
+	fire_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fire_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fire_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	fire_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	fire_material.albedo_color = Color(1.0,0.55,0.15,0.85)
+	fire_quad.material = fire_material
+	fire.process_material = fire_process; fire.draw_pass_1 = fire_quad; add_child(fire)
+	var smoke := GPUParticles3D.new(); smoke.name = "ForgeSmoke"
+	smoke.position = Vector3(-1.9,1.55,-1.08); smoke.amount = 14; smoke.lifetime = 2.6; smoke.emitting = true
+	var smoke_process := ParticleProcessMaterial.new()
+	smoke_process.direction = Vector3(0,1,0); smoke_process.spread = 22.0
+	smoke_process.initial_velocity_min = 0.25; smoke_process.initial_velocity_max = 0.7
+	smoke_process.gravity = Vector3(0.18,0.35,0); smoke_process.scale_min = 0.7; smoke_process.scale_max = 1.7
+	var smoke_quad := QuadMesh.new(); smoke_quad.size = Vector2(0.55,0.55)
+	var smoke_material := StandardMaterial3D.new()
+	smoke_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smoke_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	smoke_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	smoke_material.albedo_color = Color(0.42,0.42,0.44,0.5)
+	smoke_quad.material = smoke_material
+	smoke.process_material = smoke_process; smoke.draw_pass_1 = smoke_quad; add_child(smoke)
+	# Тёплый свет от горна, чтобы внутри не было темно.
+	var glow := OmniLight3D.new(); glow.name = "ForgeGlow"
+	glow.position = Vector3(-1.9,1.5,-0.8); glow.light_color = Color(1.0,0.62,0.28)
+	glow.light_energy = 1.7; glow.omni_range = 7.0; glow.shadow_enabled = false
+	add_child(glow)
 
 
 func _material(color: Color, roughness: float, metallic: float = 0.0, emission: Color = Color.BLACK, energy: float = 0.0) -> StandardMaterial3D:
@@ -208,7 +257,8 @@ func _physics_process(delta: float) -> void:
 	if _build_clock >= BUILD_SECONDS:
 		_complete = true
 		for i in _pieces.size(): _set_piece_transform(i,target_transform(_pieces[i]))
-		for shape in _shapes: shape.set_deferred("disabled",false)
+		for shape: CollisionShape3D in _shapes:
+			if is_instance_valid(shape): shape.set_deferred("disabled",false)
 		set_physics_process(false)
 
 
@@ -244,7 +294,7 @@ func _collapse(world_point: Vector3) -> void:
 	_destroyed = true
 	for i in _pieces.size():
 		_hp[i] = 0.0
-		_shapes[i].set_deferred("disabled",true)
+		if is_instance_valid(_shapes[i]): _shapes[i].set_deferred("disabled",true)
 		_set_piece_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001),Vector3(0,-1000,0)))
 		var piece := _pieces[i]
 		var debris := RigidBody3D.new(); debris.mass = 4.0; debris.collision_layer = 1; debris.collision_mask = 1
