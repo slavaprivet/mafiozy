@@ -341,7 +341,7 @@ func action() -> Dictionary:
 	if _table_weapon != "":
 		return {"owner":"forge","key":"E","label":"Взять %s"%str(CRAFT_RECIPES[_table_weapon].title),
 			"world":to_global(Vector3(1.9,1.95,0.9))}
-	return {"owner":"forge","key":"E","label":"Кузня · ковать оружие","world":global_position + Vector3.UP * 1.8}
+	return {"owner":"forge","key":"E","label":"Ковать","world":to_global(Vector3(1.9,1.5,0.9))}
 
 
 func open_crafting() -> bool:
