@@ -14,6 +14,7 @@ const ForgePreview3D = preload("res://scripts/building/forge_preview_3d.gd")
 const CozyHouse = preload("res://scripts/building/player_cozy_house.gd")
 const CozyHousePreview3D = preload("res://scripts/building/cozy_house_preview_3d.gd")
 const TallGate = preload("res://scripts/building/player_tall_gate.gd")
+const TallGatePreview3D = preload("res://scripts/building/tall_gate_preview_3d.gd")
 const PlanIcon = preload("res://scripts/building/building_plan_icon.gd")
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
@@ -77,8 +78,8 @@ const BUILDING_CATALOG := [
 	},
 	{
 		"id":"tall_gate", "title":"ВЫСОКИЕ ВРАТА",
-		"description":"Ворота в высоту стены · 5.2 м\nДерево или камень на выбор\nПрилипают к стенам и заборам",
-		"resource":"wood", "cost":24, "preview":"", "ready":true,
+		"description":"Широкие врата в высоту стены · 3.4 м\nТолстые столбы, брёвна или кладка\nПрилипают к стенам и заборам",
+		"resource":"wood", "cost":24, "preview":"tall_gate", "ready":true,
 		"footprint":Vector3(3.0,6.0,0.7), "snap_width":2.6
 	}
 ]
@@ -916,6 +917,8 @@ func _refresh_carousel_card()->void:
 		var forge_preview:=ForgePreview3D.new(); forge_preview.name="ExactForge3DPreview"; _carousel_preview.add_child(forge_preview)
 	elif str(item.get("preview",""))=="cozy_house":
 		var cozy_preview:=CozyHousePreview3D.new(); cozy_preview.name="ExactCozyHouse3DPreview"; _carousel_preview.add_child(cozy_preview)
+	elif str(item.get("preview",""))=="tall_gate":
+		var tall_gate_preview:=TallGatePreview3D.new(); tall_gate_preview.name="ExactTallGate3DPreview"; _carousel_preview.add_child(tall_gate_preview)
 	elif str(item.get("preview",""))=="wood_tower":
 		var tower_preview:=WoodTowerPreview3D.new(); tower_preview.name="ExactTower3DPreview"; _carousel_preview.add_child(tower_preview)
 	else:
