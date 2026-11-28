@@ -4,6 +4,35 @@ const WoodHutPreview3D = preload("res://scripts/building/wood_hut_preview_3d.gd"
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
 const CASTLE_MARGIN := 20.0
+const BUILDING_CATALOG := [
+	{
+		"id":"wood_hut", "title":"КИБИТКА",
+		"description":"Готовая кибитка в 3D\nБревенчатые стены\nДверной проём · 2 окна",
+		"resource":"wood", "cost":HUT_COST, "preview":"wood_hut", "ready":true
+	},
+	{
+		"id":"barn", "title":"АМБАР",
+		"description":"Слот свободен\nМодель и фото добавим позже",
+		"resource":"wood", "cost":25, "preview":"", "ready":false
+	},
+	{
+		"id":"forge", "title":"КУЗНЯ",
+		"description":"Слот свободен\nМодель и фото добавим позже",
+		"resource":"wood", "cost":35, "preview":"", "ready":false
+	},
+	{
+		"id":"house", "title":"ДОМ",
+		"description":"Слот свободен\nМодель и фото добавим позже",
+		"resource":"wood", "cost":40, "preview":"", "ready":false
+	},
+	{
+		"id":"watchtower", "title":"СТОРОЖЕВАЯ БАШНЯ",
+		"description":"Слот свободен\nМодель и фото добавим позже",
+		"resource":"wood", "cost":50, "preview":"", "ready":false
+	}
+]
+const RESOURCE_TITLES := {"wood":"ДРЕВЕСИНА", "stone":"КАМЕНЬ", "iron":"ЖЕЛЕЗО"}
+const RESOURCE_GENITIVE := {"wood":"ДРЕВЕСИНЫ", "stone":"КАМНЯ", "iron":"ЖЕЛЕЗА"}
 
 var player: CharacterBody3D
 var scene: Node3D
@@ -27,7 +56,16 @@ var _selector: PanelContainer
 var _status: Label
 var _owned_label: Label
 var _cost_label: Label
+var _action_label: Label
 var _build_button: Button
+var _carousel_previous: Button
+var _carousel_next: Button
+var _carousel_counter: Label
+var _carousel_preview: PanelContainer
+var _carousel_name: Label
+var _carousel_description: Label
+var _carousel_index := 0
+var _building_catalog: Array[Dictionary] = []
 var _placement_panel: PanelContainer
 var _placement_label: Label
 var _rotation_offset := 0.0
@@ -35,6 +73,7 @@ var huts: Array[Node3D] = []
 
 func install(world: Node3D, actor: CharacterBody3D, resource_inventory: Node) -> Dictionary:
 	scene=world; player=actor; inventory=resource_inventory; castle=world.get("preview_castle")
+	_building_catalog.assign(BUILDING_CATALOG.duplicate(true))
 	_placement_shape.size=Vector3(5.0,3.6,4.2); _placement_query.shape=_placement_shape
 	_placement_query.collision_mask=1; _placement_query.exclude=[player.get_rid()]; _placement_query.collide_with_areas=false
 	_build_held_model(); _build_selector(); _build_ghost(); set_process(false)
@@ -57,6 +96,8 @@ func input_event(event: InputEvent) -> bool:
 	if not selected: return false
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code:int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
+		if selector_open and code in [KEY_LEFT,KEY_A]: _move_carousel(-1); return true
+		if selector_open and code in [KEY_RIGHT,KEY_D]: _move_carousel(1); return true
 		if code==KEY_ESCAPE and (placing or selector_open): cancel(true); return true
 		if code in [KEY_Q,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6] and (placing or selector_open):
 			cancel(false)
@@ -76,6 +117,14 @@ func _open_selector() -> void:
 	selector_open=true; _refresh_selector(); _selector.visible=true; player.set_mouse_captured(false)
 
 func _choose_hut() -> void:
+	_choose_current_building()
+
+func _choose_current_building() -> void:
+	if _building_catalog.is_empty(): return
+	var item:=_current_building()
+	if not bool(item.get("ready",false)):
+		_notice("Эта постройка ещё в разработке",false)
+		return
 	selector_open=false; _selector.visible=false; placing=true; _ghost.visible=true
 	_placement_panel.visible=true
 	call_deferred("_capture_cursor"); _update_candidate()
@@ -210,29 +259,36 @@ func _build_held_model() -> void:
 
 func _build_selector() -> void:
 	_layer=CanvasLayer.new(); _layer.layer=29; add_child(_layer)
-	_selector=PanelContainer.new(); _selector.visible=false; _selector.position=Vector2(42,176); _selector.custom_minimum_size=Vector2(555,430); _layer.add_child(_selector)
+	_selector=PanelContainer.new(); _selector.name="ConstructionCatalogue"; _selector.visible=false; _selector.position=Vector2(42,92); _selector.custom_minimum_size=Vector2(650,520); _layer.add_child(_selector)
 	var style:=StyleBoxFlat.new(); style.bg_color=Color("111718f5"); style.border_color=Color("c79a4c"); style.set_border_width_all(2); style.set_corner_radius_all(12); style.content_margin_left=18; style.content_margin_right=18; style.content_margin_top=16; style.content_margin_bottom=16; _selector.add_theme_stylebox_override("panel",style)
 	var column:=VBoxContainer.new(); column.add_theme_constant_override("separation",10); _selector.add_child(column)
 	var title:=Label.new(); title.text="ПЛАН ПОСТРОЙКИ"; title.add_theme_font_size_override("font_size",26); title.add_theme_color_override("font_color",Color("f1d282")); column.add_child(title)
-	var subtitle:=Label.new(); subtitle.text="ДЕРЕВЯННЫЕ ПОСТРОЙКИ"; subtitle.add_theme_font_size_override("font_size",12); subtitle.add_theme_color_override("font_color",Color("879792")); column.add_child(subtitle)
+	var subtitle:=Label.new(); subtitle.text="ПОСТРОЙКИ"; subtitle.add_theme_font_size_override("font_size",13); subtitle.add_theme_color_override("font_color",Color("9eaaa6")); column.add_child(subtitle)
 	column.add_child(HSeparator.new())
-	_build_button=Button.new(); _build_button.custom_minimum_size=Vector2(515,205); _build_button.pressed.connect(_choose_hut); column.add_child(_build_button)
+	var carousel:=HBoxContainer.new(); carousel.name="ConstructionCarousel"; carousel.custom_minimum_size=Vector2(610,230); carousel.add_theme_constant_override("separation",9); column.add_child(carousel)
+	_carousel_previous=_build_carousel_arrow("CarouselPrevious","◀"); _carousel_previous.pressed.connect(_move_carousel.bind(-1)); carousel.add_child(_carousel_previous)
+	_build_button=Button.new(); _build_button.name="CarouselBuildingCard"; _build_button.custom_minimum_size=Vector2(510,230); _build_button.size_flags_horizontal=Control.SIZE_EXPAND_FILL; _build_button.pressed.connect(_choose_current_building); carousel.add_child(_build_button)
+	_carousel_next=_build_carousel_arrow("CarouselNext","▶"); _carousel_next.pressed.connect(_move_carousel.bind(1)); carousel.add_child(_carousel_next)
 	var card_style:=StyleBoxFlat.new(); card_style.bg_color=Color("202829"); card_style.border_color=Color("56625e"); card_style.set_border_width_all(1); card_style.set_corner_radius_all(9); _build_button.add_theme_stylebox_override("normal",card_style)
 	var hover:=card_style.duplicate(); hover.bg_color=Color("283332"); hover.border_color=Color("dfb45f"); hover.set_border_width_all(2); _build_button.add_theme_stylebox_override("hover",hover); _build_button.add_theme_stylebox_override("focus",hover)
 	var card:=HBoxContainer.new(); card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); card.offset_left=15; card.offset_right=-15; card.offset_top=13; card.offset_bottom=-13; card.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_theme_constant_override("separation",15); _build_button.add_child(card)
-	var preview_frame:=PanelContainer.new(); preview_frame.custom_minimum_size=Vector2(205,158); preview_frame.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	var preview_style:=StyleBoxFlat.new(); preview_style.bg_color=Color("182021"); preview_style.border_color=Color("8f7243"); preview_style.set_border_width_all(1); preview_style.set_corner_radius_all(7); preview_style.content_margin_left=7; preview_style.content_margin_right=7; preview_style.content_margin_top=7; preview_style.content_margin_bottom=7; preview_frame.add_theme_stylebox_override("panel",preview_style); card.add_child(preview_frame)
-	var preview:=WoodHutPreview3D.new(); preview.name="ExactHut3DPreview"; preview_frame.add_child(preview)
+	_carousel_preview=PanelContainer.new(); _carousel_preview.name="CarouselPreview"; _carousel_preview.custom_minimum_size=Vector2(205,184); _carousel_preview.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var preview_style:=StyleBoxFlat.new(); preview_style.bg_color=Color("182021"); preview_style.border_color=Color("8f7243"); preview_style.set_border_width_all(1); preview_style.set_corner_radius_all(7); preview_style.content_margin_left=7; preview_style.content_margin_right=7; preview_style.content_margin_top=7; preview_style.content_margin_bottom=7
+	_carousel_preview.add_theme_stylebox_override("panel",preview_style); card.add_child(_carousel_preview)
 	var info:=VBoxContainer.new(); info.size_flags_horizontal=Control.SIZE_EXPAND_FILL; info.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(info)
-	var name:=Label.new(); name.text="КИБИТКА"; name.add_theme_font_size_override("font_size",21); name.add_theme_color_override("font_color",Color("f0d28a")); info.add_child(name)
-	var description:=Label.new(); description.text="Готовая кибитка в 3D\nБревенчатые стены\nДверной проём · 2 окна"; description.add_theme_font_size_override("font_size",14); description.add_theme_color_override("font_color",Color("bdc7c3")); info.add_child(description)
+	_carousel_name=Label.new(); _carousel_name.add_theme_font_size_override("font_size",21); _carousel_name.add_theme_color_override("font_color",Color("f0d28a")); info.add_child(_carousel_name)
+	_carousel_description=Label.new(); _carousel_description.add_theme_font_size_override("font_size",14); _carousel_description.add_theme_color_override("font_color",Color("bdc7c3")); info.add_child(_carousel_description)
 	_cost_label=Label.new(); _cost_label.text="СТОИМОСТЬ  ·  15 ДРЕВЕСИНЫ"; _cost_label.add_theme_font_size_override("font_size",14); _cost_label.add_theme_color_override("font_color",Color("d9b668")); info.add_child(_cost_label)
+	_carousel_counter=Label.new(); _carousel_counter.name="CarouselCounter"; _carousel_counter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _carousel_counter.add_theme_font_size_override("font_size",12); _carousel_counter.add_theme_color_override("font_color",Color("9eaaa6")); column.add_child(_carousel_counter)
 	var resource_row:=PanelContainer.new(); resource_row.custom_minimum_size=Vector2(0,45); var row_style:=StyleBoxFlat.new(); row_style.bg_color=Color("1b2324"); row_style.set_corner_radius_all(7); row_style.content_margin_left=12; row_style.content_margin_right=12; resource_row.add_theme_stylebox_override("panel",row_style); column.add_child(resource_row)
 	_owned_label=Label.new(); _owned_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; _owned_label.add_theme_font_size_override("font_size",14); resource_row.add_child(_owned_label)
 	_status=Label.new(); _status.add_theme_font_size_override("font_size",15); column.add_child(_status)
 	var action_center:=CenterContainer.new(); action_center.custom_minimum_size=Vector2(0,30); column.add_child(action_center)
 	var action:=Label.new(); action.name="BuildActionText"; action.text="ЛКМ  ·  ВЫБРАТЬ МЕСТО ДЛЯ ПОСТРОЙКИ"; action.add_theme_font_size_override("font_size",14); action.add_theme_color_override("font_color",Color("e7cf9b")); action_center.add_child(action)
+	_action_label=action
+	var future_sections:=VBoxContainer.new(); future_sections.name="FutureConstructionSections"; future_sections.set_meta("section_insertion_point",true); column.add_child(future_sections)
 	var hint:=Label.new(); hint.text="ЛКМ · выбрать    Q · оружие    Esc · закрыть"; hint.add_theme_font_size_override("font_size",13); hint.add_theme_color_override("font_color",Color("889692")); column.add_child(hint)
+	_refresh_carousel_card()
 	_refresh_selector()
 	_placement_panel=PanelContainer.new(); _placement_panel.visible=false; _placement_panel.set_anchors_preset(Control.PRESET_CENTER_TOP); _placement_panel.position=Vector2(-235,24); _placement_panel.custom_minimum_size=Vector2(470,42); _layer.add_child(_placement_panel)
 	var placement_style:=StyleBoxFlat.new(); placement_style.bg_color=Color("111719dc"); placement_style.border_color=Color("9b7a43"); placement_style.set_border_width_all(1); placement_style.set_corner_radius_all(7); _placement_panel.add_theme_stylebox_override("panel",placement_style)
@@ -243,10 +299,62 @@ func snapshot()->Dictionary:
 
 func _refresh_selector()->void:
 	if not is_instance_valid(inventory): return
-	var have:=int(inventory.call("count","wood")); var missing:=maxi(0,HUT_COST-have); var affordable:=missing==0
+	var item:=_current_building(); var cost:=int(item.get("cost",HUT_COST)); var resource:=str(item.get("resource","wood"))
+	var ready:=bool(item.get("ready",false))
+	var have:=int(inventory.call("count",resource)); var missing:=maxi(0,cost-have); var affordable:=missing==0
 	if is_instance_valid(_owned_label):
-		_owned_label.text="ДРЕВЕСИНА В НАЛИЧИИ  ·  %d"%have
+		_owned_label.text="%s В НАЛИЧИИ  ·  %d"%[str(RESOURCE_TITLES.get(resource,"РЕСУРС")),have]
 		_owned_label.add_theme_color_override("font_color",Color("b9e3b0") if affordable else Color("e7c27a"))
 	if is_instance_valid(_status):
-		_status.text="●  ДОСТУПНО ДЛЯ СТРОИТЕЛЬСТВА" if affordable else "●  НЕ ХВАТАЕТ %d ДРЕВЕСИНЫ"%missing
-		_status.add_theme_color_override("font_color",Color("7fd28a") if affordable else Color("ec9b87"))
+		if not ready:
+			_status.text="●  СЛОТ СВОБОДЕН  ·  СКОРО"
+			_status.add_theme_color_override("font_color",Color("9eaaa6"))
+		else:
+			_status.text="●  ДОСТУПНО ДЛЯ СТРОИТЕЛЬСТВА" if affordable else "●  НЕ ХВАТАЕТ %d %s"%[missing,str(RESOURCE_GENITIVE.get(resource,"РЕСУРСА"))]
+			_status.add_theme_color_override("font_color",Color("7fd28a") if affordable else Color("ec9b87"))
+	if is_instance_valid(_action_label):
+		_action_label.text="ЛКМ  ·  ВЫБРАТЬ МЕСТО ДЛЯ ПОСТРОЙКИ" if ready else "СКОРО  ·  МОДЕЛЬ И ФОТО ПОЗЖЕ"
+		_action_label.add_theme_color_override("font_color",Color("e7cf9b") if ready else Color("8b9793"))
+
+func _build_carousel_arrow(node_name:String,caption:String)->Button:
+	var button:=Button.new(); button.name=node_name; button.text=caption; button.custom_minimum_size=Vector2(40,230)
+	button.add_theme_font_size_override("font_size",22); button.add_theme_color_override("font_color",Color("e8cd91"))
+	var normal:=StyleBoxFlat.new(); normal.bg_color=Color("192122"); normal.border_color=Color("4c5855"); normal.set_border_width_all(1); normal.set_corner_radius_all(8)
+	var hover:=normal.duplicate(); hover.bg_color=Color("2b3534"); hover.border_color=Color("d7ad5b")
+	button.add_theme_stylebox_override("normal",normal); button.add_theme_stylebox_override("hover",hover); button.add_theme_stylebox_override("focus",hover)
+	return button
+
+static func carousel_step(index:int,count:int,direction:int)->int:
+	if count<=0: return 0
+	return posmod(index+direction,count)
+
+func _move_carousel(direction:int)->void:
+	if _building_catalog.size()<=1: return
+	_carousel_index=carousel_step(_carousel_index,_building_catalog.size(),direction)
+	_refresh_carousel_card(); _refresh_selector()
+
+func _current_building()->Dictionary:
+	if _building_catalog.is_empty(): return {"resource":"wood","cost":HUT_COST}
+	_carousel_index=clampi(_carousel_index,0,_building_catalog.size()-1)
+	return _building_catalog[_carousel_index]
+
+func _refresh_carousel_card()->void:
+	if not is_instance_valid(_carousel_preview): return
+	var item:=_current_building()
+	var resource:=str(item.get("resource","wood"))
+	_carousel_name.text=str(item.get("title","ПОСТРОЙКА"))
+	_carousel_description.text=str(item.get("description",""))
+	_cost_label.text="СТОИМОСТЬ  ·  %d %s"%[int(item.get("cost",0)),str(RESOURCE_GENITIVE.get(resource,"РЕСУРСА"))]
+	_carousel_counter.text="%d  /  %d"%[_carousel_index+1,_building_catalog.size()]
+	_carousel_previous.disabled=_building_catalog.size()<=1; _carousel_next.disabled=_building_catalog.size()<=1
+	for child in _carousel_preview.get_children(): child.queue_free()
+	if str(item.get("preview",""))=="wood_hut":
+		var preview:=WoodHutPreview3D.new(); preview.name="ExactHut3DPreview"; _carousel_preview.add_child(preview)
+	else:
+		# Пустой слот: фото и модель появятся, когда постройка будет придумана.
+		var column:=VBoxContainer.new(); column.alignment=BoxContainer.ALIGNMENT_CENTER
+		column.mouse_filter=Control.MOUSE_FILTER_IGNORE; _carousel_preview.add_child(column)
+		var mark:=Label.new(); mark.text="?"; mark.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		mark.add_theme_font_size_override("font_size",64); mark.add_theme_color_override("font_color",Color("6f6450")); column.add_child(mark)
+		var hint:=Label.new(); hint.text="НЕТ ФОТО"; hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		hint.add_theme_font_size_override("font_size",11); hint.add_theme_color_override("font_color",Color("8b8474")); column.add_child(hint)

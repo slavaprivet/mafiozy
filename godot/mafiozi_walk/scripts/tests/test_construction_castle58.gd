@@ -49,6 +49,25 @@ func run()->void:
 	var zoom_after_placement:float=float(player.camera_distance); player._unhandled_input(wheel)
 	check(not is_equal_approx(float(player.camera_distance),zoom_after_placement),"wheel zoom returns after placement closes")
 	check(is_instance_valid(plan._selector.find_child("ExactHut3DPreview",true,false)),"selector contains exact 3D hut preview")
+	check(is_instance_valid(plan._selector.find_child("ConstructionCarousel",true,false)),"selector exposes buildings carousel")
+	check(is_instance_valid(plan._selector.find_child("CarouselPrevious",true,false)),"carousel exposes previous control")
+	check(is_instance_valid(plan._selector.find_child("CarouselNext",true,false)),"carousel exposes next control")
+	check(str(plan._selector.find_child("CarouselCounter",true,false).text)=="1  /  %d"%plan._building_catalog.size(),"carousel reports selected card")
+	check(is_instance_valid(plan._selector.find_child("FutureConstructionSections",true,false)),"future categories have a stable insertion point")
+	# Каталог листается по кругу: кибитка, затем пустые слоты с ценой.
+	plan._move_carousel(1); await process_frame
+	check(str(plan._selector.find_child("CarouselCounter",true,false).text)=="2  /  %d"%plan._building_catalog.size(),"carousel advances to the next slot")
+	check(str(plan._carousel_name.text)=="АМБАР","second slot keeps its future name")
+	check(not bool(plan._current_building().get("ready",false)),"empty slot is not buildable")
+	check(str(plan._cost_label.text).contains("ДРЕВЕСИНЫ"),"empty slot still shows its resource cost")
+	plan._choose_current_building(); await process_frame
+	check(not plan.placing,"empty slot does not start placement")
+	plan._move_carousel(-1); await process_frame
+	check(plan._carousel_index==0 and str(plan._carousel_name.text)=="КИБИТКА","carousel returns to the hut")
+	plan._move_carousel(-1); await process_frame
+	check(plan._carousel_index==plan._building_catalog.size()-1,"left arrow wraps to the last slot")
+	plan._move_carousel(1); await process_frame
+	check(plan._carousel_index==0,"right arrow wraps back to the hut")
 	check(str(plan._placement_reason(Transform3D(Basis.IDENTITY,Vector3(0.0,0.05,1035.0))))!="Место занято","terrain chunks do not count as obstacles")
 	var meadow_samples:=0; var meadow_buildable:=0
 	for z in range(1000,1081,10):
