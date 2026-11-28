@@ -57,12 +57,12 @@ func run()->void:
 	# Каталог листается по кругу: кибитка, забор, затем пустые слоты с ценой.
 	plan._move_carousel(1); await process_frame
 	check(str(plan._selector.find_child("CarouselCounter",true,false).text)=="2  /  %d"%plan._building_catalog.size(),"carousel advances to the next slot")
-	check(str(plan._carousel_name.text)=="ДЕРЕВЯННЫЙ ЗАБОР","second slot is the wooden fence")
+	check(str(plan._carousel_name.text)=="ЗАБОР","second slot is the wooden fence")
 	check(bool(plan._current_building().get("ready",false)),"fence is buildable")
 	check(str(plan._cost_label.text).contains("5 ДРЕВЕСИНЫ"),"fence costs five wood")
 	check(is_instance_valid(plan._selector.find_child("ExactFence3DPreview",true,false)),"fence slot shows its own 3D preview")
 	plan._move_carousel(1); await process_frame
-	check(str(plan._carousel_name.text)=="ДЕРЕВЯННЫЕ ВОРОТА","third slot is the wooden gate")
+	check(str(plan._carousel_name.text)=="ВОРОТА","third slot is the wooden gate")
 	check(bool(plan._current_building().get("ready",false)),"gate is buildable")
 	check(str(plan._cost_label.text).contains("8 ДРЕВЕСИНЫ"),"gate costs eight wood")
 	check(is_instance_valid(plan._selector.find_child("ExactGate3DPreview",true,false)),"gate slot shows its own 3D preview")
@@ -130,7 +130,7 @@ func run()->void:
 	check(bool(catapult._last_impact.get("hut",false)) and bool(catapult._last_impact.get("ok",false)),"live catapult impact routes into built hut structure")
 	# Второй готовый слот — забор: своя цена, свой призрак, свои запреты.
 	plan._move_carousel(1); await process_frame
-	check(str(plan._carousel_name.text)=="ДЕРЕВЯННЫЙ ЗАБОР","catalogue is on the fence")
+	check(str(plan._carousel_name.text)=="ЗАБОР","catalogue is on the fence")
 	plan._choose_current_building(); await process_frame
 	check(plan.placing,"fence starts placement")
 	check(plan._placement_shape.size==Vector3(2.8,1.95,0.62),"fence uses its own placement volume")
@@ -168,6 +168,22 @@ func run()->void:
 	check(not bool(fence.call("apply_melee_hit",fence.get("_body"),fence.global_position+Vector3(0.0,1.0,0.0),12.0,Vector3.ZERO,"axe").get("ok",true)),"stone ignores melee weapons")
 	check(fence.has_method("apply_explosion") and fence.has_method("apply_melee_hit"),"fence answers the same damage contract as the hut")
 	check(not plan.placing,"with no wood left the placement closes after one section")
+	# Сразу из камня: материал выбирается в каталоге, а не только апгрейдом.
+	check(resources.add_resource("stone",5),"seed stone for a direct masonry build")
+	plan.call("_select_material","stone")
+	plan.call("_choose_current_building"); await process_frame
+	check(plan.placing,"stone material starts placement")
+	var stone_spot:=Transform3D.IDENTITY
+	for offset:Vector3 in [Vector3(0.0,0.0,-5.0),Vector3(5.0,0.0,0.0),Vector3(-5.0,0.0,0.0),Vector3(0.0,0.0,5.0)]:
+		var spot:=Transform3D(Basis.IDENTITY,chosen.origin+offset)
+		if str(plan._placement_reason(spot)).is_empty(): stone_spot=spot; break
+	check(stone_spot!=Transform3D.IDENTITY,"free spot for the stone fence")
+	plan._candidate=stone_spot; plan._confirm(); await process_frame
+	var stone_fence:Node=plan.huts[plan.huts.size()-1]
+	for i in 3: stone_fence._physics_process(1.0)
+	check(bool(stone_fence.call("is_upgraded")),"direct stone build is masonry")
+	check(resources.count("stone")==0,"direct stone build spends stone")
+	plan.call("_select_material","wood")
 	# Цепочка: 10 дерева — две секции подряд, без повторного открытия каталога.
 	check(resources.add_resource("wood",10),"seed ten wood for a fence chain")
 	plan._choose_current_building(); await process_frame
@@ -181,11 +197,11 @@ func run()->void:
 	plan._candidate=chain_spots[0]; plan._confirm(); await process_frame
 	check(plan.placing,"chain keeps placement after the first of two")
 	check(bool(plan._placement_panel.visible),"chain keeps the placement hint")
-	check(plan.huts.size()==3,"first chained section is built")
+	check(plan.huts.size()==4,"first chained section is built")
 	check(resources.count("wood")==5,"five of ten wood spent")
 	plan._candidate=chain_spots[1]; plan._confirm(); await process_frame
 	check(not plan.placing,"chain closes when the wood runs out")
-	check(plan.huts.size()==4,"second chained section is built")
+	check(plan.huts.size()==5,"second chained section is built")
 	check(resources.count("wood")==0,"all ten wood spent")
 	# Ворота: третий слот, 8 дерева, створки открываются по E.
 	check(resources.add_resource("wood",8),"seed gate wood")
@@ -203,8 +219,8 @@ func run()->void:
 	check(gate_at!=Transform3D.IDENTITY,"free spot for the gate found")
 	plan._candidate=gate_at; plan._confirm(); await process_frame
 	check(resources.count("wood")==0,"gate costs eight wood once")
-	check(plan.huts.size()==5,"gate is appended to the build list")
-	var gate:Node=plan.huts[4]
+	check(plan.huts.size()==6,"gate is appended to the build list")
+	var gate:Node=plan.huts[5]
 	for i in 4: gate._physics_process(1.0)
 	check(bool(gate.snapshot().complete),"gate completes in bounded build")
 	check(int(gate.snapshot().pieces)>18,"gate is a full two-leaf assembly")

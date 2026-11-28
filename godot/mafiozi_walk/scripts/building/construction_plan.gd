@@ -21,14 +21,14 @@ const BUILDING_CATALOG := [
 		"footprint":Vector3(5.0,3.6,4.2)
 	},
 	{
-		"id":"wood_fence", "title":"ДЕРЕВЯННЫЙ ЗАБОР",
-		"description":"Секция палисада · 2.6 м\nТочёные брёвна с конусами\nСтавится встык к другим",
+		"id":"wood_fence", "title":"ЗАБОР",
+		"description":"Секция палисада · 2.6 м\nБрёвна или кладка на выбор\nСтавится встык к другим",
 		"resource":"wood", "cost":FENCE_COST, "preview":"wood_fence", "ready":true,
 		"footprint":Vector3(2.8,1.95,0.62), "snap_width":2.6
 	},
 	{
-		"id":"wood_gate", "title":"ДЕРЕВЯННЫЕ ВОРОТА",
-		"description":"Створки с раскосами · 2.6 м\nСтолбы и перекладина\nОткрываются по E",
+		"id":"wood_gate", "title":"ВОРОТА",
+		"description":"Створки · 2.6 м\nБрёвна или кладка на выбор\nОткрываются по E",
 		"resource":"wood", "cost":GATE_COST, "preview":"wood_gate", "ready":true,
 		"footprint":Vector3(2.9,2.5,0.62), "snap_width":2.6
 	},
@@ -89,6 +89,9 @@ var _carousel_name: Label
 var _carousel_description: Label
 var _carousel_index := 0
 var _placing_item: Dictionary = {}
+var _build_material := "wood"
+var _placing_material := "wood"
+var _material_buttons: Dictionary = {}
 var _snap_owner: Node3D
 var _upgrade_target: Node3D
 var _hover_building: Node3D
@@ -172,6 +175,7 @@ func _choose_current_building() -> void:
 		_notice("Эта постройка ещё в разработке",false)
 		return
 	_placing_item=item
+	_placing_material=_build_material
 	_placement_shape.size=_active_footprint()
 	_rebuild_ghost(item)
 	selector_open=false; _selector.visible=false; placing=true; _ghost.visible=true
@@ -522,13 +526,15 @@ func _support_reason(at: Transform3D) -> String:
 func _set_valid(value: bool, reason: String) -> void:
 	_valid=value; _last_reason=reason
 	var cost:=int(_active_item().get("cost",HUT_COST))
-	var have:=int(inventory.call("count","wood")) if is_instance_valid(inventory) else 0
+	var material:=_placing_material
+	var resource_name:=str(RESOURCE_GENITIVE.get(material,"ресурса"))
+	var have:=int(inventory.call("count",material)) if is_instance_valid(inventory) else 0
 	var affordable:=have>=cost
 	if is_instance_valid(_ghost_material):
 		_ghost_material.albedo_color=Color(0.18,0.88,0.32,0.34) if value and affordable else Color(0.95,0.64,0.12,0.4) if value else Color(0.95,0.16,0.12,0.38)
 	if is_instance_valid(_placement_label):
-		if value and affordable: _placement_label.text="ЛКМ · строить за %d древесины   Колесо · повернуть   Q · оружие"%cost
-		elif value: _placement_label.text="Не хватает %d древесины   Q · сменить предмет"%(cost-have)
+		if value and affordable: _placement_label.text="ЛКМ · строить за %d %s   Колесо · повернуть   Q · оружие"%[cost,resource_name]
+		elif value: _placement_label.text="Не хватает %d %s   Q · сменить предмет"%[cost-have,resource_name]
 		else: _placement_label.text=reason+"   ·   Q — оружие"
 		_placement_label.add_theme_color_override("font_color",Color("b9efb4") if value and affordable else Color("f2c46f") if value else Color("ffaaa0"))
 
@@ -536,25 +542,32 @@ func _confirm() -> void:
 	var reason:=_placement_reason(_candidate)
 	if not reason.is_empty(): _set_valid(false,reason); _notice(reason,false); return
 	var item:=_active_item(); var cost:=int(item.get("cost",HUT_COST))
-	var have:=int(inventory.call("count","wood"))
+	var material:=_placing_material
+	var resource_name:=str(RESOURCE_GENITIVE.get(material,"ресурса"))
+	var have:=int(inventory.call("count",material))
 	if have<cost:
-		_set_valid(true,""); _notice("Не хватает %d древесины · Q — сменить предмет" % (cost-have),false); return
-	if not bool(inventory.call("spend_resource","wood",cost)):
-		_notice("Не хватает древесины",false); return
+		_set_valid(true,""); _notice("Не хватает %d %s · Q — сменить предмет" % [cost-have,resource_name],false); return
+	if not bool(inventory.call("spend_resource",material,cost)):
+		_notice("Не хватает %s"%resource_name,false); return
 	var building:=_make_building(str(item.get("id","")))
 	if building.has_method("bind_player"): building.call("bind_player",player)
 	building.name="PlayerBuild_%d"%huts.size(); building.set_meta("build_id",str(item.get("id",""))); scene.add_child(building)
 	var result:Dictionary=building.install(_candidate)
 	if not bool(result.get("ok",false)):
-		building.queue_free(); inventory.call("add_resource","wood",cost); _notice("Не удалось начать строительство",false); return
+		building.queue_free(); inventory.call("add_resource",material,cost); _notice("Не удалось начать строительство",false); return
+	# Сразу из камня: постройка ставится деревянной и тут же перестраивается
+	# в кладку, пока идёт анимация стройки.
+	if material == "stone" and building.has_method("upgrade_to"):
+		building.set("_complete", true)
+		building.call("upgrade_to","stone")
 	huts.append(building)
-	# Цепочка: пока хватает дерева ещё на одну такую постройку, из режима
+	# Цепочка: пока хватает материала ещё на одну такую постройку, из режима
 	# стройки не выходим — заборы и кибитки ставятся подряд одним заходом.
-	var remaining:=int(inventory.call("count","wood")) if is_instance_valid(inventory) else 0
+	var remaining:=int(inventory.call("count",material)) if is_instance_valid(inventory) else 0
 	var chain:=selected and remaining>=cost
 	if chain:
 		placing=true; _ghost.visible=true; _placement_panel.visible=true
-		_notice("Строительство началось · −%d древесины · можно ставить ещё"%cost,true)
+		_notice("Строительство началось · −%d %s · можно ставить ещё"%[cost,resource_name],true)
 		_update_candidate()
 	else:
 		placing=false; _placing_item={}; _ghost.visible=false; _placement_panel.visible=false
@@ -583,14 +596,32 @@ func _build_ghost() -> void:
 ## ряд брёвен. Габарит, цвет и поворот при этом остаются общими.
 func _rebuild_ghost(item: Dictionary) -> void:
 	if not is_instance_valid(_ghost_mm): return
-	var specs:Array=WoodHut.specification()
-	if str(item.get("id",""))=="wood_fence": specs=WoodFence.ghost_specification()
-	elif str(item.get("id",""))=="wood_gate": specs=WoodGate.ghost_specification()
-	elif str(item.get("id",""))=="wood_tower": specs=WoodTower.ghost_specification()
+	var specs:Array=_ghost_specs(item,_placing_material)
 	_ghost_mm.instance_count=specs.size()
 	for i in specs.size():
 		var piece:Dictionary=specs[i]
 		_ghost_mm.set_instance_transform(i,Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)).scaled_local(piece.s),piece.p))
+
+## Призрак показывает выбранный материал: для камня берём кладочную модель.
+func _ghost_specs(item: Dictionary, material: String) -> Array:
+	var id := str(item.get("id",""))
+	if material == "stone":
+		match id:
+			"wood_fence": return _box_specs(WoodFence.stone_specification())
+			"wood_gate": return _box_specs(WoodGate.stone_specification())
+			"wood_tower": return _box_specs(WoodTower.stone_specification())
+			"wood_hut": return _box_specs(WoodHut.stone_specification())
+	match id:
+		"wood_fence": return WoodFence.ghost_specification()
+		"wood_gate": return WoodGate.ghost_specification()
+		"wood_tower": return WoodTower.ghost_specification()
+	return WoodHut.specification()
+
+func _box_specs(specs: Array) -> Array:
+	var result: Array = []
+	for piece: Dictionary in specs:
+		result.append({"p":piece.p,"s":piece.s,"r":Vector3.ZERO})
+	return result
 
 func _build_held_model() -> void:
 	_held_root=Node3D.new(); _held_root.name="BuildingPlanHeld"; player._visual.add_child(_held_root)
@@ -628,6 +659,13 @@ func _build_selector() -> void:
 	_carousel_name=Label.new(); _carousel_name.add_theme_font_size_override("font_size",21); _carousel_name.add_theme_color_override("font_color",Color("3a2c1c")); info.add_child(_carousel_name)
 	_carousel_description=Label.new(); _carousel_description.add_theme_font_size_override("font_size",14); _carousel_description.add_theme_color_override("font_color",Color("5e4a2f")); info.add_child(_carousel_description)
 	_cost_label=Label.new(); _cost_label.text="СТОИМОСТЬ  ·  15 ДРЕВЕСИНЫ"; _cost_label.add_theme_font_size_override("font_size",14); _cost_label.add_theme_color_override("font_color",Color("8a5a1f")); info.add_child(_cost_label)
+	# Выбор материала ещё до стройки: дерево или камень (цена одинаковая).
+	var material_row:=HBoxContainer.new(); material_row.add_theme_constant_override("separation",6); info.add_child(material_row)
+	var material_caption:=Label.new(); material_caption.text="СТРОИТЬ ИЗ:"; material_caption.add_theme_font_size_override("font_size",11); material_caption.add_theme_color_override("font_color",Color("7a6446")); material_row.add_child(material_caption)
+	for material: String in ["wood","stone"]:
+		var button:=Button.new(); button.toggle_mode=true; button.custom_minimum_size=Vector2(96,26); button.add_theme_font_size_override("font_size",11)
+		_style_menu_button(button); button.pressed.connect(_select_material.bind(material))
+		material_row.add_child(button); _material_buttons[material]=button
 	_carousel_counter=Label.new(); _carousel_counter.name="CarouselCounter"; _carousel_counter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _carousel_counter.add_theme_font_size_override("font_size",12); _carousel_counter.add_theme_color_override("font_color",Color("7a6446")); column.add_child(_carousel_counter)
 	var resource_row:=PanelContainer.new(); resource_row.custom_minimum_size=Vector2(0,45); var row_style:=StyleBoxFlat.new(); row_style.bg_color=Color("ddc9a1"); row_style.set_corner_radius_all(6); row_style.content_margin_left=12; row_style.content_margin_right=12; resource_row.add_theme_stylebox_override("panel",row_style); column.add_child(resource_row)
 	_owned_label=Label.new(); _owned_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; _owned_label.add_theme_font_size_override("font_size",14); resource_row.add_child(_owned_label)
@@ -647,9 +685,16 @@ func _build_selector() -> void:
 func snapshot()->Dictionary:
 	return {"selected":selected,"placing":placing,"selector_open":selector_open,"valid":_valid,"reason":_last_reason,"huts":huts.size(),"cost":HUT_COST,"wood":int(inventory.call("count","wood")) if is_instance_valid(inventory) else 0}
 
+func _select_material(material: String) -> void:
+	if not material in ["wood","stone"]: return
+	_build_material = material
+	_refresh_carousel_card()
+	_refresh_selector()
+
+
 func _refresh_selector()->void:
 	if not is_instance_valid(inventory): return
-	var item:=_current_building(); var cost:=int(item.get("cost",HUT_COST)); var resource:=str(item.get("resource","wood"))
+	var item:=_current_building(); var cost:=int(item.get("cost",HUT_COST)); var resource:=_build_material
 	var ready:=bool(item.get("ready",false))
 	var have:=int(inventory.call("count",resource)); var missing:=maxi(0,cost-have); var affordable:=missing==0
 	if is_instance_valid(_owned_label):
@@ -691,10 +736,16 @@ func _current_building()->Dictionary:
 func _refresh_carousel_card()->void:
 	if not is_instance_valid(_carousel_preview): return
 	var item:=_current_building()
-	var resource:=str(item.get("resource","wood"))
+	var cost:=int(item.get("cost",0))
 	_carousel_name.text=str(item.get("title","ПОСТРОЙКА"))
 	_carousel_description.text=str(item.get("description",""))
-	_cost_label.text="СТОИМОСТЬ  ·  %d %s"%[int(item.get("cost",0)),str(RESOURCE_GENITIVE.get(resource,"РЕСУРСА"))]
+	_cost_label.text="СТОИМОСТЬ  ·  %d %s"%[cost,str(RESOURCE_GENITIVE.get(_build_material,"РЕСУРСА"))]
+	for material: String in _material_buttons:
+		var button: Button = _material_buttons[material]
+		var have := int(inventory.call("count",material)) if is_instance_valid(inventory) else 0
+		button.text = "%s · %d" % ["ДЕРЕВО" if material == "wood" else "КАМЕНЬ",cost]
+		button.set_pressed_no_signal(material == _build_material)
+		button.disabled = have < cost
 	_carousel_counter.text="%d  /  %d"%[_carousel_index+1,_building_catalog.size()]
 	_carousel_previous.disabled=_building_catalog.size()<=1; _carousel_next.disabled=_building_catalog.size()<=1
 	for child in _carousel_preview.get_children(): child.queue_free()
