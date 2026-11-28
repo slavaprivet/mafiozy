@@ -152,6 +152,13 @@ func set_thumbnail(id: String, texture: Texture2D) -> void:
 func invalidate_inventory() -> void:
 	_inventory_revision += 1
 
+static func firearm_reticle_allowed(id:String,allowed:bool,armed:bool,aiming:bool,held:bool,scoped:bool)->bool:
+	# `armed()` also means a sword, axe, bow or building tool is selected.  Feeding
+	# those states into the firearm crosshair left a dark sight floating above the
+	# third-person hero whenever a melee mouse button was held.
+	var firearm:=id!="none" and id!="building_plan" and id!=BOW_ID and not MELEE_IDS.has(id)
+	return firearm and allowed and armed and (aiming or held) and not scoped
+
 func _process(_delta: float) -> void:
 	var view := get_viewport_rect().size
 	if view == _last_size: return
@@ -215,7 +222,7 @@ func refresh() -> void:
 	var scoped:bool=host.aim_camera!=null and host.aim_camera.scoped()
 	var allowed:bool=host._combat_allowed() and not host.controls_blocked() and not host.player._text_control_focused()
 	# Walk shows ordinary crosshair only while aiming or holding the trigger.
-	var firearm_reticle:bool=allowed and host.armed() and (host._aiming or host._held) and not scoped
+	var firearm_reticle:bool=firearm_reticle_allowed(id,allowed,host.armed(),host._aiming,host._held,scoped)
 	var show_reticle:bool=firearm_reticle or (allowed and host.cargo_reticle_requested and not scoped)
 	if crosshair.visible != show_reticle: crosshair.visible = show_reticle
 	if show_reticle:
