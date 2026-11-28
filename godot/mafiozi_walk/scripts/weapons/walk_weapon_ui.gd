@@ -28,6 +28,7 @@ var armor_scroll: ScrollContainer
 var armor_grid: GridContainer
 var _tab_buttons: Dictionary = {}
 var _worn_armor: Array[String] = []
+var _drop_popup: PanelContainer
 var _normal: StyleBoxFlat
 var _selected: StyleBoxFlat
 var _icon_material: ShaderMaterial
@@ -233,8 +234,32 @@ func _weapon_dragged_out(id: String) -> void:
 
 
 func _weapon_context(event: InputEvent, id: String) -> void:
+	# ПКМ — маленькая плашка «Выбросить», как в инвентаре материалов.
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		if host.has_method("throw_arsenal_item"): host.call("throw_arsenal_item",id)
+		_show_drop_popup(id)
+
+
+func _show_drop_popup(id: String) -> void:
+	if is_instance_valid(_drop_popup): _drop_popup.queue_free()
+	_drop_popup = PanelContainer.new(); _drop_popup.name = "ArsenalDropPopup"
+	var style := StyleBoxFlat.new(); style.bg_color = Color("f6ecd4"); style.border_color = Color("d9a441")
+	style.set_border_width_all(2); style.set_corner_radius_all(8)
+	style.content_margin_left = 12; style.content_margin_right = 12; style.content_margin_top = 8; style.content_margin_bottom = 8
+	_drop_popup.add_theme_stylebox_override("panel",style)
+	add_child(_drop_popup)
+	_drop_popup.position = get_viewport().get_mouse_position() + Vector2(12,12)
+	var button := Button.new(); button.text = "Выбросить"
+	button.custom_minimum_size = Vector2(170,32); button.add_theme_font_size_override("font_size",14)
+	button.add_theme_color_override("font_color",Color("3a2c1c"))
+	button.pressed.connect(func(): _confirm_drop(id))
+	_drop_popup.add_child(button)
+	_drop_popup.reset_size()
+
+
+func _confirm_drop(id: String) -> void:
+	if is_instance_valid(_drop_popup): _drop_popup.queue_free()
+	_drop_popup = null
+	if host.has_method("throw_arsenal_item"): host.call("throw_arsenal_item",id)
 
 
 func _armor_context(event: InputEvent, id: String) -> void:
