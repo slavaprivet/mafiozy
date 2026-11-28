@@ -833,7 +833,9 @@ func invalidate_pose() -> void:
 	if presentation != null: presentation.invalidate_pose()
 
 func _build_ui() -> void:
-	_layer = CanvasLayer.new(); _layer.layer = 12; add_child(_layer)
+	# Арсенал — модальное окно, поэтому он рисуется выше панели здоровья:
+	# иначе карточка плана постройки уходила под витальный HUD.
+	_layer = CanvasLayer.new(); _layer.layer = 15; add_child(_layer)
 	_walk_ui = WalkWeaponUI.new(); _layer.add_child(_walk_ui)
 	var textures: Dictionary = {}
 	for id: String in LABELS:

@@ -230,6 +230,8 @@ class WeaponGlyph extends Control:
 		queue_redraw()
 
 	func glyph_kind(id: String) -> String:
+		if id == "building_plan":
+			return "plan"
 		if id in ["none", "hatchet", "sword", "mace", "axe", "sledge", "spear", "shield", "bow"]:
 			return id
 		if id in ["nagan", "tt_pistol", "revolver", "deagle", "golden_colt"]:
@@ -290,6 +292,19 @@ class WeaponGlyph extends Control:
 			"launcher":
 				_shaft(Vector2(3, 19), Vector2(27, 11), 5.0)
 				_poly([Vector2(24, 9), Vector2(30, 11), Vector2(25, 16)], BRIGHT)
+			"plan":
+				# Пергамент с карандашным домиком: тот же образ, что и в меню Q.
+				draw_rect(Rect2(9.0, 6.0, 16.0, 21.0), Color(0.04, 0.03, 0.02, 0.40), true)
+				_poly([Vector2(7, 4), Vector2(25, 4), Vector2(25, 26), Vector2(8, 27)], Color(0.95, 0.88, 0.70))
+				_poly([Vector2(20, 4), Vector2(25, 4), Vector2(25, 9)], Color(0.88, 0.79, 0.59))
+				var ink := Color(0.26, 0.23, 0.18)
+				draw_polyline(PackedVector2Array([Vector2(9, 17), Vector2(16, 10), Vector2(23, 17)]), ink, 1.3, true)
+				draw_line(Vector2(10.5, 17), Vector2(10.5, 25), ink, 1.1, true)
+				draw_line(Vector2(21.5, 17), Vector2(21.5, 25), ink, 1.1, true)
+				draw_line(Vector2(10.5, 20), Vector2(21.5, 20), ink, 0.9, true)
+				draw_line(Vector2(10.5, 22.5), Vector2(21.5, 22.5), ink, 0.9, true)
+				draw_line(Vector2(10.5, 25), Vector2(21.5, 25), ink, 1.1, true)
+				draw_rect(Rect2(14.5, 18.5, 3.0, 6.5), ink, true)
 			"none":
 				# Four knuckles, tucked thumb and wrist read as a fist at HUD scale.
 				_poly([Vector2(8, 14), Vector2(23, 13), Vector2(26, 17), Vector2(23, 24),

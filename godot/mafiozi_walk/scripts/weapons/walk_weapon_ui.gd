@@ -1,5 +1,7 @@
 extends Control
 const Crosshair = preload("res://scripts/weapons/walk_weapon_crosshair.gd")
+## Лист пергамента с карандашным наброском кибитки для карточки «План постройки».
+const PlanIcon = preload("res://scripts/building/building_plan_icon.gd")
 ## Source visual system: assets/maps/city_rebuild_v1/weapon_hud.mjs:6-20, 65-91.
 ## Root-owned proposal. UI never mutates inventory, ammo, cargo or item identity.
 var host: Node
@@ -13,6 +15,9 @@ var grid: GridContainer
 var scroll: ScrollContainer
 var crosshair: Control
 var photo: TextureRect
+var plan_icon: Control
+var _keycap: PanelContainer
+var _plan_skin := false
 var choices: Dictionary = {}
 var textures: Dictionary = {}
 var _normal: StyleBoxFlat
@@ -98,10 +103,11 @@ void fragment() {
 	var padding := margins(10); padding.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); launcher.add_child(padding)
 	var row := HBoxContainer.new(); row.mouse_filter = Control.MOUSE_FILTER_IGNORE; row.add_theme_constant_override("separation",12); padding.add_child(row)
 	photo = picture(58); photo.custom_minimum_size.x = 112; row.add_child(photo)
+	plan_icon = PlanIcon.new(); plan_icon.custom_minimum_size = Vector2(112,58); plan_icon.visible = false; row.add_child(plan_icon)
 	var copy := VBoxContainer.new(); copy.mouse_filter = Control.MOUSE_FILTER_IGNORE; copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(copy)
 	title = label("Без оружия",14); copy.add_child(title)
 	ammo = label("ОРУЖИЕ УБРАНО",12,"adb8be"); copy.add_child(ammo)
-	row.add_child(keycap("Q"))
+	_keycap = keycap("Q"); row.add_child(_keycap)
 	menu = PanelContainer.new(); menu.visible = false; add_child(menu)
 	menu.add_theme_stylebox_override("panel",panel_style("e7d5adf8","8d6942",9))
 	var menu_margin := margins(15); menu.add_child(menu_margin)
@@ -127,11 +133,21 @@ void fragment() {
 		choice.pressed.connect(func(): host.equip(id)); grid.add_child(choice)
 		var inner := margins(10); inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); choice.add_child(inner)
 		var content := VBoxContainer.new(); content.mouse_filter = Control.MOUSE_FILTER_IGNORE; inner.add_child(content)
-		var image := picture(79); image.texture = textures.get(id)
-		image.material = _icon_material.duplicate()
-		content.add_child(image)
-		choice.mouse_entered.connect(_set_icon_hover.bind(image, true))
-		choice.mouse_exited.connect(_set_icon_hover.bind(image, false))
+		var image: TextureRect = null
+		if id == "building_plan":
+			# План постройки — не оружие: вместо рендера модели на карточке
+			# лежит лист пергамента с карандашным эскизом кибитки.
+			var plan := PlanIcon.new() as Control
+			plan.custom_minimum_size = Vector2(0,79)
+			plan.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			content.add_child(plan)
+		else:
+			image = picture(79)
+			image.texture = textures.get(id)
+			image.material = _icon_material.duplicate()
+			content.add_child(image)
+			choice.mouse_entered.connect(_set_icon_hover.bind(image, true))
+			choice.mouse_exited.connect(_set_icon_hover.bind(image, false))
 		var name_label := label(CARD_NAMES.get(id, host.LABELS[id]),12,"34281d"); content.add_child(name_label)
 		var detail := label("",10,"67533c"); content.add_child(detail)
 		choices[id] = {"button":choice,"image":image,"detail":detail,"selected":false}
@@ -146,7 +162,9 @@ func _set_icon_hover(image: TextureRect, hovered: bool) -> void:
 
 func set_thumbnail(id: String, texture: Texture2D) -> void:
 	if not choices.has(id) or texture == null: return
-	textures[id] = texture; choices[id].image.texture = texture
+	var image: TextureRect = choices[id].image
+	if image == null: return
+	textures[id] = texture; image.texture = texture
 	if host.fire_state.get("weaponId","none") == id: photo.texture = texture
 
 func invalidate_inventory() -> void:
@@ -198,6 +216,10 @@ func refresh() -> void:
 		_hud_signature = hud_signature
 		if id != _previous_id:
 			_previous_id=id; title.text=host.LABELS.get(id,id); photo.texture=textures.get(id)
+			var plan_equipped := id == "building_plan"
+			if is_instance_valid(plan_icon): plan_icon.visible = plan_equipped
+			photo.visible = not plan_equipped
+			_apply_plan_skin(plan_equipped)
 		if id=="hatchet":ammo.text="ТОПОРИКИ %d / 3"%hatchet_count
 		elif id == "building_plan":
 			ammo.text = "ПКМ · ВЫБРАТЬ ПОСТРОЙКУ"
@@ -214,7 +236,7 @@ func refresh() -> void:
 			ammo.text = "ОРУЖИЕ УБРАНО"
 		else:
 			ammo.text = "ПЕРЕЗАРЯДКА · %.1f С" % reload if reload > 0 else ("ПУСТО · 0 / %d" % reserve if magazine == 0 else "%d / %d" % [magazine,reserve])
-		ammo.add_theme_color_override("font_color",Color("bda879" if reload>0 else ("d99b94" if id!="none" and not MELEE_IDS.has(id) and id!=BOW_ID and magazine==0 else "adb8be")))
+		ammo.add_theme_color_override("font_color",Color("6f5938") if _plan_skin else Color("bda879" if reload>0 else ("d99b94" if id!="none" and not MELEE_IDS.has(id) and id!=BOW_ID and magazine==0 else "adb8be")))
 	if menu.visible != host.menu_open: menu.visible = host.menu_open
 	if is_instance_valid(_arsenal_status):
 		_arsenal_status.text = "выбрано: %s%s" % [id,
@@ -276,6 +298,30 @@ func refresh() -> void:
 		elif key != "none" and rounds is Dictionary:
 			detail += " · %d / %d" % [int(rounds.magazine),int(rounds.reserveAmmo)]
 		if choice.detail.text != detail: choice.detail.text = detail
+
+func _apply_plan_skin(enabled: bool) -> void:
+	# Когда в руках план постройки, нижняя карточка сама становится листом
+	# пергамента: тёмные чернила на бумаге вместо светлого текста на коже.
+	if _plan_skin == enabled: return
+	_plan_skin = enabled
+	if enabled:
+		launcher.add_theme_stylebox_override("normal", panel_style("dcc39a","7a5a36",5))
+		launcher.add_theme_stylebox_override("hover", panel_style("e9d5b0","a9782f",5))
+		launcher.add_theme_stylebox_override("pressed", panel_style("cfb489","7a5a36",5))
+		title.add_theme_color_override("font_color", Color("2e2418"))
+		if is_instance_valid(_keycap):
+			_keycap.add_theme_stylebox_override("panel", panel_style("f2e3c2","6a5232",4))
+			var letter := _keycap.get_child(0) as Label
+			if letter != null: letter.add_theme_color_override("font_color", Color("2c2217"))
+	else:
+		launcher.add_theme_stylebox_override("normal", panel_style("252b2f","5b605f"))
+		launcher.add_theme_stylebox_override("hover", panel_style("30383d","b09a74"))
+		launcher.add_theme_stylebox_override("pressed", _selected)
+		title.add_theme_color_override("font_color", Color("d6d7d2"))
+		if is_instance_valid(_keycap):
+			_keycap.add_theme_stylebox_override("panel", panel_style("30373c","69706f",4))
+			var letter := _keycap.get_child(0) as Label
+			if letter != null: letter.add_theme_color_override("font_color", Color("d6d7d2"))
 
 func _launcher_pressed() -> void:
 	if not is_instance_valid(host) or not host._owner_current(): return
