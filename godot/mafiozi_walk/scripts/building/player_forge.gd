@@ -363,7 +363,16 @@ func close_crafting() -> void:
 ## Esc закрывает горн, а Q (меню оружия) и B (инвентарь) закрывают его сами,
 ## чтобы окна не наслаивались друг на друга.
 func _input(event: InputEvent) -> void:
-	if not is_instance_valid(_ui) or not _ui.visible: return
+	if not is_instance_valid(_ui) or not _ui.visible:
+		# Окно закрыто: E у самой кузницы открывает горн с любой стороны,
+		# не полагаясь на подсказки мира и поворот камеры.
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+			if not _complete or _destroyed or not is_instance_valid(_player): return
+			if global_position.distance_to(_player.global_position) > 5.5: return
+			if is_instance_valid(_weapons) and bool(_weapons.get("menu_open")): return
+			interact()
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		close_crafting()
 		get_viewport().set_input_as_handled()
