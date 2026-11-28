@@ -33,6 +33,8 @@ var _detail_count: Label
 var _detail_description: Label
 var _item_buttons: Dictionary = {}
 var _selected := "wood"
+var _drag_item := ""
+var _drag_was_active := false
 var _player: CharacterBody3D
 var _weapon_host: Node
 var _drop_handler: Callable
@@ -179,7 +181,7 @@ func _build_window() -> void:
 
 func _add_item_card(id: String) -> void:
 	var item: Dictionary=CATALOG[id]
-	var card:=ResourceItemCard.new(); card.configure(id,_window); card.name="Item_%s"%id; card.toggle_mode=true; card.custom_minimum_size=Vector2(162,178); card.text=""; card.alignment=HORIZONTAL_ALIGNMENT_CENTER; card.add_theme_font_size_override("font_size",17); card.add_theme_stylebox_override("normal",_style(Color("202829"),Color("485552"),9,1)); card.add_theme_stylebox_override("hover",_style(Color("293333"),Color("d0a65b"),9,2)); card.add_theme_stylebox_override("pressed",_style(Color("2c3431"),Color("e4bd6b"),9,2)); card.add_theme_stylebox_override("focus",_style(Color("293333"),Color("e4bd6b"),9,2)); card.pressed.connect(_select_item.bind(id)); card.drop_outside.connect(_drop_resource); card.context_requested.connect(_show_discard_popup); _grid.add_child(card)
+	var card:=ResourceItemCard.new(); card.configure(id,_window); card.name="Item_%s"%id; card.toggle_mode=true; card.custom_minimum_size=Vector2(162,178); card.text=""; card.alignment=HORIZONTAL_ALIGNMENT_CENTER; card.add_theme_font_size_override("font_size",17); card.add_theme_stylebox_override("normal",_style(Color("202829"),Color("485552"),9,1)); card.add_theme_stylebox_override("hover",_style(Color("293333"),Color("d0a65b"),9,2)); card.add_theme_stylebox_override("pressed",_style(Color("2c3431"),Color("e4bd6b"),9,2)); card.add_theme_stylebox_override("focus",_style(Color("293333"),Color("e4bd6b"),9,2)); card.pressed.connect(_select_item.bind(id)); card.drop_outside.connect(_drop_resource); card.drag_started.connect(_on_drag_started); card.context_requested.connect(_show_discard_popup); _grid.add_child(card)
 	# Иконка сверху, название и количество — под ней, без наложения.
 	var icon:=ResourceItemIcon.new(); icon.position=Vector2(18,6); icon.size=Vector2(126,86); icon.set_kind(str(item.icon)); icon.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(icon)
 	var name_label:=Label.new(); name_label.name="ItemName"; name_label.text=str(item.title); name_label.position=Vector2(0,96); name_label.size=Vector2(162,24)
@@ -210,6 +212,21 @@ func _refresh() -> void:
 		if is_instance_valid(name_label): name_label.text=str(item.title)
 		card.call("set_available",count(id))
 	if CATALOG.has(_selected): _select_item(_selected)
+
+func _on_drag_started(id: String) -> void:
+	_drag_item = id
+
+
+func _process(_delta: float) -> void:
+	# Конец перетаскивания за пределами окна = выбросить ровно один предмет.
+	if not is_open(): return
+	var dragging := get_viewport().gui_is_dragging()
+	if _drag_was_active and not dragging and _drag_item != "":
+		var outside := not _window.get_global_rect().has_point(get_viewport().get_mouse_position())
+		if outside and not get_viewport().gui_is_drag_successful(): _drop_resource(_drag_item,1)
+		_drag_item = ""
+	_drag_was_active = dragging
+
 
 func _drop_resource(id: String,drag_amount: int) -> bool:
 	if _drop_in_progress or not is_open() or drag_amount<=0 or drag_amount>count(id): return false
