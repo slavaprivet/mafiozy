@@ -216,7 +216,7 @@ func _refresh_armor() -> void:
 		var hover_style := panel_style("fff1cb","d99027",7); hover_style.set_border_width_all(2)
 		card.add_theme_stylebox_override("hover",hover_style)
 		card.add_theme_stylebox_override("pressed",hover_style); card.add_theme_stylebox_override("focus",hover_style)
-		card.pressed.connect(_toggle_armor.bind(id)); armor_grid.add_child(card)
+		card.pressed.connect(_toggle_armor.bind(id)); card.gui_input.connect(_armor_context.bind(id)); armor_grid.add_child(card)
 		var inner := margins(10); inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); card.add_child(inner)
 		var content := VBoxContainer.new(); content.mouse_filter = Control.MOUSE_FILTER_IGNORE; inner.add_child(content)
 		var icon := WeaponIcon.new(); icon.set_weapon(id); icon.custom_minimum_size = Vector2(0,79)
@@ -225,6 +225,21 @@ func _refresh_armor() -> void:
 		var slot:=str({"armor_helm":"head","armor_body":"torso","armor_pants":"legs","armor_boots":"feet"}.get(id,""))
 		var occupied:=is_instance_valid(equipment) and not str(equipment.call("get_equipped_armor",slot)).is_empty()
 		content.add_child(label("ЛКМ СНЯТЬ · НАДЕТО" if _worn_armor.has(id) else "ДОСПЕХ УЖЕ НАДЕТ" if occupied else "ЛКМ НАДЕТЬ",10,"67533c"))
+
+
+func _armor_context(event: InputEvent, id: String) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		_drop_armor(id)
+
+
+## ПКМ по доспеху — выбросить его из арсенала.
+func _drop_armor(id: String) -> void:
+	if _worn_armor.has(id): _worn_armor.erase(id)
+	_apply_armor_visual()
+	for node: Node in get_tree().get_nodes_in_group("player_forge"):
+		if is_instance_valid(node) and node.has_method("forget_armor"):
+			node.call("forget_armor",id)
+	_refresh_armor()
 
 
 func _toggle_armor(id: String) -> void:

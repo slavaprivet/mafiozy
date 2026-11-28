@@ -711,6 +711,12 @@ func interact() -> bool:
 	return open_crafting()
 
 
+func forget_armor(id: String) -> bool:
+	if not _armor_pieces.has(id): return false
+	_armor_pieces.erase(id)
+	return true
+
+
 func snapshot() -> Dictionary:
 	return {"complete":_complete,"pieces":_pieces.size(),"destroyed":_destroyed,"hp":_integrity,
 		"crafted":_crafted.duplicate(),"table":_table_weapon,"armor":_armor_pieces.duplicate(),
