@@ -7,11 +7,14 @@ const WoodGate = preload("res://scripts/building/player_wood_gate.gd")
 const WoodGatePreview3D = preload("res://scripts/building/wood_gate_preview_3d.gd")
 const WoodTower = preload("res://scripts/building/player_wood_tower.gd")
 const WoodTowerPreview3D = preload("res://scripts/building/wood_tower_preview_3d.gd")
+const TallWall = preload("res://scripts/building/player_tall_wall.gd")
+const TallWallPreview3D = preload("res://scripts/building/tall_wall_preview_3d.gd")
 const PlanIcon = preload("res://scripts/building/building_plan_icon.gd")
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
 const FENCE_COST := 5
 const GATE_COST := 8
+const TALL_WALL_COST := 15
 const TOWER_COST := 30
 const CASTLE_MARGIN := 20.0
 const BUILDING_CATALOG := [
@@ -26,6 +29,12 @@ const BUILDING_CATALOG := [
 		"description":"Секция палисада · 2.6 м\nБрёвна или кладка на выбор\nСтавится встык к другим",
 		"resource":"wood", "cost":FENCE_COST, "preview":"wood_fence", "ready":true,
 		"footprint":Vector3(2.8,1.95,0.62), "snap_width":2.6
+	},
+	{
+		"id":"tall_wall", "title":"ВЫСОКАЯ СТЕНА",
+		"description":"Втрое выше забора · 5.2 м\nТолстые брёвна с острыми концами\nОружием не пробить · только снаряды",
+		"resource":"wood", "cost":TALL_WALL_COST, "preview":"tall_wall", "ready":true,
+		"footprint":Vector3(2.84,6.0,0.9), "snap_width":2.6
 	},
 	{
 		"id":"wood_gate", "title":"ВОРОТА",
@@ -593,6 +602,7 @@ func _confirm() -> void:
 
 func _make_building(id: String) -> Node3D:
 	if id=="wood_fence": return WoodFence.new() as Node3D
+	if id=="tall_wall": return TallWall.new() as Node3D
 	if id=="wood_gate": return WoodGate.new() as Node3D
 	if id=="wood_tower": return WoodTower.new() as Node3D
 	return WoodHut.new() as Node3D
@@ -624,11 +634,13 @@ func _ghost_specs(item: Dictionary, material: String) -> Array:
 	if material == "stone":
 		match id:
 			"wood_fence": return _box_specs(WoodFence.stone_specification())
+			"tall_wall": return _box_specs(TallWall.stone_specification())
 			"wood_gate": return _box_specs(WoodGate.stone_specification())
 			"wood_tower": return _box_specs(WoodTower.stone_specification())
 			"wood_hut": return _box_specs(WoodHut.stone_specification())
 	match id:
 		"wood_fence": return WoodFence.ghost_specification()
+		"tall_wall": return TallWall.ghost_specification()
 		"wood_gate": return WoodGate.ghost_specification()
 		"wood_tower": return WoodTower.ghost_specification()
 	return WoodHut.specification()
@@ -791,6 +803,8 @@ func _refresh_carousel_card()->void:
 		var fence_preview:=WoodFencePreview3D.new(); fence_preview.name="ExactFence3DPreview"; _carousel_preview.add_child(fence_preview)
 	elif str(item.get("preview",""))=="wood_gate":
 		var gate_preview:=WoodGatePreview3D.new(); gate_preview.name="ExactGate3DPreview"; _carousel_preview.add_child(gate_preview)
+	elif str(item.get("preview",""))=="tall_wall":
+		var wall_preview:=TallWallPreview3D.new(); wall_preview.name="ExactTallWall3DPreview"; _carousel_preview.add_child(wall_preview)
 	elif str(item.get("preview",""))=="wood_tower":
 		var tower_preview:=WoodTowerPreview3D.new(); tower_preview.name="ExactTower3DPreview"; _carousel_preview.add_child(tower_preview)
 	else:

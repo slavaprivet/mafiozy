@@ -62,21 +62,26 @@ func run()->void:
 	check(str(plan._cost_label.text).contains("5 ДРЕВЕСИНЫ"),"fence costs five wood")
 	check(is_instance_valid(plan._selector.find_child("ExactFence3DPreview",true,false)),"fence slot shows its own 3D preview")
 	plan._move_carousel(1); await process_frame
-	check(str(plan._carousel_name.text)=="ВОРОТА","third slot is the wooden gate")
+	check(str(plan._carousel_name.text)=="ВЫСОКАЯ СТЕНА","third slot is the tall wall")
+	check(bool(plan._current_building().get("ready",false)),"tall wall is buildable")
+	check(str(plan._cost_label.text).contains("15 ДРЕВЕСИНЫ"),"tall wall costs three fence sections")
+	check(is_instance_valid(plan._selector.find_child("ExactTallWall3DPreview",true,false)),"tall wall slot shows its own 3D preview")
+	plan._move_carousel(1); await process_frame
+	check(str(plan._carousel_name.text)=="ВОРОТА","fourth slot is the gate")
 	check(bool(plan._current_building().get("ready",false)),"gate is buildable")
 	check(str(plan._cost_label.text).contains("8 ДРЕВЕСИНЫ"),"gate costs eight wood")
 	check(is_instance_valid(plan._selector.find_child("ExactGate3DPreview",true,false)),"gate slot shows its own 3D preview")
 	plan._move_carousel(1); await process_frame
-	check(str(plan._carousel_name.text)=="БАШНЯ ЛУЧНИКА","fourth slot is the archer tower")
+	check(str(plan._carousel_name.text)=="БАШНЯ ЛУЧНИКА","fifth slot is the archer tower")
 	check(bool(plan._current_building().get("ready",false)),"tower is buildable")
 	check(str(plan._cost_label.text).contains("30 ДРЕВЕСИНЫ"),"tower costs thirty wood")
 	check(is_instance_valid(plan._selector.find_child("ExactTower3DPreview",true,false)),"tower slot shows its own 3D preview")
 	plan._move_carousel(1); await process_frame
-	check(str(plan._carousel_name.text)=="АМБАР","fifth slot keeps a future name")
+	check(str(plan._carousel_name.text)=="АМБАР","sixth slot keeps a future name")
 	check(not bool(plan._current_building().get("ready",false)),"empty slot is not buildable")
 	plan._choose_current_building(); await process_frame
 	check(not plan.placing,"empty slot does not start placement")
-	plan._move_carousel(-1); plan._move_carousel(-1); plan._move_carousel(-1); plan._move_carousel(-1); await process_frame
+	plan._move_carousel(-1); plan._move_carousel(-1); plan._move_carousel(-1); plan._move_carousel(-1); plan._move_carousel(-1); await process_frame
 	check(plan._carousel_index==0 and str(plan._carousel_name.text)=="КИБИТКА","carousel returns to the hut")
 	plan._move_carousel(-1); await process_frame
 	check(plan._carousel_index==plan._building_catalog.size()-1,"left arrow wraps to the last slot")
@@ -205,7 +210,7 @@ func run()->void:
 	check(resources.count("wood")==0,"all ten wood spent")
 	# Ворота: третий слот, 8 дерева, створки открываются по E.
 	check(resources.add_resource("wood",8),"seed gate wood")
-	plan._carousel_index=2; plan._refresh_carousel_card(); plan._refresh_selector()
+	plan._carousel_index=3; plan._refresh_carousel_card(); plan._refresh_selector()
 	var e_key:=InputEventKey.new(); e_key.pressed=true; e_key.physical_keycode=KEY_E; e_key.keycode=KEY_E
 	plan._choose_current_building(); await process_frame
 	check(plan.placing,"gate starts placement")
@@ -269,7 +274,7 @@ func run()->void:
 	check(bool(fence_built.snapshot().destroyed),"explosion destroys the fence at once")
 	# Сторожевая башня: 30 дерева, сруб с площадкой и подъём по наружной лестнице.
 	check(resources.add_resource("wood",30),"seed tower wood")
-	plan._carousel_index=3; plan._refresh_carousel_card(); plan._refresh_selector()
+	plan._carousel_index=4; plan._refresh_carousel_card(); plan._refresh_selector()
 	plan._choose_current_building(); await process_frame
 	check(plan.placing,"tower starts placement")
 	check(plan._placement_shape.size==Vector3(3.8,5.4,3.8),"tower uses its own placement volume")
@@ -305,5 +310,23 @@ func run()->void:
 	plan.call("_do_demolish")
 	var stone_prompt: Dictionary = props.call("tree_log_action",stone_position) if is_instance_valid(props) else {}
 	check(str(stone_prompt.get("label","")).contains("камень"),"stone demolition drops stone")
+	# Высокая стена: 15 дерева, втрое выше забора, оружием не берётся.
+	check(resources.add_resource("wood",15),"seed tall wall wood")
+	plan._carousel_index=2; plan._refresh_carousel_card(); plan._refresh_selector()
+	plan._choose_current_building(); await process_frame
+	check(plan.placing,"tall wall starts placement")
+	check(plan._placement_shape.size.y>=5.9,"tall wall is three times the fence height")
+	var wall_at:=Transform3D.IDENTITY
+	for offset:Vector3 in [Vector3(0.0,0.0,16.0),Vector3(18.0,0.0,0.0),Vector3(-18.0,0.0,0.0)]:
+		var wall_spot:=Transform3D(Basis.IDENTITY,chosen.origin+offset)
+		if str(plan._placement_reason(wall_spot)).is_empty(): wall_at=wall_spot; break
+	check(wall_at!=Transform3D.IDENTITY,"free spot for the tall wall")
+	plan._candidate=wall_at; plan._confirm(); await process_frame
+	var tall_wall:Node=plan.huts[plan.huts.size()-1]
+	for i in 5: tall_wall._physics_process(1.0)
+	check(bool(tall_wall.snapshot().complete),"tall wall completes in bounded build")
+	check(not bool(tall_wall.call("apply_melee_hit",tall_wall.get("_body"),tall_wall.global_position+Vector3(0.0,2.0,0.0),12.0,Vector3.ZERO,"axe").get("ok",true)),"tall wall ignores melee weapons")
+	check(bool(tall_wall.call("apply_explosion",{"position":tall_wall.global_position+Vector3(0.0,2.0,0.0),"radius":4.0,"power":60.0,"direction":Vector3.UP,"event_id":"tall"}).get("ok",true)),"tall wall falls to a siege hit")
+	check(plan._placement_shape.size==Vector3(2.84,6.0,0.9),"tall wall keeps its tall placement volume")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)
