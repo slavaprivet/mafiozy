@@ -216,7 +216,7 @@ func _refresh_armor() -> void:
 		var icon := WeaponIcon.new(); icon.set_weapon(id); icon.custom_minimum_size = Vector2(0,79)
 		icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL; icon.mouse_filter = Control.MOUSE_FILTER_IGNORE; content.add_child(icon)
 		content.add_child(label(ARMOR_NAMES.get(id,id),12,"34281d"))
-		content.add_child(label("НАДЕТО" if _worn_armor.has(id) else "ЛКМ НАДЕТЬ",10,"67533c"))
+		content.add_child(label("ЛКМ СНЯТЬ · НАДЕТО" if _worn_armor.has(id) else "ЛКМ НАДЕТЬ",10,"67533c"))
 
 
 func _toggle_armor(id: String) -> void:
