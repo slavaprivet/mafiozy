@@ -3,54 +3,102 @@ extends Control
 
 var weapon_id := "sword"
 
+const METAL_LIGHT := Color("e2e7ec")
+const METAL := Color("b6bec7")
+const METAL_DARK := Color("767e88")
+const OUTLINE := Color("2f343a")
+const WOOD := Color("7a4a26")
+const WOOD_DARK := Color("53321a")
+const LEATHER := Color("3f2f22")
+const GOLD := Color("d9a441")
+
+
 func set_weapon(value: String) -> void:
 	weapon_id = value
 	queue_redraw()
 
-func _draw() -> void:
-	var s := minf(size.x,size.y)
-	var origin := (size - Vector2(s,s)) * 0.5
-	var metal := Color("cfd4da")
-	var metal_dark := Color("8f959d")
-	var wood := Color("6b4426")
-	var leather := Color("4a3a2a")
-	match weapon_id:
-		"axe":
-			_draw_handle(origin,s,Vector2(0.32,0.72),Vector2(0.32,0.08))
-			var blade := PackedVector2Array([origin+Vector2(s*0.30,s*0.08),origin+Vector2(s*0.70,s*0.04),
-				origin+Vector2(s*0.74,s*0.38),origin+Vector2(s*0.30,s*0.40)])
-			draw_colored_polygon(blade,metal)
-			draw_line(origin+Vector2(s*0.30,s*0.08),origin+Vector2(s*0.74,s*0.38),metal_dark,maxf(1.0,s*0.025))
-			draw_rect(Rect2(origin+Vector2(s*0.26,s*0.06),Vector2(s*0.10,s*0.36)),metal_dark)
-		"mace":
-			_draw_handle(origin,s,Vector2(0.32,0.74),Vector2(0.32,0.30))
-			draw_circle(origin+Vector2(s*0.32,s*0.22),s*0.17,metal)
-			for index in 6:
-				var angle := TAU * float(index) / 6.0
-				var tip := origin+Vector2(s*0.32,s*0.22)+Vector2(cos(angle),sin(angle))*s*0.21
-				draw_line(origin+Vector2(s*0.32,s*0.22)+Vector2(cos(angle),sin(angle))*s*0.12,tip,metal_dark,maxf(2.5,s*0.045))
-		"sledge":
-			_draw_handle(origin,s,Vector2(0.34,0.74),Vector2(0.34,0.16))
-			draw_rect(Rect2(origin+Vector2(s*0.12,s*0.06),Vector2(s*0.44,s*0.22)),metal)
-			draw_rect(Rect2(origin+Vector2(s*0.12,s*0.06),Vector2(s*0.44,s*0.07)),metal.lightened(0.25))
-			draw_rect(Rect2(origin+Vector2(s*0.28,s*0.26),Vector2(s*0.12,s*0.10)),metal_dark)
-		"spear":
-			_draw_handle(origin,s,Vector2(0.34,0.86),Vector2(0.34,0.22))
-			var head := PackedVector2Array([origin+Vector2(s*0.34,s*0.02),origin+Vector2(s*0.45,s*0.24),
-				origin+Vector2(s*0.34,s*0.30),origin+Vector2(s*0.23,s*0.24)])
-			draw_colored_polygon(head,metal)
-			draw_line(origin+Vector2(s*0.34,s*0.04),origin+Vector2(s*0.34,s*0.28),metal_dark,maxf(1.0,s*0.02))
-		_:
-			# Меч: клинок, гарда и рукоять.
-			var blade := PackedVector2Array([origin+Vector2(s*0.50,s*0.04),origin+Vector2(s*0.57,s*0.14),
-				origin+Vector2(s*0.57,s*0.56),origin+Vector2(s*0.43,s*0.56),origin+Vector2(s*0.43,s*0.14)])
-			draw_colored_polygon(blade,metal)
-			draw_line(origin+Vector2(s*0.50,s*0.06),origin+Vector2(s*0.50,s*0.54),metal_dark,maxf(1.0,s*0.02))
-			draw_rect(Rect2(origin+Vector2(s*0.32,s*0.56),Vector2(s*0.36,s*0.06)),metal_dark)
-			draw_rect(Rect2(origin+Vector2(s*0.46,s*0.62),Vector2(s*0.08,s*0.20)),wood)
-			draw_circle(origin+Vector2(s*0.50,s*0.86),s*0.05,leather)
 
-func _draw_handle(origin: Vector2, s: float, from: Vector2, to: Vector2) -> void:
-	var wood := Color("6b4426")
-	draw_line(origin+from*s,origin+to*s,wood,maxf(3.0,s*0.075))
-	draw_circle(origin+to*s,s*0.045,Color("4a3a2a"))
+func _p(x: float, y: float) -> Vector2:
+	var s := minf(size.x,size.y)
+	return Vector2((size.x - s) * 0.5 + x * s,(size.y - s) * 0.5 + y * s)
+
+
+func _poly(points: Array, fill: Color) -> void:
+	var scaled := PackedVector2Array()
+	for point: Vector2 in points: scaled.append(_p(point.x,point.y))
+	draw_colored_polygon(scaled,fill)
+	var loop := scaled.duplicate(); loop.append(scaled[0])
+	draw_polyline(loop,OUTLINE,maxf(1.0,minf(size.x,size.y) * 0.022),true)
+
+
+func _bar(from: Vector2, to: Vector2, color: Color, width: float, outline: bool = true) -> void:
+	var s := minf(size.x,size.y)
+	if outline: draw_line(_p(from.x,from.y),_p(to.x,to.y),OUTLINE,width * s + 2.0,true)
+	draw_line(_p(from.x,from.y),_p(to.x,to.y),color,width * s,true)
+
+
+func _draw() -> void:
+	match weapon_id:
+		"axe": _draw_axe()
+		"mace": _draw_mace()
+		"sledge": _draw_sledge()
+		"spear": _draw_spear()
+		_: _draw_sword()
+
+
+func _draw_sword() -> void:
+	_poly([Vector2(0.50,0.03),Vector2(0.57,0.16),Vector2(0.57,0.57),Vector2(0.43,0.57),Vector2(0.43,0.16)],METAL)
+	_poly([Vector2(0.50,0.03),Vector2(0.57,0.16),Vector2(0.57,0.57),Vector2(0.50,0.57)],METAL_LIGHT)
+	_bar(Vector2(0.50,0.14),Vector2(0.50,0.55),METAL_DARK,0.016,false)
+	# Гарда с ромбом и обмотка рукояти.
+	_poly([Vector2(0.30,0.57),Vector2(0.70,0.57),Vector2(0.68,0.64),Vector2(0.32,0.64)],GOLD)
+	_poly([Vector2(0.455,0.64),Vector2(0.545,0.64),Vector2(0.545,0.85),Vector2(0.455,0.85)],LEATHER)
+	for index in 3:
+		_bar(Vector2(0.455,0.68 + float(index) * 0.05),Vector2(0.545,0.66 + float(index) * 0.05),GOLD,0.012,false)
+	draw_circle(_p(0.50,0.88),minf(size.x,size.y) * 0.055,GOLD)
+	draw_arc(_p(0.50,0.88),minf(size.x,size.y) * 0.055,0.0,TAU,18,OUTLINE,maxf(1.0,minf(size.x,size.y) * 0.02),true)
+
+
+func _draw_mace() -> void:
+	_bar(Vector2(0.50,0.90),Vector2(0.50,0.34),WOOD,0.055)
+	_bar(Vector2(0.50,0.86),Vector2(0.50,0.72),LEATHER,0.062)
+	draw_circle(_p(0.50,0.22),minf(size.x,size.y) * 0.145,METAL)
+	for index in 6:
+		var angle := TAU * float(index) / 6.0 - PI * 0.5
+		var tip := Vector2(0.50 + cos(angle) * 0.235,0.22 + sin(angle) * 0.235)
+		_poly([Vector2(0.50 + cos(angle - 0.16) * 0.12,0.22 + sin(angle - 0.16) * 0.12),
+			Vector2(0.50 + cos(angle + 0.16) * 0.12,0.22 + sin(angle + 0.16) * 0.12),tip],METAL_DARK)
+	draw_circle(_p(0.46,0.17),minf(size.x,size.y) * 0.045,METAL_LIGHT)
+	draw_arc(_p(0.50,0.22),minf(size.x,size.y) * 0.145,0.0,TAU,22,OUTLINE,maxf(1.0,minf(size.x,size.y) * 0.022),true)
+
+
+func _draw_axe() -> void:
+	_bar(Vector2(0.32,0.94),Vector2(0.52,0.10),WOOD,0.055)
+	_bar(Vector2(0.36,0.86),Vector2(0.40,0.70),LEATHER,0.062)
+	# Широкое бородатое лезвие с заточкой и заклёпками.
+	_poly([Vector2(0.50,0.06),Vector2(0.80,0.10),Vector2(0.90,0.26),Vector2(0.86,0.46),
+		Vector2(0.66,0.56),Vector2(0.50,0.40)],METAL)
+	_poly([Vector2(0.80,0.10),Vector2(0.90,0.26),Vector2(0.86,0.46),Vector2(0.80,0.44),Vector2(0.82,0.24)],METAL_LIGHT)
+	_bar(Vector2(0.84,0.13),Vector2(0.88,0.28),METAL_DARK,0.012,false)
+	draw_circle(_p(0.56,0.22),minf(size.x,size.y) * 0.022,METAL_DARK)
+	draw_circle(_p(0.57,0.34),minf(size.x,size.y) * 0.022,METAL_DARK)
+
+
+func _draw_sledge() -> void:
+	_bar(Vector2(0.50,0.94),Vector2(0.50,0.22),WOOD,0.06)
+	_bar(Vector2(0.50,0.88),Vector2(0.50,0.74),LEATHER,0.068)
+	_poly([Vector2(0.16,0.06),Vector2(0.84,0.06),Vector2(0.84,0.30),Vector2(0.16,0.30)],METAL)
+	_poly([Vector2(0.16,0.06),Vector2(0.84,0.06),Vector2(0.84,0.13),Vector2(0.16,0.13)],METAL_LIGHT)
+	_poly([Vector2(0.16,0.25),Vector2(0.84,0.25),Vector2(0.84,0.30),Vector2(0.16,0.30)],METAL_DARK)
+	_poly([Vector2(0.455,0.30),Vector2(0.545,0.30),Vector2(0.52,0.38),Vector2(0.48,0.38)],METAL_DARK)
+
+
+func _draw_spear() -> void:
+	_bar(Vector2(0.50,0.94),Vector2(0.50,0.26),WOOD,0.045)
+	_bar(Vector2(0.50,0.88),Vector2(0.50,0.74),LEATHER,0.052)
+	# Листовидное жало с центральным ребром и втулкой.
+	_poly([Vector2(0.50,0.02),Vector2(0.62,0.12),Vector2(0.60,0.26),Vector2(0.50,0.32),
+		Vector2(0.40,0.26),Vector2(0.38,0.12)],METAL)
+	_poly([Vector2(0.50,0.02),Vector2(0.56,0.12),Vector2(0.50,0.30)],METAL_LIGHT)
+	_bar(Vector2(0.50,0.05),Vector2(0.50,0.29),METAL_DARK,0.012,false)
+	_poly([Vector2(0.44,0.30),Vector2(0.56,0.30),Vector2(0.54,0.36),Vector2(0.46,0.36)],GOLD)

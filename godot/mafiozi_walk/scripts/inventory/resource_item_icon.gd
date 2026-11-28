@@ -40,6 +40,9 @@ func _draw_iron() -> void:
 		draw_rect(Rect2(at,Vector2(extent.x,extent.y*0.30)),fill.lightened(0.28))
 		draw_rect(Rect2(at,extent),fill.darkened(0.42),false,maxf(1.0,2.0*scale))
 		draw_line(at+Vector2(extent.x*0.16,extent.y*0.16),at+Vector2(extent.x*0.42,extent.y*0.16),fill.lightened(0.55),maxf(1.0,2.0*scale))
+		# Фаска по низу и заклёпка: слиток читается как металл.
+		draw_line(at+Vector2(extent.x*0.08,extent.y*0.88),at+Vector2(extent.x*0.92,extent.y*0.88),fill.darkened(0.55),maxf(1.0,1.5*scale))
+		draw_circle(at+Vector2(extent.x*0.82,extent.y*0.48),maxf(1.0,1.6*scale),fill.lightened(0.65))
 
 func _draw_stone() -> void:
 	var scale := minf(size.x/128.0,size.y/96.0)
@@ -77,4 +80,8 @@ func _draw_log(at: Vector2,angle: float,bark: Color,scale: float) -> void:
 	draw_circle(finish,radius,Color("c58a51"))
 	draw_circle(finish,radius*0.72,Color("ddb173"))
 	draw_arc(finish,radius*0.43,0.0,TAU,18,Color("9c6339"),1.4*scale,true)
+	draw_arc(finish,radius*0.24,0.0,TAU,14,Color("a86c3c"),1.2*scale,true)
 	draw_circle(finish,radius*0.10,Color("82502e"))
+	# Светлая полоса по верху ствола: объём без текстур.
+	draw_line(start-side*radius*0.55+side*radius*0.10,finish-side*radius*0.55+side*radius*0.10,
+		bark.lightened(0.34),1.4*scale,true)
