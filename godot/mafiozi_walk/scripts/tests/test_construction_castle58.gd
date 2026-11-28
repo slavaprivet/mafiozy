@@ -84,5 +84,10 @@ func run()->void:
 			if passage_hit.get("collider")==hut._body: passage_clear=false
 	check(passage_clear,"door corridor remains physically clear")
 	check(str(plan._placement_reason(chosen))=="Место занято","finished hut remains a real placement obstacle")
+	var catapult:Node=scene.get("preview_catapult")
+	check(is_instance_valid(catapult),"live castle catapult available for hut routing")
+	catapult._fly_velocity=Vector3(0.0,0.0,22.0)
+	catapult._impact({"position":hut.to_global(Vector3(0.0,1.2,-2.0)),"normal":Vector3.BACK,"collider":hut._body})
+	check(bool(catapult._last_impact.get("hut",false)) and bool(catapult._last_impact.get("ok",false)),"live catapult impact routes into built hut structure")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)

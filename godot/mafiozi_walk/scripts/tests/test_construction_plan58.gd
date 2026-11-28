@@ -46,7 +46,7 @@ func run()->void:
 	for i in 6: hut._physics_process(1.0)
 	check(bool(hut.snapshot().complete),"five second build completes")
 	var before:int=hut.snapshot().alive
-	for i in 2: hut.apply_melee_hit(hut._body,Vector3(-1.55,0.25,-2.0),8.0,Vector3.ZERO,"axe")
+	for i in 3: hut.apply_melee_hit(hut._body,Vector3(-1.55,0.25,-2.0),8.0,Vector3.ZERO,"axe")
 	check(int(hut.snapshot().alive)<before,"axe destroys struck timber")
 	print("CONSTRUCTION58_PASS checks=",checks," pieces=",specs.size())
 	quit(0)

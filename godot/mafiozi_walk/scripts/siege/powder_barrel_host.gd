@@ -1026,8 +1026,20 @@ func explode_at(at: Vector3, normal: Vector3 = Vector3.UP) -> Dictionary:
 		var camp := (battlefield as Node3D).get_node_or_null("BattlefieldProps")
 		if is_instance_valid(camp) and camp.has_method("apply_damage"):
 			dressing_hits += int(camp.call("apply_damage", at, BLAST_RADIUS, BLAST_POWER, "c4"))
+	var hut_detached := 0
+	for hut: Node in get_tree().get_nodes_in_group("player_wood_hut_destructible"):
+		if not is_instance_valid(hut) or not hut.has_method("apply_explosion"): continue
+		var hut_result: Variant = hut.call("apply_explosion", {
+			"position": at, "radius": BLAST_RADIUS, "power": BLAST_POWER,
+			"direction": normal, "event_id": event_id + ":hut",
+		})
+		if hut_result is Dictionary:
+			hut_detached += int(hut_result.get("detached", 0))
 	last_explosion = {"ok": bool(castle_result.get("ok", false)) or dressing_hits > 0,
-		"castle": castle_result, "dressing_groups": dressing_hits, "visual": visual, "at": at}
+		"castle": castle_result, "dressing_groups": dressing_hits, "hut_detached": hut_detached,
+		"visual": visual, "at": at}
+	if hut_detached > 0:
+		last_explosion["ok"] = true
 	# SHIP63: a charge that goes off on the deck must hurt the hull as well.
 	var ship_host: Variant = world.get("preview_ship") if is_instance_valid(world) else null
 	if is_instance_valid(ship_host) and ship_host.has_method("apply_powder_blast"):

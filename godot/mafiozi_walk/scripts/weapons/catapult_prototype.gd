@@ -1446,6 +1446,19 @@ func _impact(hit: Dictionary) -> void:
 		var wall_dressing := (siege_field as Node3D).get_node_or_null("SiegeWallDressing")
 		if is_instance_valid(wall_dressing) and wall_dressing.has_method("apply_damage"):
 			wall_broken = int(wall_dressing.call("apply_damage", point, BLAST_RADIUS, BLAST_POWER))
+	# Player-built huts share the castle blast contract. Resolve them before broad
+	# castle/palazzo fallbacks so the actual stone collider cannot be misclassified.
+	for hut: Node in get_tree().get_nodes_in_group("player_wood_hut_destructible"):
+		if not is_instance_valid(hut) or not hut.has_method("apply_explosion"): continue
+		var hut_result: Variant = hut.call("apply_explosion", {
+			"position": point, "radius": BLAST_RADIUS, "power": BLAST_POWER,
+			"direction": direction, "event_id": "catapult-hut:%d" % _hits,
+		})
+		if hut_result is Dictionary and bool(hut_result.get("ok", false)):
+			_last_impact = {"ok": true, "result": hut_result, "point": point, "hut": true}
+			_spawn_dust(point, normal)
+			_vanish()
+			return
 	# DSH_CASTLE: anything that lands INSIDE the castle's footprint is the castle's business.
 	# Asking the collider whether it belonged was too strict - the wall is a plain static
 	# body - so every stone that struck the masonry was refused by the castle and then

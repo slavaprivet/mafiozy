@@ -211,6 +211,20 @@ func _react(hit: Dictionary) -> Dictionary:
 	#    hull under the barrel is considered: a barrel must explode, not leak.
 	if _is_powder_barrel(collider):
 		return _react_powder(point, direction, collider)
+	# A player hut can stand outside every castle footprint. Hand the exact swept
+	# impact to its structural blast API before classifying the contact as dry land.
+	for hut: Node in get_tree().get_nodes_in_group("player_wood_hut_destructible"):
+		if not is_instance_valid(hut) or not hut.has_method("apply_explosion"): continue
+		var hut_result: Variant = hut.call("apply_explosion", {
+			"position": point, "radius": CASTLE_RADIUS, "power": CASTLE_POWER,
+			"support_radius": CASTLE_SUPPORT_RADIUS, "direction": direction,
+			"event_id": "ship-cannon-hut:%d" % shot_id,
+		})
+		if hut_result is Dictionary and bool(hut_result.get("ok", false)):
+			return _finish({"type":"hut","position":point,"direction":direction,
+				"collider":_collider_name(collider),"result":hut_result,
+				"detached":int(hut_result.get("detached",0)),
+				"event_id":"ship-cannon-hut:%d" % shot_id})
 	# 1. any boat: the nearest ancestor of the collider that exposes `apply_hit`.
 	#    The firing ship itself is ignored for the first OWN_GRACE_S seconds; another
 	#    ShipBoat is always a valid target (agent T's second ship).
