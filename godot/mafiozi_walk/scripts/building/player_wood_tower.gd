@@ -80,18 +80,19 @@ static func specification() -> Array[Dictionary]:
 	return result
 
 
-## Каменная версия: сруб из блоков вразбежку между угловыми столбами, а настил,
-## перила и лестница остаются деревянными.
+## Каменная версия: сруб из мелких блоков вразбежку между угловыми столбами,
+## как кладка забора, а настил, перила и лестница остаются деревянными.
 static func stone_specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for sx: float in [-1.0,1.0]:
 		for sz: float in [-1.0,1.0]:
 			result.append({"kind":"post","axis":"y","p":Vector3(sx * HALF,2.2,sz * HALF),"s":Vector3(0.44,4.4,0.44)})
-	var block_h := 0.78
-	for course in 5:
-		var y := 0.4 + course * 0.8
+	var block_h := 0.46
+	for course in 8:
+		var y := 0.28 + course * 0.5
 		var wide := course % 2 == 1
-		var blocks: Array = [[-0.7,1.38],[0.7,1.38]] if wide else [[-0.95,0.92],[0.0,0.92],[0.95,0.92]]
+		var blocks: Array = [[-0.87,0.8],[0.0,0.8],[0.87,0.8]] if wide \
+			else [[-0.98,0.6],[-0.33,0.6],[0.33,0.6],[0.98,0.6]]
 		for wall in 3:
 			for entry: Array in blocks:
 				var offset := float(entry[0]); var length := float(entry[1])
