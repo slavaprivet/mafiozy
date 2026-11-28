@@ -1,5 +1,6 @@
 extends SubViewportContainer
-## Одноразовый 3D-рендер ворот для карточки каталога.
+## Одноразовый 3D-рендер ворот для карточки каталога. Ворота собраны из брёвен,
+## поэтому все три пакета — цилиндры с разным деревом.
 
 const WoodGate=preload("res://scripts/building/player_wood_gate.gd")
 
@@ -28,19 +29,17 @@ func _ready()->void:
 	var sun:=DirectionalLight3D.new(); sun.rotation_degrees=Vector3(-48,-32,0); sun.light_energy=1.35; sun.shadow_enabled=true; viewport.add_child(sun)
 	var fill:=DirectionalLight3D.new(); fill.rotation_degrees=Vector3(-25,145,0); fill.light_color=Color("c7d6e8"); fill.light_energy=0.42; viewport.add_child(fill)
 	# Чуть сбоку и снизу: створки, столбы и перекладина занимают кадр целиком.
-	var camera:=Camera3D.new(); camera.position=Vector3(2.7,1.8,-3.2); camera.fov=38.0; viewport.add_child(camera)
-	camera.look_at(Vector3(0,0.95,0)); camera.current=true
+	var camera:=Camera3D.new(); camera.position=Vector3(3.0,2.1,-3.6); camera.fov=38.0; viewport.add_child(camera)
+	camera.look_at(Vector3(0,1.15,0)); camera.current=true
 
 
 func _build_gate(parent:Node3D)->void:
-	var specs:Array[Dictionary]=WoodGate.specification(); var grouped:={"post":[],"plank":[],"beam":[]}
-	for piece:Dictionary in specs: grouped[str(piece.get("kind","plank"))].append(WoodGate.target_transform(piece))
-	var post:=_material(Color("6f4526"),0.88); var plank:=_material(Color("9a6034"),0.86); var beam:=_material(Color("7d4d2b"),0.9)
-	var post_mesh:=CylinderMesh.new(); post_mesh.height=1.0; post_mesh.top_radius=0.5; post_mesh.bottom_radius=0.5; post_mesh.radial_segments=9; post_mesh.material=post
-	for kind:String in ["post","plank","beam"]:
-		var mesh:Mesh=post_mesh
-		if kind!="post":
-			var box:=BoxMesh.new(); box.size=Vector3.ONE; box.material=beam if kind=="beam" else plank; mesh=box
+	var specs:Array[Dictionary]=WoodGate.specification(); var grouped:={"post":[],"log":[],"rail":[]}
+	for piece:Dictionary in specs: grouped[str(piece.get("kind","log"))].append(WoodGate.target_transform(piece))
+	var materials:={"post":_material(Color("6f4526"),0.88),"log":_material(Color("9a6034"),0.86),"rail":_material(Color("7d4d2b"),0.9)}
+	for kind:String in ["post","log","rail"]:
+		var mesh:=CylinderMesh.new(); mesh.height=1.0; mesh.top_radius=0.5; mesh.bottom_radius=0.5
+		mesh.radial_segments=9; mesh.material=materials[kind]
 		var transforms:Array=grouped[kind]; var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D; mm.mesh=mesh; mm.instance_count=transforms.size()
 		for i in transforms.size(): mm.set_instance_transform(i,transforms[i])
 		var batch:=MultiMeshInstance3D.new(); batch.name=kind.capitalize()+"Preview"; batch.multimesh=mm; parent.add_child(batch)

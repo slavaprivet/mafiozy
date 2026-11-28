@@ -66,6 +66,8 @@ func install(at: Transform3D) -> Dictionary:
 	# Тот же контракт, что у кибитки: меч и осадные снаряды находят владельца по метке.
 	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
 	add_to_group("player_wood_hut_destructible")
+	add_to_group("player_build_snap")
+	set_meta("snap_width",SECTION_WIDTH)
 	var counts := {"log":0,"tip":0,"rail":0}
 	for i in _pieces.size():
 		var piece := _pieces[i]; var kind := str(piece.get("kind","log")); var slot := int(counts[kind]); counts[kind] = slot + 1
@@ -182,8 +184,8 @@ func _break_piece(index: int, world_point: Vector3, force: float = 2.0) -> void:
 	var box := BoxShape3D.new(); box.size = piece.s
 	var collision := CollisionShape3D.new(); collision.shape = box; debris.add_child(collision)
 	var mesh_instance := MeshInstance3D.new(); mesh_instance.mesh = _mesh_for(kind)
-	mesh_instance.transform = Transform3D(Basis.IDENTITY,Vector3.ZERO); debris.add_child(mesh_instance)
-	get_parent().add_child(debris); debris.global_transform = Transform3D(Basis.IDENTITY,to_global(piece.p))
+	mesh_instance.transform = Transform3D(target_transform(piece).basis,Vector3.ZERO); debris.add_child(mesh_instance)
+	get_parent().add_child(debris); debris.global_transform = Transform3D(target_transform(piece).basis,to_global(piece.p))
 	var away := debris.global_position - world_point
 	if away.length_squared() < 0.01: away = Vector3.UP
 	debris.apply_central_impulse(away.normalized() * force + Vector3.UP * (0.6 + force * 0.3))

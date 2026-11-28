@@ -21,13 +21,13 @@ const BUILDING_CATALOG := [
 		"id":"wood_fence", "title":"ДЕРЕВЯННЫЙ ЗАБОР",
 		"description":"Секция палисада · 2.6 м\nТочёные брёвна с конусами\nСтавится встык к другим",
 		"resource":"wood", "cost":FENCE_COST, "preview":"wood_fence", "ready":true,
-		"footprint":Vector3(2.8,1.95,0.62)
+		"footprint":Vector3(2.8,1.95,0.62), "snap_width":2.6
 	},
 	{
 		"id":"wood_gate", "title":"ДЕРЕВЯННЫЕ ВОРОТА",
 		"description":"Створки с раскосами · 2.6 м\nСтолбы и перекладина\nОткрываются по E",
 		"resource":"wood", "cost":GATE_COST, "preview":"wood_gate", "ready":true,
-		"footprint":Vector3(2.9,2.05,0.62)
+		"footprint":Vector3(2.9,2.5,0.62), "snap_width":2.6
 	},
 	{
 		"id":"barn", "title":"АМБАР",
@@ -85,6 +85,8 @@ var _carousel_name: Label
 var _carousel_description: Label
 var _carousel_index := 0
 var _placing_item: Dictionary = {}
+var _snap_owner: Node3D
+const SNAP_RADIUS := 1.9
 var _building_catalog: Array[Dictionary] = []
 var _placement_panel: PanelContainer
 var _placement_label: Label
@@ -131,7 +133,9 @@ func input_event(event: InputEvent) -> bool:
 			_open_selector(); return true
 		if mouse.button_index==MOUSE_BUTTON_LEFT and mouse.pressed and placing:
 			_confirm(); return true
-	return selector_open or placing
+	# Пока идёт расстановка, план не должен съедать посторонние клавиши: иначе
+	# E у построенных ворот не доходил бы до обработчика подсказок мира.
+	return selector_open
 
 func _open_selector() -> void:
 	selector_open=true; _refresh_selector(); _selector.visible=true; player.set_mouse_captured(false)
@@ -187,10 +191,40 @@ func _update_candidate() -> void:
 		point=projected
 	if point.distance_to(player.global_position)>18.0: point=player.global_position+(point-player.global_position).normalized()*18.0
 	var yaw:=atan2(direction.x,direction.z)+_rotation_offset
+	# Прилипание: рядом с торцом уже стоящей секции новая встаёт в линию.
+	var snapped:=_snap_to_neighbour(Vector3(point.x,point.y,point.z),yaw)
+	_snap_owner=snapped.get("owner",null) as Node3D
+	if not snapped.is_empty():
+		point=Vector3(float(snapped.point.x),point.y,float(snapped.point.z)); yaw=float(snapped.yaw)
 	_candidate=Transform3D(Basis(Vector3.UP,yaw),Vector3(point.x,point.y,point.z))
 	_ghost.global_transform=_candidate
 	var reason:=_placement_reason(_candidate)
 	_set_valid(reason.is_empty(),reason)
+
+## Прилипание секций: если призрак рядом с торцом уже стоящего забора или
+## ворот и поворот примерно совпадает, новая секция встаёт торец в торец и
+## продолжает линию — без щелей между секциями.
+func _snap_to_neighbour(point: Vector3, yaw: float) -> Dictionary:
+	if not _active_item().has("snap_width"): return {}
+	var half:=float(_active_item().get("snap_width",2.6)) * 0.5
+	var best:=SNAP_RADIUS
+	var result: Dictionary = {}
+	for node: Node in get_tree().get_nodes_in_group("player_build_snap"):
+		if not is_instance_valid(node): continue
+		var section:=node as Node3D
+		var node_yaw:=section.global_rotation.y
+		if absf(angle_difference(yaw,node_yaw))>0.7: continue
+		var axis:=section.global_basis.x; axis.y=0.0
+		if axis.length_squared()<0.0001: continue
+		axis=axis.normalized()
+		var node_half:=float(section.get_meta("snap_width",2.6)) * 0.5
+		for side: float in [-1.0,1.0]:
+			var end:=section.global_position + axis * node_half * side
+			var distance:=Vector2(point.x-end.x,point.z-end.z).length()
+			if distance>=best: continue
+			best=distance
+			result={"point":end + axis * half * side,"yaw":node_yaw,"owner":section}
+	return result
 
 func _placement_reason(at: Transform3D) -> String:
 	if is_instance_valid(castle):
@@ -205,6 +239,9 @@ func _placement_reason(at: Transform3D) -> String:
 	var hits:=player.get_world_3d().direct_space_state.intersect_shape(_placement_query,8)
 	for hit:Dictionary in hits:
 		var collider:Variant=hit.get("collider")
+		# Прилипание ставит секцию торец в торец: касание соседа не «занято».
+		if is_instance_valid(collider) and is_instance_valid(_snap_owner) \
+				and collider.get_meta("construction_hut_owner",null) == _snap_owner: continue
 		# The five support rays already validate the terrain under the whole hut.
 		# Rolling HeightMap chunks may protrude into the broad building box and are
 		# support, not an obstacle. Keep every real prop/body in this overlap path.

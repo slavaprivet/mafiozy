@@ -136,6 +136,13 @@ func run()->void:
 	check(resources.count("wood")==0,"fence costs five wood once")
 	check(plan.huts.size()==2,"fence is appended to the build list")
 	var fence:Node=plan.huts[1]
+	# Прилипание: следующая секция встаёт торец в торец с уже стоящей.
+	var first_fence:Node3D=fence
+	var fence_axis:=first_fence.global_basis.x.normalized()
+	var fence_end:=first_fence.global_position + fence_axis * 1.3
+	var snap:Dictionary=plan.call("_snap_to_neighbour",fence_end + Vector3(0.4,0.0,0.3),first_fence.global_rotation.y)
+	check(not snap.is_empty(),"fence snaps next to the previous section")
+	check((Vector3(snap.get("point",Vector3.ZERO)) - (fence_end + fence_axis * 1.3)).length() < 0.01,"snapped section continues the fence line")
 	for i in 3: fence._physics_process(1.0)
 	check(bool(fence.snapshot().complete),"fence completes in bounded build")
 	check(int(fence.snapshot().pieces)>20,"fence is a full palisade section")
@@ -163,9 +170,12 @@ func run()->void:
 	# Ворота: третий слот, 8 дерева, створки открываются по E.
 	check(resources.add_resource("wood",8),"seed gate wood")
 	plan._carousel_index=2; plan._refresh_carousel_card(); plan._refresh_selector()
+	var e_key:=InputEventKey.new(); e_key.pressed=true; e_key.physical_keycode=KEY_E; e_key.keycode=KEY_E
 	plan._choose_current_building(); await process_frame
 	check(plan.placing,"gate starts placement")
-	check(plan._placement_shape.size==Vector3(2.9,2.05,0.62),"gate uses its own placement volume")
+	check(plan._placement_shape.size==Vector3(2.9,2.5,0.62),"gate uses its own placement volume")
+	check(int(plan._placement_shape.size.y*100.0)>=240,"gate clearance keeps the 1.9 m hero passing")
+	check(not bool(plan.input_event(e_key)),"plan does not swallow E while placing")
 	var gate_at:=Transform3D.IDENTITY
 	for offset:Vector3 in [Vector3(0.0,0.0,-10.0),Vector3(10.0,0.0,0.0),Vector3(-10.0,0.0,0.0),Vector3(0.0,0.0,12.0)]:
 		var spot:=Transform3D(Basis.IDENTITY,chosen.origin+offset)
@@ -179,21 +189,29 @@ func run()->void:
 	check(bool(gate.snapshot().complete),"gate completes in bounded build")
 	check(int(gate.snapshot().pieces)>18,"gate is a full two-leaf assembly")
 	check(gate.has_method("action") and gate.has_method("toggle"),"gate exposes the E interaction")
+	# Проём: капсула героя (1.9 м) проходит под перекладиной между столбами.
+	var hero_shape:=CapsuleShape3D.new(); hero_shape.height=1.88; hero_shape.radius=0.34
+	var clearance:=PhysicsShapeQueryParameters3D.new(); clearance.shape=hero_shape; clearance.collision_mask=1
+	clearance.transform=Transform3D(gate.global_basis,gate.global_position+Vector3(0.0,0.94,0.0))
+	var blocked:=0
+	for clearance_hit:Dictionary in scene.get_world_3d().direct_space_state.intersect_shape(clearance,8):
+		if clearance_hit.get("collider")==gate.get("_body"): blocked+=1
+	check(blocked==0,"hero capsule fits through the gate opening")
 	player._free_mouse_look=true
 	player.global_position=gate.global_position+Vector3(0.0,0.1,2.4)
 	await process_frame
 	var gate_prompt:Dictionary=scene._current_door_action()
 	check(str(gate_prompt.get("owner",""))=="gate","world prompt points at the player gate")
 	check(str(gate_prompt.get("key",""))=="E","gate prompt uses E")
-	var e_key:=InputEventKey.new(); e_key.pressed=true; e_key.physical_keycode=KEY_E; e_key.keycode=KEY_E
+	var e_key2:=InputEventKey.new(); e_key2.pressed=true; e_key2.physical_keycode=KEY_E; e_key2.keycode=KEY_E
 	player._free_mouse_look=true
-	scene._unhandled_input(e_key)
+	scene._unhandled_input(e_key2)
 	await process_frame
 	check(bool(gate.is_open()),"E opens the gate")
 	gate._process(1.0)
 	check(bool(gate.snapshot().open),"gate reports the open state")
 	player._free_mouse_look=true
-	scene._unhandled_input(e_key); await process_frame
+	scene._unhandled_input(e_key2); await process_frame
 	check(not bool(gate.is_open()),"E closes the gate again")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)
