@@ -3,6 +3,7 @@ const Crosshair = preload("res://scripts/weapons/walk_weapon_crosshair.gd")
 ## Лист пергамента с карандашным наброском кибитки для карточки «План постройки».
 const PlanIcon = preload("res://scripts/building/building_plan_icon.gd")
 const WeaponIcon = preload("res://scripts/building/weapon_icon.gd")
+const ArsenalCard = preload("res://scripts/weapons/arsenal_card.gd")
 const ARMOR_NAMES := {"armor_helm":"Тяжёлый шлем", "armor_body":"Тяжёлый нагрудник",
 	"armor_pants":"Тяжёлые понти", "armor_boots":"Тяжёлые наголенники"}
 ## Source visual system: assets/maps/city_rebuild_v1/weapon_hud.mjs:6-20, 65-91.
@@ -146,7 +147,7 @@ void fragment() {
 	armor_grid.add_theme_constant_override("h_separation",10); armor_grid.add_theme_constant_override("v_separation",10); armor_scroll.add_child(armor_grid)
 	grid = GridContainer.new(); grid.columns = 3; grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL; grid.add_theme_constant_override("h_separation",10); grid.add_theme_constant_override("v_separation",10); scroll.add_child(grid)
 	for id: String in CARD_ORDER:
-		var choice := Button.new(); choice.name=id; choice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; choice.custom_minimum_size = Vector2(190,139); choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var choice := ArsenalCard.new(); choice.configure(id,menu.get_global_rect()); choice.drag_dropped.connect(_weapon_dragged_out); choice.name=id; choice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; choice.custom_minimum_size = Vector2(190,139); choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		choice.add_theme_stylebox_override("normal",_normal)
 		var hover_style := panel_style("fff1cb","d99027",7)
 		hover_style.set_border_width_all(2)
@@ -225,6 +226,10 @@ func _refresh_armor() -> void:
 		var slot:=str({"armor_helm":"head","armor_body":"torso","armor_pants":"legs","armor_boots":"feet"}.get(id,""))
 		var occupied:=is_instance_valid(equipment) and not str(equipment.call("get_equipped_armor",slot)).is_empty()
 		content.add_child(label("ЛКМ СНЯТЬ · НАДЕТО" if _worn_armor.has(id) else "ДОСПЕХ УЖЕ НАДЕТ" if occupied else "ЛКМ НАДЕТЬ",10,"67533c"))
+
+
+func _weapon_dragged_out(id: String) -> void:
+	if host.has_method("throw_arsenal_item"): host.call("throw_arsenal_item",id)
 
 
 func _weapon_context(event: InputEvent, id: String) -> void:
