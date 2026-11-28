@@ -24,8 +24,13 @@ func run()->void:
 	check(specs.size()>=60,"detailed authored timber count")
 	var door_gap:=true
 	for piece:Dictionary in specs:
-		if float(piece.p.z)<-1.9 and float(piece.p.y)<2.0 and absf(float(piece.p.x))<0.61: door_gap=false
+		if str(piece.get("axis",""))=="x" and float(piece.p.z)<-1.9 and float(piece.p.y)<2.0:
+			if absf(float(piece.p.x))-float(piece.s.x)*0.5<0.78: door_gap=false
 	check(door_gap,"door opening remains clear")
+	var floor_visual_only:=true
+	for piece:Dictionary in specs:
+		if str(piece.get("kind",""))=="plank" and float(piece.p.y)<0.1 and bool(piece.get("collision",true)): floor_visual_only=false
+	check(floor_visual_only,"floor boards cannot snag the doorway")
 	var left_window_gap:=true; var right_window_gap:=true
 	for piece:Dictionary in specs:
 		if str(piece.get("kind","log"))=="log" and float(piece.p.y)>0.9 and float(piece.p.y)<1.8 and absf(float(piece.p.z))<0.55:

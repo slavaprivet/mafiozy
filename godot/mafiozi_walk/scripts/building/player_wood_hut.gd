@@ -22,8 +22,8 @@ static func specification() -> Array[Dictionary]:
 	for course in range(7):
 		var y := 0.24 + course * 0.4
 		if course < 5:
-			result.append({"kind":"log","axis":"x","p":Vector3(-1.55,y,-2.0),"s":Vector3(1.7,log_d,log_d)})
-			result.append({"kind":"log","axis":"x","p":Vector3(1.55,y,-2.0),"s":Vector3(1.7,log_d,log_d)})
+			result.append({"kind":"log","axis":"x","p":Vector3(-1.65,y,-2.0),"s":Vector3(1.5,log_d,log_d)})
+			result.append({"kind":"log","axis":"x","p":Vector3(1.65,y,-2.0),"s":Vector3(1.5,log_d,log_d)})
 		else:
 			result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,-2.0),"s":Vector3(5.15,log_d,log_d)})
 		result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,2.0),"s":Vector3(5.15,log_d,log_d)})
@@ -37,9 +37,9 @@ static func specification() -> Array[Dictionary]:
 			else:
 				result.append({"kind":"log","axis":"z","p":Vector3(side*2.4,y,0.0),"s":Vector3(log_d,log_d,4.35)})
 	# Door frame and two complete window frames.
-	for x in [-0.72,0.72]:
+	for x in [-0.94,0.94]:
 		result.append({"kind":"log","axis":"y","p":Vector3(x,1.12,-2.06),"s":Vector3(0.25,2.28,0.25)})
-	result.append({"kind":"log","axis":"x","p":Vector3(0.0,2.27,-2.06),"s":Vector3(1.78,0.27,0.27)})
+	result.append({"kind":"log","axis":"x","p":Vector3(0.0,2.27,-2.06),"s":Vector3(2.2,0.27,0.27)})
 	for side in [-1.0,1.0]:
 		for z in [-0.82,0.82]:
 			result.append({"kind":"plank","p":Vector3(side*2.43,1.35,z),"s":Vector3(0.16,1.12,0.16)})
@@ -47,7 +47,7 @@ static func specification() -> Array[Dictionary]:
 			result.append({"kind":"plank","p":Vector3(side*2.43,y,0.0),"s":Vector3(0.16,0.16,1.8)})
 	# Floor planks keep the interior from reading as an empty shell.
 	for strip in range(6):
-		result.append({"kind":"plank","p":Vector3(-2.0+strip*0.8,0.08,0.0),"s":Vector3(0.72,0.12,3.65)})
+		result.append({"kind":"plank","p":Vector3(-2.0+strip*0.8,0.035,0.18),"s":Vector3(0.72,0.05,3.25),"collision":false})
 	# Filled log gables make the silhouette read as a house, not an open frame.
 	for z in [-2.0,2.0]:
 		result.append({"kind":"log","axis":"x","p":Vector3(0.0,2.97,z),"s":Vector3(3.55,0.4,0.4)})
@@ -126,7 +126,8 @@ func _physics_process(delta:float)->void:
 	if _build_clock>=BUILD_SECONDS:
 		_complete=true
 		for i in _pieces.size(): _set_piece_transform(i,_target_transform(_pieces[i]))
-		for shape in _shapes: shape.set_deferred("disabled",false)
+		for i in _shapes.size():
+			if bool(_pieces[i].get("collision",true)): _shapes[i].set_deferred("disabled",false)
 		set_physics_process(false)
 
 func apply_melee_hit(_collider:Node,point:Vector3,speed:float,_impulse:Vector3,weapon_id:String="sword")->Dictionary:

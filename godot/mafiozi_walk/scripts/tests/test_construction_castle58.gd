@@ -30,7 +30,16 @@ func run()->void:
 	check(str(plan._placement_reason(Transform3D(Basis.IDENTITY,water_point)))=="На воде строить нельзя","water placement explicitly denied")
 	plan._choose_hut(); await process_frame
 	check(bool(scene.get("_player").get("_free_mouse_look")),"placement recaptures gameplay mouse")
-	plan.cancel(); await process_frame
+	var no_resource_candidate:=Transform3D(Basis.IDENTITY,Vector3(0.0,0.05,720.0))
+	check(str(plan._placement_reason(no_resource_candidate)).is_empty(),"resource failure fixture is buildable")
+	plan._candidate=no_resource_candidate; plan.placing=true; plan._confirm()
+	check(plan.placing and resources.count("wood")==0,"failed resource spend keeps placement active")
+	var q_event:=InputEventKey.new(); q_event.pressed=true; q_event.physical_keycode=KEY_Q
+	check(bool(weapons.input_event(q_event)),"weapon host accepts Q from placement")
+	check(not plan.placing,"Q cancels active placement")
+	check(weapons.menu_open,"Q opens weapon menu after failed build")
+	weapons.set_menu(false)
+	check(str(plan._placement_reason(Transform3D(Basis.IDENTITY,Vector3(0.0,0.05,1035.0))))!="Место занято","terrain chunks do not count as obstacles")
 	check(resources.add_resource("wood",15),"seed construction wood")
 	var candidates:=[]
 	for z in range(995,1081,10):
@@ -48,5 +57,16 @@ func run()->void:
 	var hut:Node=plan.huts[0]
 	for i in 6: hut._physics_process(1.0)
 	check(bool(hut.snapshot().complete),"hut completes in bounded build")
+	await physics_frame; await physics_frame
+	var passage_shape:=BoxShape3D.new(); passage_shape.size=Vector3(1.1,1.75,0.55)
+	var passage_query:=PhysicsShapeQueryParameters3D.new(); passage_query.shape=passage_shape; passage_query.collision_mask=1; passage_query.collide_with_areas=false
+	var passage_clear:=true
+	for local_z in [-2.35,-2.0,-1.65,-1.2]:
+		passage_query.transform=Transform3D(chosen.basis,chosen*Vector3(0.0,0.93,float(local_z)))
+		var passage_hits:Array[Dictionary]=scene.get_world_3d().direct_space_state.intersect_shape(passage_query,16)
+		for passage_hit:Dictionary in passage_hits:
+			if passage_hit.get("collider")==hut._body: passage_clear=false
+	check(passage_clear,"door corridor remains physically clear")
+	check(str(plan._placement_reason(chosen))=="Место занято","finished hut remains a real placement obstacle")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)

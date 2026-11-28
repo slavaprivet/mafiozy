@@ -1,5 +1,6 @@
 extends Node
 const WoodHut = preload("res://scripts/building/player_wood_hut.gd")
+const BuildingPlanIcon = preload("res://scripts/building/building_plan_icon.gd")
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
 const CASTLE_MARGIN := 20.0
@@ -24,6 +25,9 @@ var _placement_query := PhysicsShapeQueryParameters3D.new()
 var _layer: CanvasLayer
 var _selector: PanelContainer
 var _status: Label
+var _owned_label: Label
+var _cost_label: Label
+var _build_button: Button
 var _placement_panel: PanelContainer
 var _placement_label: Label
 var _rotation_offset := 0.0
@@ -42,18 +46,21 @@ func set_selected(value: bool) -> void:
 	if not value: cancel()
 	set_process(value or placing)
 
-func cancel() -> void:
+func cancel(recapture:bool=false) -> void:
 	placing=false; selector_open=false
 	if is_instance_valid(_selector): _selector.visible=false
 	if is_instance_valid(_ghost): _ghost.visible=false
 	if is_instance_valid(_placement_panel): _placement_panel.visible=false
-	if is_instance_valid(player) and selected: call_deferred("_capture_cursor")
+	if recapture and is_instance_valid(player) and selected: call_deferred("_capture_cursor")
 
 func input_event(event: InputEvent) -> bool:
 	if not selected: return false
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code:int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
-		if code==KEY_ESCAPE and (placing or selector_open): cancel(); return true
+		if code==KEY_ESCAPE and (placing or selector_open): cancel(true); return true
+		if code in [KEY_Q,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6] and (placing or selector_open):
+			cancel(false)
+			return false
 	if event is InputEventMouseButton:
 		var mouse:=event as InputEventMouseButton
 		if placing and mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
@@ -66,7 +73,7 @@ func input_event(event: InputEvent) -> bool:
 	return selector_open or placing
 
 func _open_selector() -> void:
-	selector_open=true; _selector.visible=true; player.set_mouse_captured(false)
+	selector_open=true; _refresh_selector(); _selector.visible=true; player.set_mouse_captured(false)
 
 func _choose_hut() -> void:
 	selector_open=false; _selector.visible=false; placing=true; _ghost.visible=true
@@ -111,7 +118,9 @@ func _placement_reason(at: Transform3D) -> String:
 	if _is_water_footprint(at): return "На воде строить нельзя"
 	var support_reason:=_support_reason(at)
 	if not support_reason.is_empty(): return support_reason
-	_placement_query.transform=at.translated_local(Vector3(0,1.8,0))
+	# Keep the overlap volume above the support plane. Centering it exactly at
+	# half-height made heightfield chunks count as obstacles on ordinary ground.
+	_placement_query.transform=at.translated_local(Vector3(0,2.2,0))
 	var hits:=player.get_world_3d().direct_space_state.intersect_shape(_placement_query,8)
 	if not hits.is_empty(): return "Место занято"
 	return ""
@@ -142,18 +151,22 @@ func _support_reason(at: Transform3D) -> String:
 
 func _set_valid(value: bool, reason: String) -> void:
 	_valid=value; _last_reason=reason
-	if is_instance_valid(_ghost_material): _ghost_material.albedo_color=Color(0.18,0.88,0.32,0.34) if value else Color(0.95,0.16,0.12,0.38)
-	if is_instance_valid(_status): _status.text=("ЛКМ · построить за 15 древесины" if value else reason)
+	var have:=int(inventory.call("count","wood")) if is_instance_valid(inventory) else 0
+	var affordable:=have>=HUT_COST
+	if is_instance_valid(_ghost_material):
+		_ghost_material.albedo_color=Color(0.18,0.88,0.32,0.34) if value and affordable else Color(0.95,0.64,0.12,0.4) if value else Color(0.95,0.16,0.12,0.38)
 	if is_instance_valid(_placement_label):
-		_placement_label.text=("ЛКМ · строить   Колесо · повернуть   Esc · отмена" if value else reason)
-		_placement_label.add_theme_color_override("font_color",Color("b9efb4") if value else Color("ffaaa0"))
+		if value and affordable: _placement_label.text="ЛКМ · строить за 15 древесины   Колесо · повернуть   Q · оружие"
+		elif value: _placement_label.text="Не хватает %d древесины   Q · сменить предмет"%(HUT_COST-have)
+		else: _placement_label.text=reason+"   ·   Q — оружие"
+		_placement_label.add_theme_color_override("font_color",Color("b9efb4") if value and affordable else Color("f2c46f") if value else Color("ffaaa0"))
 
 func _confirm() -> void:
 	var reason:=_placement_reason(_candidate)
 	if not reason.is_empty(): _set_valid(false,reason); _notice(reason,false); return
 	var have:=int(inventory.call("count","wood"))
 	if have<HUT_COST:
-		_notice("Не хватает %d древесины" % (HUT_COST-have),false); return
+		_set_valid(true,""); _notice("Не хватает %d древесины · Q — сменить предмет" % (HUT_COST-have),false); return
 	if not bool(inventory.call("spend_resource","wood",HUT_COST)):
 		_notice("Не хватает древесины",false); return
 	var hut:=WoodHut.new() as Node3D; hut.name="PlayerWoodHut_%d"%huts.size(); scene.add_child(hut)
@@ -163,6 +176,7 @@ func _confirm() -> void:
 	huts.append(hut); _notice("Строительство началось · −15 древесины",true)
 	placing=false; _ghost.visible=false; _placement_panel.visible=false
 	call_deferred("_capture_cursor")
+	_refresh_selector()
 
 func _notice(value:String,positive:bool)->void:
 	if is_instance_valid(inventory) and inventory.has_method("notify"): inventory.call("notify",value,positive)
@@ -174,7 +188,7 @@ func _build_ghost() -> void:
 	var specs:=WoodHut.specification(); _ghost_mm=MultiMesh.new(); _ghost_mm.transform_format=MultiMesh.TRANSFORM_3D
 	_ghost_mm.instance_count=specs.size(); _ghost_mm.mesh=mesh
 	for i in specs.size():
-		var p:Dictionary=specs[i]; _ghost_mm.set_instance_transform(i,Transform3D(Basis.from_euler(p.get("r",Vector3.ZERO)).scaled(p.s),p.p))
+		var p:Dictionary=specs[i]; _ghost_mm.set_instance_transform(i,Transform3D(Basis.from_euler(p.get("r",Vector3.ZERO)).scaled_local(p.s),p.p))
 	_ghost=MultiMeshInstance3D.new(); _ghost.name="KibitkaGhost"; _ghost.multimesh=_ghost_mm; _ghost.visible=false; scene.add_child(_ghost)
 
 func _build_held_model() -> void:
@@ -188,15 +202,39 @@ func _build_held_model() -> void:
 
 func _build_selector() -> void:
 	_layer=CanvasLayer.new(); _layer.layer=29; add_child(_layer)
-	_selector=PanelContainer.new(); _selector.visible=false; _selector.position=Vector2(36,190); _selector.custom_minimum_size=Vector2(330,235); _layer.add_child(_selector)
-	var style:=StyleBoxFlat.new(); style.bg_color=Color("151b1cf2"); style.border_color=Color("c39a50"); style.set_border_width_all(2); style.set_corner_radius_all(10); _selector.add_theme_stylebox_override("panel",style)
+	_selector=PanelContainer.new(); _selector.visible=false; _selector.position=Vector2(38,180); _selector.custom_minimum_size=Vector2(450,360); _layer.add_child(_selector)
+	var style:=StyleBoxFlat.new(); style.bg_color=Color("111718f5"); style.border_color=Color("c79a4c"); style.set_border_width_all(2); style.set_corner_radius_all(12); style.content_margin_left=18; style.content_margin_right=18; style.content_margin_top=16; style.content_margin_bottom=16; _selector.add_theme_stylebox_override("panel",style)
 	var column:=VBoxContainer.new(); column.add_theme_constant_override("separation",10); _selector.add_child(column)
-	var title:=Label.new(); title.text="ПЛАН ПОСТРОЙКИ"; title.add_theme_font_size_override("font_size",22); title.add_theme_color_override("font_color",Color("efd17f")); column.add_child(title)
-	var button:=Button.new(); button.text="КИБИТКА\nБревенчатый дом · дверь и 2 окна\n15 древесины"; button.custom_minimum_size=Vector2(300,110); button.pressed.connect(_choose_hut); column.add_child(button)
-	_status=Label.new(); _status.text="ПКМ · выбрать постройку"; _status.add_theme_color_override("font_color",Color("c9c2ae")); column.add_child(_status)
+	var title:=Label.new(); title.text="ПЛАН ПОСТРОЙКИ"; title.add_theme_font_size_override("font_size",26); title.add_theme_color_override("font_color",Color("f1d282")); column.add_child(title)
+	var subtitle:=Label.new(); subtitle.text="ДЕРЕВЯННЫЕ ПОСТРОЙКИ"; subtitle.add_theme_font_size_override("font_size",12); subtitle.add_theme_color_override("font_color",Color("879792")); column.add_child(subtitle)
+	column.add_child(HSeparator.new())
+	_build_button=Button.new(); _build_button.custom_minimum_size=Vector2(410,145); _build_button.pressed.connect(_choose_hut); column.add_child(_build_button)
+	var card_style:=StyleBoxFlat.new(); card_style.bg_color=Color("202829"); card_style.border_color=Color("56625e"); card_style.set_border_width_all(1); card_style.set_corner_radius_all(9); _build_button.add_theme_stylebox_override("normal",card_style)
+	var hover:=card_style.duplicate(); hover.bg_color=Color("283332"); hover.border_color=Color("dfb45f"); hover.set_border_width_all(2); _build_button.add_theme_stylebox_override("hover",hover); _build_button.add_theme_stylebox_override("focus",hover)
+	var card:=HBoxContainer.new(); card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); card.offset_left=15; card.offset_right=-15; card.offset_top=13; card.offset_bottom=-13; card.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_theme_constant_override("separation",15); _build_button.add_child(card)
+	var icon:=BuildingPlanIcon.new(); icon.custom_minimum_size=Vector2(112,104); icon.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(icon)
+	var info:=VBoxContainer.new(); info.size_flags_horizontal=Control.SIZE_EXPAND_FILL; info.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(info)
+	var name:=Label.new(); name.text="КИБИТКА"; name.add_theme_font_size_override("font_size",21); name.add_theme_color_override("font_color",Color("f0d28a")); info.add_child(name)
+	var description:=Label.new(); description.text="Малый бревенчатый дом\nДверной проём · 2 окна"; description.add_theme_font_size_override("font_size",14); description.add_theme_color_override("font_color",Color("bdc7c3")); info.add_child(description)
+	_cost_label=Label.new(); _cost_label.text="СТОИМОСТЬ  ·  15 ДРЕВЕСИНЫ"; _cost_label.add_theme_font_size_override("font_size",14); _cost_label.add_theme_color_override("font_color",Color("d9b668")); info.add_child(_cost_label)
+	var resource_row:=PanelContainer.new(); resource_row.custom_minimum_size=Vector2(0,45); var row_style:=StyleBoxFlat.new(); row_style.bg_color=Color("1b2324"); row_style.set_corner_radius_all(7); row_style.content_margin_left=12; row_style.content_margin_right=12; resource_row.add_theme_stylebox_override("panel",row_style); column.add_child(resource_row)
+	_owned_label=Label.new(); _owned_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; _owned_label.add_theme_font_size_override("font_size",14); resource_row.add_child(_owned_label)
+	_status=Label.new(); _status.add_theme_font_size_override("font_size",15); column.add_child(_status)
+	var hint:=Label.new(); hint.text="ЛКМ · выбрать    Q · оружие    Esc · закрыть"; hint.add_theme_font_size_override("font_size",13); hint.add_theme_color_override("font_color",Color("889692")); column.add_child(hint)
+	_refresh_selector()
 	_placement_panel=PanelContainer.new(); _placement_panel.visible=false; _placement_panel.set_anchors_preset(Control.PRESET_CENTER_TOP); _placement_panel.position=Vector2(-235,24); _placement_panel.custom_minimum_size=Vector2(470,42); _layer.add_child(_placement_panel)
 	var placement_style:=StyleBoxFlat.new(); placement_style.bg_color=Color("111719dc"); placement_style.border_color=Color("9b7a43"); placement_style.set_border_width_all(1); placement_style.set_corner_radius_all(7); _placement_panel.add_theme_stylebox_override("panel",placement_style)
 	_placement_label=Label.new(); _placement_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _placement_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; _placement_label.add_theme_font_size_override("font_size",14); _placement_panel.add_child(_placement_label)
 
 func snapshot()->Dictionary:
-	return {"selected":selected,"placing":placing,"selector_open":selector_open,"valid":_valid,"reason":_last_reason,"huts":huts.size(),"cost":HUT_COST}
+	return {"selected":selected,"placing":placing,"selector_open":selector_open,"valid":_valid,"reason":_last_reason,"huts":huts.size(),"cost":HUT_COST,"wood":int(inventory.call("count","wood")) if is_instance_valid(inventory) else 0}
+
+func _refresh_selector()->void:
+	if not is_instance_valid(inventory): return
+	var have:=int(inventory.call("count","wood")); var missing:=maxi(0,HUT_COST-have); var affordable:=missing==0
+	if is_instance_valid(_owned_label):
+		_owned_label.text="ДРЕВЕСИНА В НАЛИЧИИ  ·  %d"%have
+		_owned_label.add_theme_color_override("font_color",Color("b9e3b0") if affordable else Color("e7c27a"))
+	if is_instance_valid(_status):
+		_status.text="●  ДОСТУПНО ДЛЯ СТРОИТЕЛЬСТВА" if affordable else "●  НЕ ХВАТАЕТ %d ДРЕВЕСИНЫ"%missing
+		_status.add_theme_color_override("font_color",Color("7fd28a") if affordable else Color("ec9b87"))
