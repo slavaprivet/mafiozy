@@ -16,6 +16,8 @@ func run()->void:
 	check(is_instance_valid(weapons.construction_plan),"construction controller bound")
 	check(str(weapons._walk_ui.grid.get_child(0).name)=="building_plan","plan is first Q card")
 	check(bool(weapons._walk_ui.choices.building_plan.button.visible),"plan card visible in castle")
+	weapons._walk_ui._refresh_armor()
+	check(weapons._walk_ui.armor_grid.get_child_count()>=4,"starter armor available in Q without crafting")
 	check(bool(weapons.equip("building_plan").get("ok",false)),"plan equips")
 	check(str(weapons.fire_state.weaponId)=="building_plan","plan is active non-weapon state")
 	check(not weapons.armed(),"plan does not arm firearm pipeline")

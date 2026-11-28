@@ -199,7 +199,8 @@ func _refresh_armor() -> void:
 			var item_id:=str(entry.item)
 			if not str(equipment.call("get_equipped_armor",str(entry.slot))).ends_with("_forged"): _worn_armor.erase(item_id)
 	for child: Node in armor_grid.get_children(): child.queue_free()
-	var pieces: Array = []
+	# Проверочный комплект доступен в инвентаре Q сразу после запуска.
+	var pieces: Array = ["armor_helm","armor_body","armor_pants","armor_boots"]
 	for node: Node in get_tree().get_nodes_in_group("player_forge"):
 		if not is_instance_valid(node): continue
 		var snapshot: Dictionary = node.call("snapshot")
