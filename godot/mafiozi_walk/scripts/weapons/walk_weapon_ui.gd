@@ -155,7 +155,7 @@ void fragment() {
 		choice.add_theme_stylebox_override("hover",hover_style)
 		choice.add_theme_stylebox_override("focus",hover_style)
 		choice.add_theme_stylebox_override("disabled",panel_style("d9c9aa","a59678",7))
-		choice.pressed.connect(func(): host.equip(id)); grid.add_child(choice)
+		choice.pressed.connect(func(): host.equip(id)); choice.gui_input.connect(_weapon_context.bind(id)); grid.add_child(choice)
 		var inner := margins(10); inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); choice.add_child(inner)
 		var content := VBoxContainer.new(); content.mouse_filter = Control.MOUSE_FILTER_IGNORE; inner.add_child(content)
 		var image: TextureRect = null
@@ -225,6 +225,11 @@ func _refresh_armor() -> void:
 		var slot:=str({"armor_helm":"head","armor_body":"torso","armor_pants":"legs","armor_boots":"feet"}.get(id,""))
 		var occupied:=is_instance_valid(equipment) and not str(equipment.call("get_equipped_armor",slot)).is_empty()
 		content.add_child(label("ЛКМ СНЯТЬ · НАДЕТО" if _worn_armor.has(id) else "ДОСПЕХ УЖЕ НАДЕТ" if occupied else "ЛКМ НАДЕТЬ",10,"67533c"))
+
+
+func _weapon_context(event: InputEvent, id: String) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		if host.has_method("throw_arsenal_item"): host.call("throw_arsenal_item",id)
 
 
 func _armor_context(event: InputEvent, id: String) -> void:

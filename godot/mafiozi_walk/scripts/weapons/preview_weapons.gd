@@ -136,6 +136,16 @@ func _equip_allowed() -> bool:
 
 ## The arsenal may be opened from a captured mouse OR while it is already open, but
 ## never while the player is dead, mid-air or not in control of his body.
+func throw_arsenal_item(id: String) -> bool:
+	if is_instance_valid(castle_storage_owner) and castle_storage_owner.has_method("drop_held"):
+		return bool(castle_storage_owner.drop_held(false).get("ok",false))
+	var melee: Node = scene.get("preview_sword_prototype") if is_instance_valid(scene) else null
+	if is_instance_valid(melee) and melee.has_method("drop_sword_to_ground"):
+		if arsenal_display_id29() != id: equip(id)
+		return bool(melee.call("drop_sword_to_ground",false))
+	return false
+
+
 func _menu_allowed() -> bool:
 	if _ship_climb: return false
 	if not _owner_current(): return false
