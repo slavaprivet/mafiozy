@@ -2,6 +2,9 @@ extends Control
 const Crosshair = preload("res://scripts/weapons/walk_weapon_crosshair.gd")
 ## Лист пергамента с карандашным наброском кибитки для карточки «План постройки».
 const PlanIcon = preload("res://scripts/building/building_plan_icon.gd")
+const WeaponIcon = preload("res://scripts/building/weapon_icon.gd")
+const ARMOR_NAMES := {"armor_helm":"Тяжёлый шлем", "armor_body":"Тяжёлый нагрудник",
+	"armor_pants":"Тяжёлые понти", "armor_boots":"Тяжёлые наголенники"}
 ## Source visual system: assets/maps/city_rebuild_v1/weapon_hud.mjs:6-20, 65-91.
 ## Root-owned proposal. UI never mutates inventory, ammo, cargo or item identity.
 var host: Node
@@ -20,6 +23,10 @@ var _keycap: PanelContainer
 var _plan_skin := false
 var choices: Dictionary = {}
 var textures: Dictionary = {}
+var armor_scroll: ScrollContainer
+var armor_grid: GridContainer
+var _tab_buttons: Dictionary = {}
+var _worn_armor: Array[String] = []
 var _normal: StyleBoxFlat
 var _selected: StyleBoxFlat
 var _icon_material: ShaderMaterial
@@ -118,7 +125,19 @@ void fragment() {
 	count = label("",11,"66533c"); heading_copy.add_child(count)
 	_arsenal_status = label("",10,"765f42"); heading_copy.add_child(_arsenal_status)
 	var close := Button.new(); close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; close.text = "×"; close.custom_minimum_size = Vector2(30,30); close.pressed.connect(func(): host.set_menu(false)); heading.add_child(close)
+	# Вкладки арсенала: оружие и выкованная в кузнице броня.
+	var tabs := HBoxContainer.new(); tabs.add_theme_constant_override("separation",6); column.add_child(tabs)
+	for tab_id: String in ["weapon","armor"]:
+		var tab := Button.new(); tab.text = "ОРУДИЕ" if tab_id == "weapon" else "БРОНЯ"
+		tab.custom_minimum_size = Vector2(150,30); tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tab.add_theme_font_size_override("font_size",12)
+		tab.add_theme_stylebox_override("normal",_normal); tab.add_theme_stylebox_override("hover",panel_style("fff1cb","d99027",7))
+		tab.pressed.connect(_show_tab.bind(tab_id)); tabs.add_child(tab); _tab_buttons[tab_id] = tab
 	scroll = ScrollContainer.new(); scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL; scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; column.add_child(scroll)
+	armor_scroll = ScrollContainer.new(); armor_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	armor_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; armor_scroll.visible = false; column.add_child(armor_scroll)
+	armor_grid = GridContainer.new(); armor_grid.columns = 3; armor_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	armor_grid.add_theme_constant_override("h_separation",10); armor_grid.add_theme_constant_override("v_separation",10); armor_scroll.add_child(armor_grid)
 	grid = GridContainer.new(); grid.columns = 3; grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL; grid.add_theme_constant_override("h_separation",10); grid.add_theme_constant_override("v_separation",10); scroll.add_child(grid)
 	for id: String in CARD_ORDER:
 		var choice := Button.new(); choice.name=id; choice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; choice.custom_minimum_size = Vector2(190,139); choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -154,6 +173,50 @@ void fragment() {
 	column.add_child(label("ЛКМ  выбрать или взять     Q  закрыть     7  лук     G  выбросить",11,"66533c"))
 	crosshair = Crosshair.new(); add_child(crosshair)
 	refresh()
+
+## Переключение вкладок арсенала.
+func _show_tab(tab_id: String) -> void:
+	if is_instance_valid(scroll): scroll.visible = tab_id == "weapon"
+	if is_instance_valid(armor_scroll): armor_scroll.visible = tab_id == "armor"
+	for key: String in _tab_buttons:
+		var tab: Button = _tab_buttons[key]
+		tab.modulate = Color(1,1,1,1) if key == tab_id else Color(1,1,1,0.62)
+	if tab_id == "armor": _refresh_armor()
+
+
+## Вкладка брони: выкованные в кузнице тяжёлые доспехи.
+func _refresh_armor() -> void:
+	if not is_instance_valid(armor_grid): return
+	for child: Node in armor_grid.get_children(): child.queue_free()
+	var pieces: Array = []
+	for node: Node in get_tree().get_nodes_in_group("player_forge"):
+		if not is_instance_valid(node): continue
+		var snapshot: Dictionary = node.call("snapshot")
+		for id: String in Array(snapshot.get("armor",[])):
+			if not pieces.has(id): pieces.append(id)
+	if pieces.is_empty():
+		armor_grid.add_child(label("Пока нет доспехов — скуй их в кузнице",12,"67533c"))
+		return
+	for id: String in pieces:
+		var card := Button.new(); card.custom_minimum_size = Vector2(190,139); card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		card.add_theme_stylebox_override("normal",_normal)
+		var hover_style := panel_style("fff1cb","d99027",7); hover_style.set_border_width_all(2)
+		card.add_theme_stylebox_override("hover",hover_style)
+		card.pressed.connect(_toggle_armor.bind(id)); armor_grid.add_child(card)
+		var inner := margins(10); inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); card.add_child(inner)
+		var content := VBoxContainer.new(); content.mouse_filter = Control.MOUSE_FILTER_IGNORE; inner.add_child(content)
+		var icon := WeaponIcon.new(); icon.set_weapon(id); icon.custom_minimum_size = Vector2(0,79)
+		icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL; icon.mouse_filter = Control.MOUSE_FILTER_IGNORE; content.add_child(icon)
+		content.add_child(label(ARMOR_NAMES.get(id,id),12,"34281d"))
+		content.add_child(label("НАДЕТО" if _worn_armor.has(id) else "ЛКМ НАДЕТЬ",10,"67533c"))
+
+
+func _toggle_armor(id: String) -> void:
+	if _worn_armor.has(id): _worn_armor.erase(id)
+	else: _worn_armor.append(id)
+	_refresh_armor()
+
 
 func _set_icon_hover(image: TextureRect, hovered: bool) -> void:
 	if not is_instance_valid(image): return
