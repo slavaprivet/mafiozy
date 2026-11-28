@@ -25,10 +25,10 @@ const CRAFT_RECIPES := {
 	"axe": {"title":"ТОПОР","wood":2,"iron":5,"category":"weapon"},
 	"sledge": {"title":"КУВАЛДА","wood":2,"iron":6,"category":"weapon"},
 	"spear": {"title":"КОПЬЁ","wood":2,"iron":4,"category":"weapon"},
-	"armor_helm": {"title":"ТЯЖЁЛЫЙ ШЛЕМ","wood":1,"iron":9,"category":"armor"},
-	"armor_body": {"title":"ТЯЖЁЛЫЙ НАГРУДНИК","wood":2,"iron":18,"category":"armor"},
-	"armor_pants": {"title":"ТЯЖЁЛЫЕ ПОНЯТИ","wood":1,"iron":14,"category":"armor"},
-	"armor_boots": {"title":"ТЯЖЁЛЫЕ НАГОЛЕННИКИ","wood":1,"iron":11,"category":"armor"},
+	"armor_helm": {"title":"ТЯЖЁЛЫЙ ШЛЕМ","wood":0,"iron":9,"category":"armor"},
+	"armor_body": {"title":"ТЯЖЁЛЫЙ НАГРУДНИК","wood":0,"iron":18,"category":"armor"},
+	"armor_pants": {"title":"ТЯЖЁЛЫЕ ПОНЯТИ","wood":0,"iron":14,"category":"armor"},
+	"armor_boots": {"title":"ТЯЖЁЛЫЕ НАГОЛЕННИКИ","wood":0,"iron":11,"category":"armor"},
 }
 
 var _pieces: Array[Dictionary] = []
@@ -64,6 +64,7 @@ var _pending := {"wood":0,"iron":0}
 var _table_weapon := ""
 var _table_item: Node3D
 var _table_label: Label3D
+var _plus_label: Label
 var _resource_cards: Dictionary = {}
 var _tab_buttons: Dictionary = {}
 var _active_category := "weapon"
@@ -438,7 +439,7 @@ func _build_ui() -> void:
 	var craft_row := HBoxContainer.new(); craft_row.add_theme_constant_override("separation",8); column.add_child(craft_row)
 	var wood_slot := ForgeSlot.new(); wood_slot.configure("wood",2); wood_slot.drop_requested.connect(_on_drop)
 	wood_slot.return_requested.connect(_on_return); craft_row.add_child(wood_slot); _slots["wood"] = wood_slot
-	var plus := Label.new(); plus.text = "+"; plus.add_theme_font_size_override("font_size",20); plus.add_theme_color_override("font_color",Color("7a6446")); craft_row.add_child(plus)
+	var plus := Label.new(); plus.text = "+"; plus.add_theme_font_size_override("font_size",20); plus.add_theme_color_override("font_color",Color("7a6446")); craft_row.add_child(plus); _plus_label = plus
 	var iron_slot := ForgeSlot.new(); iron_slot.configure("iron",3); iron_slot.drop_requested.connect(_on_drop)
 	iron_slot.return_requested.connect(_on_return); craft_row.add_child(iron_slot); _slots["iron"] = iron_slot
 	var arrow := Label.new(); arrow.text = "→"; arrow.add_theme_font_size_override("font_size",20); arrow.add_theme_color_override("font_color",Color("7a6446")); craft_row.add_child(arrow)
@@ -546,6 +547,10 @@ func _refresh_ui() -> void:
 		var card: ForgeResourceCard = _resource_cards[id]
 		card.refresh()
 	if is_instance_valid(_desc_label) and _desc_label.text.is_empty(): _show_description(_selected_recipe)
+	var wood_needed := int(recipe.wood) > 0
+	if _slots.has("wood"):
+		(_slots["wood"] as Control).visible = wood_needed
+	if is_instance_valid(_plus_label): _plus_label.visible = wood_needed
 	var ready := int(_pending.get("wood",0)) >= int(recipe.wood) and int(_pending.get("iron",0)) >= int(recipe.iron)
 	if is_instance_valid(_craft_button):
 		_craft_button.text = "ЗАБЕРИ СО СТОЛА" if _table_weapon != "" else "СОЗДАТЬ"
