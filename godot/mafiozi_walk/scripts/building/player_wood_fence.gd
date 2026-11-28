@@ -52,6 +52,24 @@ static func ghost_specification() -> Array[Dictionary]:
 	return result
 
 
+## Каменная версия: столбы с шапками и кладка вразбежку — другой силуэт,
+## а не просто посеревшие брёвна.
+static func stone_specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"block","p":Vector3(side * 1.3,0.75,0.0),"s":Vector3(0.50,1.50,0.42)})
+		result.append({"kind":"block","p":Vector3(side * 1.3,1.56,0.0),"s":Vector3(0.62,0.14,0.52)})
+	for course in 3:
+		var y := 0.2 + course * 0.4
+		var shift := 0.25 if course % 2 == 1 else 0.0
+		for index in 6:
+			var x := -1.25 + index * 0.5 + shift
+			if absf(x) > 1.02: continue
+			result.append({"kind":"block","p":Vector3(x,y,0.0),"s":Vector3(0.46,0.38,0.34)})
+	return result
+
+
+## Прилипание каменной секции считаем по той же ширине.
 static func footprint() -> Vector3:
 	return Vector3(SECTION_WIDTH + 0.2,1.95,0.62)
 
@@ -109,6 +127,7 @@ func _rail_mesh() -> BoxMesh:
 
 
 func _mesh_for(kind: String) -> Mesh:
+	if kind == "block": return _block_mesh(_material(Color("8d8d86"),0.96))
 	if kind == "tip": return _tip_mesh()
 	if kind == "rail": return _rail_mesh()
 	return _log_mesh()
@@ -149,6 +168,7 @@ func _physics_process(delta: float) -> void:
 func apply_melee_hit(_collider: Node, point: Vector3, speed: float, _impulse: Vector3, weapon_id: String = "sword") -> Dictionary:
 	# Прочность секции как у дерева: меч почти не берёт, топор — по 3–5 из 100.
 	if not _complete or _destroyed: return {"ok":false,"reason":"building"}
+	if _upgraded: return {"ok":false,"reason":"stone"}
 	var base := 4.0 if weapon_id == "axe" else 3.2 if weapon_id == "hatchet" else 1.6 if weapon_id == "mace" else 1.2 if weapon_id == "sledge" else 1.0
 	var damage := base * clampf(speed / 8.0,0.6,1.6)
 	_integrity = maxf(0.0,_integrity - damage)
@@ -207,16 +227,34 @@ func is_upgraded() -> bool: return _upgraded
 func upgrade_to(tier: String) -> bool:
 	if _upgraded or _destroyed or tier != "stone": return false
 	_upgraded = true
-	var stone := _material(Color("8d8d86"),0.96)
-	var dark := _material(Color("76766f"),0.96)
-	_wood_material = stone; _tip_material = dark; _rail_material = dark
-	for kind: String in _multimeshes:
-		(_multimeshes[kind] as MultiMesh).mesh = _block_mesh(dark if kind == "rail" else stone)
+	_apply_stone()
 	_integrity = MAX_HP * 2.5
 	_build_clock = 0.0; _complete = false
 	for shape in _shapes: shape.set_deferred("disabled",true)
 	set_physics_process(true)
 	return true
+
+## Полная замена геометрии на каменную: старые пакеты и коллайдеры убираются,
+## детали берутся из stone_specification и снова поднимаются из земли.
+func _apply_stone() -> void:
+	for child: Node in get_children():
+		if child is MultiMeshInstance3D: child.queue_free()
+	for shape in _shapes: shape.queue_free()
+	_shapes.clear(); _piece_slots.clear(); _multimeshes.clear(); _hp.clear()
+	_pieces = stone_specification()
+	_hp.resize(_pieces.size())
+	var stone := _material(Color("8d8d86"),0.96)
+	var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = _block_mesh(stone); multimesh.instance_count = _pieces.size()
+	_multimeshes["block"] = multimesh
+	var visual := MultiMeshInstance3D.new(); visual.name = "BlockBatch"; visual.multimesh = multimesh; add_child(visual)
+	for i in _pieces.size():
+		var piece := _pieces[i]
+		_piece_slots.append({"kind":"block","slot":i}); _hp[i] = MAX_HP
+		var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
+		shape.shape = box; shape.transform = Transform3D(Basis.IDENTITY,piece.p); shape.disabled = true
+		_body.add_child(shape); _shapes.append(shape)
+	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
 
 func _block_mesh(material: Material) -> BoxMesh:
 	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh

@@ -148,6 +148,7 @@ func run()->void:
 	var snap:Dictionary=plan.call("_snap_to_neighbour",fence_end + Vector3(0.4,0.0,0.3),first_fence.global_rotation.y)
 	check(not snap.is_empty(),"fence snaps next to the previous section")
 	check((Vector3(snap.get("point",Vector3.ZERO)) - (fence_end + fence_axis * 1.3)).length() < 0.01,"snapped section continues the fence line")
+	check(int(fence.snapshot().pieces)>20,"fence is a full palisade section")
 	# Апгрейд в камень: ПКМ рядом с постройкой, цена как у дерева.
 	check(resources.add_resource("stone",5),"seed stone for the upgrade")
 	plan.set("_upgrade_target",fence)
@@ -158,9 +159,7 @@ func run()->void:
 	for i in 3: fence.call("_physics_process",1.0)
 	check(bool(fence.snapshot().complete),"stone rebuild completes")
 	check(float(fence.snapshot().hp)>100.0,"stone fence is tougher than wood")
-	for i in 3: fence._physics_process(1.0)
-	check(bool(fence.snapshot().complete),"fence completes in bounded build")
-	check(int(fence.snapshot().pieces)>20,"fence is a full palisade section")
+	check(not bool(fence.call("apply_melee_hit",fence.get("_body"),fence.global_position+Vector3(0.0,1.0,0.0),12.0,Vector3.ZERO,"axe").get("ok",true)),"stone ignores melee weapons")
 	check(fence.has_method("apply_explosion") and fence.has_method("apply_melee_hit"),"fence answers the same damage contract as the hut")
 	check(not plan.placing,"with no wood left the placement closes after one section")
 	# Цепочка: 10 дерева — две секции подряд, без повторного открытия каталога.
@@ -270,5 +269,13 @@ func run()->void:
 	for i in 12: tower.call("climb_assist",player,0.1)
 	Input.action_release("preview_move_forward")
 	check(player.global_position.y>2.0,"tower ladder lifts the hero")
+	# Снос: постройка исчезает, дерево ложится на землю и подбирается.
+	var tower_position: Vector3 = tower.global_position
+	plan.set("_upgrade_target",tower)
+	plan.call("_do_demolish")
+	check(not plan.huts.has(tower),"demolished building leaves the build list")
+	var props:Node=scene.get("preview_battlefield_props")
+	var log_prompt: Dictionary = props.call("tree_log_action",tower_position) if is_instance_valid(props) else {}
+	check(is_instance_valid(props) and not log_prompt.is_empty(),"demolished wood lies on the ground")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)

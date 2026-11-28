@@ -226,6 +226,7 @@ func climbing() -> bool:
 
 func apply_melee_hit(_collider: Node, point: Vector3, speed: float, _impulse: Vector3, weapon_id: String = "sword") -> Dictionary:
 	if not _complete or _destroyed: return {"ok":false,"reason":"building"}
+	if _upgraded: return {"ok":false,"reason":"stone"}
 	var base := 4.0 if weapon_id == "axe" else 3.2 if weapon_id == "hatchet" else 1.6 if weapon_id == "mace" else 1.2 if weapon_id == "sledge" else 1.0
 	var damage := base * clampf(speed / 8.0,0.6,1.6)
 	_integrity = maxf(0.0,_integrity - damage)

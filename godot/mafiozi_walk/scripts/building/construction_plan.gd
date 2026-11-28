@@ -92,6 +92,11 @@ var _placing_item: Dictionary = {}
 var _snap_owner: Node3D
 var _upgrade_target: Node3D
 var _upgrade_clock := 0.0
+var _upgrade_menu: PanelContainer
+var _upgrade_title: Label
+var _upgrade_button: Button
+var _demolish_button: Button
+var _menu_open := false
 const SNAP_RADIUS := 1.9
 var _building_catalog: Array[Dictionary] = []
 var _placement_panel: PanelContainer
@@ -115,6 +120,7 @@ func set_selected(value: bool) -> void:
 
 func cancel(recapture:bool=false) -> void:
 	placing=false; selector_open=false; _placing_item={}
+	if _menu_open: _close_upgrade_menu(false)
 	if is_instance_valid(_selector): _selector.visible=false
 	if is_instance_valid(_ghost): _ghost.visible=false
 	if is_instance_valid(_placement_panel): _placement_panel.visible=false
@@ -126,7 +132,10 @@ func input_event(event: InputEvent) -> bool:
 		var code:int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
 		if selector_open and code in [KEY_LEFT,KEY_A]: _move_carousel(-1); return true
 		if selector_open and code in [KEY_RIGHT,KEY_D]: _move_carousel(1); return true
-		if code==KEY_ESCAPE and (placing or selector_open): cancel(true); return true
+		if code==KEY_ESCAPE and (placing or selector_open or _menu_open):
+			if _menu_open: _close_upgrade_menu()
+			else: cancel(true)
+			return true
 		if code in [KEY_Q,KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6] and (placing or selector_open):
 			cancel(false)
 			return false
@@ -136,8 +145,9 @@ func input_event(event: InputEvent) -> bool:
 			_rotation_offset += deg_to_rad(15.0) * (1.0 if mouse.button_index==MOUSE_BUTTON_WHEEL_UP else -1.0)
 			_update_candidate(); return true
 		if mouse.button_index==MOUSE_BUTTON_RIGHT and mouse.pressed and not placing:
+			if _menu_open: _close_upgrade_menu(); return true
 			if is_instance_valid(_upgrade_target):
-				_try_upgrade()
+				_open_upgrade_menu()
 				return true
 			_open_selector(); return true
 		if mouse.button_index==MOUSE_BUTTON_LEFT and mouse.pressed and placing:
@@ -191,7 +201,8 @@ func _process(delta: float) -> void:
 	_upgrade_clock += delta
 	if _upgrade_clock >= 0.15:
 		_upgrade_clock = 0.0
-		_refresh_upgrade_hint()
+		_refresh_target()
+	if _menu_open: _position_upgrade_menu()
 
 func _update_candidate() -> void:
 	var camera:=player.get_preview_camera() as Camera3D
@@ -255,23 +266,151 @@ func _nearest_upgradable() -> Node3D:
 	return nearest
 
 
-func _refresh_upgrade_hint() -> void:
+## Каждые 0.15 с ищем рядом готовую постройку: она подсвечивается синим,
+## а с планом в руках по ПКМ открывается меню «улучшить / снести».
+func _refresh_target() -> void:
 	if not is_instance_valid(_placement_panel) or not is_instance_valid(_placement_label): return
 	if selector_open or not is_instance_valid(inventory):
 		_placement_panel.visible = false
+		_hide_highlight()
+		if _menu_open: _close_upgrade_menu(false)
 		return
-	_upgrade_target = _nearest_upgradable()
-	if not is_instance_valid(_upgrade_target):
+	var target := _nearest_upgradable()
+	_upgrade_target = target
+	if not is_instance_valid(target):
 		_placement_panel.visible = false
+		_hide_highlight()
+		if _menu_open: _close_upgrade_menu()
 		return
+	_show_highlight(target)
+	if _menu_open:
+		_placement_panel.visible = false
+		_refresh_menu_text()
+		return
+	var stone_done := bool(target.call("is_upgraded"))
+	_placement_label.text = "ПКМ · СНЕСТИ · %s" % _target_title(target) if stone_done \
+		else "ПКМ · УЛУЧШИТЬ ИЛИ СНЕСТИ · %s" % _target_title(target)
+	_placement_label.add_theme_color_override("font_color",Color("a8d4ff"))
+	_placement_panel.visible = true
+
+
+func _target_title(target: Node3D) -> String:
+	var id := str(target.get_meta("build_id",""))
+	for item: Dictionary in _building_catalog:
+		if str(item.get("id","")) == id: return str(item.get("title","ПОСТРОЙКА"))
+	return "ПОСТРОЙКА"
+
+
+## Синий силуэт выбранной постройки: тот же призрак, но в цвете выделения.
+func _show_highlight(target: Node3D) -> void:
+	if not is_instance_valid(_ghost_mm) or not is_instance_valid(target): return
+	var pieces: Array = target.get("_pieces")
+	if pieces.is_empty(): return
+	_ghost_mm.instance_count = pieces.size()
+	for i in pieces.size():
+		var piece: Dictionary = pieces[i]
+		_ghost_mm.set_instance_transform(i,Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)).scaled_local(piece.s),piece.p))
+	_ghost.global_transform = target.global_transform
+	_ghost_material.albedo_color = Color(0.32,0.64,1.0,0.42)
+	_ghost.visible = true
+
+
+func _hide_highlight() -> void:
+	if placing: return
+	if is_instance_valid(_ghost): _ghost.visible = false
+
+
+func _build_upgrade_menu() -> void:
+	_upgrade_menu = PanelContainer.new(); _upgrade_menu.name = "UpgradeMenu"; _upgrade_menu.visible = false
+	var style := StyleBoxFlat.new(); style.bg_color = Color("e7d5ad"); style.border_color = Color("8a6a44")
+	style.set_border_width_all(2); style.set_corner_radius_all(8)
+	style.content_margin_left = 14; style.content_margin_right = 14; style.content_margin_top = 10; style.content_margin_bottom = 10
+	style.shadow_color = Color(0.05,0.04,0.03,0.45); style.shadow_size = 6
+	_upgrade_menu.add_theme_stylebox_override("panel",style)
+	_layer.add_child(_upgrade_menu)
+	var column := VBoxContainer.new(); column.add_theme_constant_override("separation",6); _upgrade_menu.add_child(column)
+	_upgrade_title = Label.new(); _upgrade_title.add_theme_font_size_override("font_size",16); _upgrade_title.add_theme_color_override("font_color",Color("3a2c1c")); column.add_child(_upgrade_title)
+	var caption := Label.new(); caption.text = "УЛУЧШИТЬ В:"; caption.add_theme_font_size_override("font_size",11); caption.add_theme_color_override("font_color",Color("7a6446")); column.add_child(caption)
+	_upgrade_button = Button.new(); _upgrade_button.custom_minimum_size = Vector2(268,34); _upgrade_button.add_theme_font_size_override("font_size",13)
+	_style_menu_button(_upgrade_button); _upgrade_button.pressed.connect(_do_upgrade); column.add_child(_upgrade_button)
+	_demolish_button = Button.new(); _demolish_button.custom_minimum_size = Vector2(268,34); _demolish_button.add_theme_font_size_override("font_size",13)
+	_style_menu_button(_demolish_button); _demolish_button.pressed.connect(_do_demolish); column.add_child(_demolish_button)
+	var hint := Label.new(); hint.text = "Esc — закрыть"; hint.add_theme_font_size_override("font_size",10); hint.add_theme_color_override("font_color",Color("8a7658")); column.add_child(hint)
+
+
+func _style_menu_button(button: Button) -> void:
+	var normal := StyleBoxFlat.new(); normal.bg_color = Color("f6e9cb"); normal.border_color = Color("c2a273"); normal.set_border_width_all(1); normal.set_corner_radius_all(6)
+	var hover := normal.duplicate(); hover.bg_color = Color("fcf3dc"); hover.border_color = Color("b07f36"); hover.set_border_width_all(2)
+	var disabled := normal.duplicate(); disabled.bg_color = Color("ded0b2"); disabled.border_color = Color("b9a684")
+	button.add_theme_stylebox_override("normal",normal); button.add_theme_stylebox_override("hover",hover)
+	button.add_theme_stylebox_override("focus",hover); button.add_theme_stylebox_override("disabled",disabled)
+	button.add_theme_color_override("font_color",Color("3a2c1c")); button.add_theme_color_override("font_disabled_color",Color("8b8474"))
+
+
+func _open_upgrade_menu() -> void:
+	if not is_instance_valid(_upgrade_target): return
+	_menu_open = true
+	_refresh_menu_text()
+	_upgrade_menu.visible = true
+	if is_instance_valid(_placement_panel): _placement_panel.visible = false
+	if is_instance_valid(player): player.set_mouse_captured(false)
+	_position_upgrade_menu()
+
+
+func _close_upgrade_menu(recapture: bool = true) -> void:
+	_menu_open = false
+	if is_instance_valid(_upgrade_menu): _upgrade_menu.visible = false
+	if recapture and selected: call_deferred("_capture_cursor")
+
+
+func _refresh_menu_text() -> void:
+	if not is_instance_valid(_upgrade_target) or not is_instance_valid(inventory): return
 	var cost := int(_upgrade_target.call("upgrade_cost"))
 	var have := int(inventory.call("count","stone"))
-	var lacks := have < cost
-	var text := "ПКМ · УЛУЧШИТЬ В КАМЕНЬ · %d КАМНЯ" % cost
-	if lacks: text = "ПКМ · УЛУЧШИТЬ В КАМЕНЬ · НУЖНО %d КАМНЯ (есть %d)" % [cost,have]
-	_placement_label.text = text
-	_placement_label.add_theme_color_override("font_color",Color("f2c46f") if lacks else Color("e8d9a8"))
-	_placement_panel.visible = true
+	var stone_done := bool(_upgrade_target.call("is_upgraded"))
+	_upgrade_title.text = _target_title(_upgrade_target)
+	_upgrade_button.text = "УЖЕ КАМЕННЫЙ" if stone_done else "КАМЕНЬ · %d (есть %d)" % [cost,have]
+	_upgrade_button.disabled = stone_done or have < cost
+	_demolish_button.text = "СНЕСТИ · %d ДЕРЕВА НА ЗЕМЛЮ" % cost
+
+
+func _position_upgrade_menu() -> void:
+	if not is_instance_valid(_upgrade_menu) or not is_instance_valid(_upgrade_target): return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null: return
+	var world: Vector3 = _upgrade_target.global_position + Vector3.UP * 2.2
+	if camera.is_position_behind(world): return
+	var screen := camera.unproject_position(world)
+	var viewport := get_viewport().get_visible_rect().size
+	_upgrade_menu.reset_size()
+	_upgrade_menu.position = Vector2(
+		clampf(screen.x - _upgrade_menu.size.x * 0.5,12.0,maxf(12.0,viewport.x - _upgrade_menu.size.x - 12.0)),
+		clampf(screen.y - _upgrade_menu.size.y,12.0,maxf(12.0,viewport.y - _upgrade_menu.size.y - 12.0)))
+
+
+func _do_upgrade() -> void:
+	_try_upgrade()
+	if is_instance_valid(_upgrade_target): _refresh_menu_text()
+	else: _close_upgrade_menu()
+
+
+func _do_demolish() -> void:
+	var target := _upgrade_target
+	if not is_instance_valid(target): return
+	var cost := int(target.call("upgrade_cost"))
+	var props: Variant = scene.get("preview_battlefield_props") if is_instance_valid(scene) else null
+	var dropped := false
+	if is_instance_valid(props) and props.has_method("drop_building_wood"):
+		dropped = bool(props.call("drop_building_wood",target.global_position,cost).get("ok",false))
+	if not dropped and is_instance_valid(inventory): inventory.call("add_resource","wood",cost)
+	huts.erase(target)
+	target.queue_free()
+	_upgrade_target = null
+	_menu_open = false
+	if is_instance_valid(_upgrade_menu): _upgrade_menu.visible = false
+	_hide_highlight()
+	call_deferred("_capture_cursor")
+	_notice("Постройка снесена · %d дерева на земле" % cost,true)
 
 
 func _try_upgrade() -> void:
@@ -367,7 +506,7 @@ func _confirm() -> void:
 		_notice("Не хватает древесины",false); return
 	var building:=_make_building(str(item.get("id","")))
 	if building.has_method("bind_player"): building.call("bind_player",player)
-	building.name="PlayerBuild_%d"%huts.size(); scene.add_child(building)
+	building.name="PlayerBuild_%d"%huts.size(); building.set_meta("build_id",str(item.get("id",""))); scene.add_child(building)
 	var result:Dictionary=building.install(_candidate)
 	if not bool(result.get("ok",false)):
 		building.queue_free(); inventory.call("add_resource","wood",cost); _notice("Не удалось начать строительство",false); return
@@ -466,6 +605,7 @@ func _build_selector() -> void:
 	_placement_panel=PanelContainer.new(); _placement_panel.visible=false; _placement_panel.set_anchors_preset(Control.PRESET_CENTER_TOP); _placement_panel.position=Vector2(-235,24); _placement_panel.custom_minimum_size=Vector2(470,42); _layer.add_child(_placement_panel)
 	var placement_style:=StyleBoxFlat.new(); placement_style.bg_color=Color("111719dc"); placement_style.border_color=Color("9b7a43"); placement_style.set_border_width_all(1); placement_style.set_corner_radius_all(7); _placement_panel.add_theme_stylebox_override("panel",placement_style)
 	_placement_label=Label.new(); _placement_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _placement_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; _placement_label.add_theme_font_size_override("font_size",14); _placement_panel.add_child(_placement_label)
+	_build_upgrade_menu()
 
 func snapshot()->Dictionary:
 	return {"selected":selected,"placing":placing,"selector_open":selector_open,"valid":_valid,"reason":_last_reason,"huts":huts.size(),"cost":HUT_COST,"wood":int(inventory.call("count","wood")) if is_instance_valid(inventory) else 0}

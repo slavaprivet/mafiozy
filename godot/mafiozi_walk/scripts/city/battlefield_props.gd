@@ -1342,6 +1342,17 @@ func _spawn_log_body(spec: Dictionary) -> RigidBody3D:
 	if not impulse.is_zero_approx(): body.apply_central_impulse(impulse)
 	_tree_logs.append(weakref(body)); return body
 
+## Снос постройки: дерево ложится на землю стопкой у её основания и
+## подбирается обычным E, как брёвна с деревьев.
+func drop_building_wood(world_position: Vector3, amount: int) -> Dictionary:
+	if amount <= 0: return {"ok":false,"accepted":0}
+	_cleanup_tree_logs()
+	if _tree_logs.size() >= TREE_LOG_LIMIT: return {"ok":false,"accepted":0,"reason":"physical_limit"}
+	var body := _spawn_log_body({"position":to_local(world_position + Vector3.UP * 0.45),
+		"rotation":0.0,"impulse":Vector3.UP * 0.12,"units":amount,"stack":amount > 1})
+	return {"ok":is_instance_valid(body),"accepted":amount if is_instance_valid(body) else 0}
+
+
 func drop_inventory_resource(id: String,amount: int,player_world: Vector3,forward: Vector3) -> Dictionary:
 	if id!="wood" or amount<=0: return {"ok":false,"accepted":0}
 	_cleanup_tree_logs()

@@ -151,6 +151,7 @@ func _physics_process(delta:float)->void:
 
 func apply_melee_hit(_collider:Node,point:Vector3,speed:float,_impulse:Vector3,weapon_id:String="sword")->Dictionary:
 	if not _complete:return {"ok":false,"reason":"building"}
+	if _upgraded:return {"ok":false,"reason":"stone"}
 	var local:=to_local(point); var best:=-1; var distance:=INF
 	for i in _pieces.size():
 		if _hp[i]<=0.0:continue

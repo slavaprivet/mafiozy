@@ -119,6 +119,7 @@ func _cylinder_mesh(material: Material) -> CylinderMesh:
 
 
 func _mesh_for(kind: String) -> Mesh:
+	if kind == "block": return _block_mesh(_material(Color("8d8d86"),0.96))
 	if kind == "post": return _cylinder_mesh(_post_material)
 	if kind == "rail": return _cylinder_mesh(_rail_material)
 	return _cylinder_mesh(_log_material)
@@ -199,6 +200,7 @@ func apply_melee_hit(_collider: Node, point: Vector3, speed: float, _impulse: Ve
 	# Прочность ворот как у дерева: 100 HP на секцию, меч почти не берёт,
 	# топор снимает 3–5 за удар. Ломать долго — так и задумано.
 	if not _complete or _destroyed: return {"ok":false,"reason":"building"}
+	if _upgraded: return {"ok":false,"reason":"stone"}
 	var base := 4.0 if weapon_id == "axe" else 3.2 if weapon_id == "hatchet" else 1.6 if weapon_id == "mace" else 1.2 if weapon_id == "sledge" else 1.0
 	var damage := base * clampf(speed / 8.0,0.6,1.6)
 	_integrity = maxf(0.0,_integrity - damage)
@@ -253,20 +255,50 @@ func upgrade_cost() -> int: return COST
 
 func is_upgraded() -> bool: return _upgraded
 
+## Каменные ворота: столбы с шапками, перекладина и две створки-плиты.
+static func stone_specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"block","p":Vector3(side * 1.3,1.05,0.0),"s":Vector3(0.50,2.10,0.50)})
+		result.append({"kind":"block","p":Vector3(side * 1.3,2.16,0.0),"s":Vector3(0.62,0.14,0.58)})
+	result.append({"kind":"block","p":Vector3(0.0,1.98,0.0),"s":Vector3(2.70,0.34,0.44)})
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"block","p":Vector3(side * 0.64,0.98,0.0),"s":Vector3(1.18,1.78,0.16)})
+	return result
+
+
 func upgrade_to(tier: String) -> bool:
 	if _upgraded or _destroyed or tier != "stone": return false
 	_upgraded = true
-	var stone := _material(Color("8d8d86"),0.96)
-	var dark := _material(Color("76766f"),0.96)
-	_post_material = dark; _log_material = stone; _rail_material = dark
-	for kind: String in _multimeshes:
-		(_multimeshes[kind] as MultiMesh).mesh = _block_mesh(dark if kind == "rail" else stone)
+	_apply_stone()
 	_integrity = MAX_HP * 2.5
 	_open = false; _swing = 0.0; set_process(false)
 	_build_clock = 0.0; _complete = false
 	for shape in _shapes: shape.set_deferred("disabled",true)
 	set_physics_process(true)
 	return true
+
+func _apply_stone() -> void:
+	for child: Node in get_children():
+		if child is MultiMeshInstance3D: child.queue_free()
+	for shape in _shapes: shape.queue_free()
+	_shapes.clear(); _piece_slots.clear(); _multimeshes.clear(); _hp.clear()
+	_base.clear(); _base_rotation.clear(); _leaf_side.clear()
+	_pieces = stone_specification(); _hp.resize(_pieces.size())
+	var stone := _material(Color("8d8d86"),0.96)
+	var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = _block_mesh(stone); multimesh.instance_count = _pieces.size()
+	_multimeshes["block"] = multimesh
+	var visual := MultiMeshInstance3D.new(); visual.name = "BlockBatch"; visual.multimesh = multimesh; add_child(visual)
+	for i in _pieces.size():
+		var piece := _pieces[i]
+		_piece_slots.append({"kind":"block","slot":i}); _hp[i] = MAX_HP
+		_base.append(target_transform(piece)); _base_rotation.append(Basis.IDENTITY)
+		_leaf_side.append(_side_of(piece))
+		var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
+		shape.shape = box; shape.transform = Transform3D(Basis.IDENTITY,piece.p); shape.disabled = true
+		_body.add_child(shape); _shapes.append(shape)
+	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
 
 func _block_mesh(material: Material) -> BoxMesh:
 	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh
