@@ -80,6 +80,44 @@ static func specification() -> Array[Dictionary]:
 	return result
 
 
+## Каменная версия: сруб из блоков вразбежку между угловыми столбами, а настил,
+## перила и лестница остаются деревянными.
+static func stone_specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for sx: float in [-1.0,1.0]:
+		for sz: float in [-1.0,1.0]:
+			result.append({"kind":"post","axis":"y","p":Vector3(sx * HALF,2.2,sz * HALF),"s":Vector3(0.44,4.4,0.44)})
+	var block_h := 0.78
+	for course in 5:
+		var y := 0.4 + course * 0.8
+		var wide := course % 2 == 1
+		var blocks: Array = [[-0.7,1.38],[0.7,1.38]] if wide else [[-0.95,0.92],[0.0,0.92],[0.95,0.92]]
+		for wall in 3:
+			for entry: Array in blocks:
+				var offset := float(entry[0]); var length := float(entry[1])
+				match wall:
+					0: result.append({"kind":"log","axis":"x","p":Vector3(offset,y,-HALF),"s":Vector3(length,block_h,0.34)})
+					1: result.append({"kind":"log","axis":"z","p":Vector3(-HALF,y,offset),"s":Vector3(0.34,block_h,length)})
+					_: result.append({"kind":"log","axis":"z","p":Vector3(HALF,y,offset),"s":Vector3(0.34,block_h,length)})
+		# Передняя стена: проём двери до 2.05 м.
+		if y < 2.05:
+			for side: float in [-1.0,1.0]:
+				result.append({"kind":"log","axis":"x","p":Vector3(side * 0.95,y,HALF),"s":Vector3(0.9,block_h,0.34)})
+		else:
+			for entry: Array in blocks:
+				result.append({"kind":"log","axis":"x","p":Vector3(float(entry[0]),y,HALF),"s":Vector3(float(entry[1]),block_h,0.34)})
+	# Деревянные части берём из обычной модели: настил, перила и лестница.
+	for piece in specification():
+		var kind := str(piece.get("kind",""))
+		if kind == "plank":
+			result.append(piece)
+		elif kind == "post" and float(piece.p.y) > PLATFORM_Y:
+			var copy: Dictionary = piece.duplicate(true)
+			copy["kind"] = "plank"
+			result.append(copy)
+	return result
+
+
 static func ghost_specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for piece in specification():
@@ -301,7 +339,7 @@ func _apply_stone() -> void:
 		if child is MultiMeshInstance3D: child.queue_free()
 	for shape in _shapes: shape.queue_free()
 	_shapes.clear(); _piece_slots.clear(); _multimeshes.clear(); _hp.clear()
-	_pieces = specification(); _hp.resize(_pieces.size())
+	_pieces = stone_specification(); _hp.resize(_pieces.size())
 	var stone := _material(Color("8d8d86"),0.96)
 	var wood := _material(Color("9a6034"),0.86)
 	var counts := {"block":0,"wood":0}
