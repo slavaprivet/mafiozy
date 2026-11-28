@@ -57,6 +57,10 @@ func _draw_stone() -> void:
 		draw_rect(Rect2(at,Vector2(extent.x,extent.y*0.34)),fill.lightened(0.16))
 		draw_rect(Rect2(at,extent),fill.darkened(0.28),false,maxf(1.0,2.0*scale))
 		draw_line(at+Vector2(extent.x*0.34,extent.y*0.34),at+Vector2(extent.x*0.34,extent.y),fill.darkened(0.18),maxf(1.0,1.5*scale))
+		# Трещина и скол: камень читается как обломок породы.
+		draw_line(at+Vector2(extent.x*0.58,extent.y*0.36),at+Vector2(extent.x*0.50,extent.y*0.80),fill.darkened(0.38),maxf(1.0,1.2*scale))
+		draw_colored_polygon(PackedVector2Array([at+Vector2(extent.x*0.82,extent.y*0.34),
+			at+Vector2(extent.x,extent.y*0.34),at+Vector2(extent.x*0.94,extent.y*0.46)]),fill.lightened(0.22))
 
 func _draw_wood() -> void:
 	var scale := minf(size.x/128.0,size.y/96.0)

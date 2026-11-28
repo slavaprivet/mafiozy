@@ -179,8 +179,16 @@ func _build_window() -> void:
 
 func _add_item_card(id: String) -> void:
 	var item: Dictionary=CATALOG[id]
-	var card:=ResourceItemCard.new(); card.configure(id,_window); card.name="Item_%s"%id; card.toggle_mode=true; card.custom_minimum_size=Vector2(162,178); card.text="\n\n\n%s\n× %d"%[str(item.title),count(id)]; card.alignment=HORIZONTAL_ALIGNMENT_CENTER; card.add_theme_font_size_override("font_size",17); card.add_theme_stylebox_override("normal",_style(Color("202829"),Color("485552"),9,1)); card.add_theme_stylebox_override("hover",_style(Color("293333"),Color("d0a65b"),9,2)); card.add_theme_stylebox_override("pressed",_style(Color("2c3431"),Color("e4bd6b"),9,2)); card.add_theme_stylebox_override("focus",_style(Color("293333"),Color("e4bd6b"),9,2)); card.pressed.connect(_select_item.bind(id)); card.drop_outside.connect(_drop_resource); card.context_requested.connect(_show_discard_popup); _grid.add_child(card)
-	var icon:=ResourceItemIcon.new(); icon.position=Vector2(18,8); icon.size=Vector2(126,92); icon.set_kind(str(item.icon)); card.add_child(icon); _item_buttons[id]=card
+	var card:=ResourceItemCard.new(); card.configure(id,_window); card.name="Item_%s"%id; card.toggle_mode=true; card.custom_minimum_size=Vector2(162,178); card.text=""; card.alignment=HORIZONTAL_ALIGNMENT_CENTER; card.add_theme_font_size_override("font_size",17); card.add_theme_stylebox_override("normal",_style(Color("202829"),Color("485552"),9,1)); card.add_theme_stylebox_override("hover",_style(Color("293333"),Color("d0a65b"),9,2)); card.add_theme_stylebox_override("pressed",_style(Color("2c3431"),Color("e4bd6b"),9,2)); card.add_theme_stylebox_override("focus",_style(Color("293333"),Color("e4bd6b"),9,2)); card.pressed.connect(_select_item.bind(id)); card.drop_outside.connect(_drop_resource); card.context_requested.connect(_show_discard_popup); _grid.add_child(card)
+	# Иконка сверху, название и количество — под ней, без наложения.
+	var icon:=ResourceItemIcon.new(); icon.position=Vector2(18,6); icon.size=Vector2(126,86); icon.set_kind(str(item.icon)); icon.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(icon)
+	var name_label:=Label.new(); name_label.name="ItemName"; name_label.text=str(item.title); name_label.position=Vector2(0,96); name_label.size=Vector2(162,24)
+	name_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; name_label.add_theme_font_size_override("font_size",17)
+	name_label.add_theme_color_override("font_color",Color("e7dfcb")); name_label.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(name_label)
+	var count_label:=Label.new(); count_label.name="ItemCount"; count_label.text="× %d"%count(id); count_label.position=Vector2(0,122); count_label.size=Vector2(162,22)
+	count_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; count_label.add_theme_font_size_override("font_size",16)
+	count_label.add_theme_color_override("font_color",Color("d9b463")); count_label.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(count_label)
+	_item_buttons[id]=card
 
 func _add_empty_slot() -> void:
 	var slot:=PanelContainer.new(); slot.custom_minimum_size=Vector2(162,178); slot.mouse_filter=Control.MOUSE_FILTER_IGNORE; slot.add_theme_stylebox_override("panel",_style(Color("121718"),Color("303938"),9,1)); _grid.add_child(slot)
@@ -195,7 +203,12 @@ func _select_item(id: String) -> void:
 
 func _refresh() -> void:
 	for id: String in _item_buttons:
-		var item: Dictionary=CATALOG[id]; var card: Button=_item_buttons[id]; card.text="\n\n\n%s\n× %d"%[str(item.title),count(id)]; card.call("set_available",count(id))
+		var item: Dictionary=CATALOG[id]; var card: Button=_item_buttons[id]
+		var count_label: Label = card.get_node_or_null("ItemCount")
+		if is_instance_valid(count_label): count_label.text="× %d"%count(id)
+		var name_label: Label = card.get_node_or_null("ItemName")
+		if is_instance_valid(name_label): name_label.text=str(item.title)
+		card.call("set_available",count(id))
 	if CATALOG.has(_selected): _select_item(_selected)
 
 func _drop_resource(id: String,drag_amount: int) -> bool:
