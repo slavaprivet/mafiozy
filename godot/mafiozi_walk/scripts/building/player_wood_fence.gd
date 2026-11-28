@@ -9,6 +9,7 @@ extends Node3D
 const BUILD_SECONDS := 2.4
 const LOG_HP := 26.0
 const MAX_HP := 100.0
+const COST := 5
 const SECTION_WIDTH := 2.6
 const LOG_COUNT := 14
 
@@ -23,6 +24,7 @@ var _build_clock := 0.0
 var _complete := false
 var _integrity := MAX_HP
 var _destroyed := false
+var _upgraded := false
 var _wood_material: StandardMaterial3D
 var _tip_material: StandardMaterial3D
 var _rail_material: StandardMaterial3D
@@ -70,6 +72,7 @@ func install(at: Transform3D) -> Dictionary:
 	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
 	add_to_group("player_wood_hut_destructible")
 	add_to_group("player_build_snap")
+	add_to_group("player_build_upgradable")
 	set_meta("snap_width",SECTION_WIDTH)
 	var counts := {"log":0,"tip":0,"rail":0}
 	for i in _pieces.size():
@@ -191,6 +194,32 @@ func _break_piece(index: int, world_point: Vector3, force: float = 2.0) -> void:
 	debris.apply_central_impulse(away.normalized() * force + Vector3.UP * (0.6 + force * 0.3))
 	debris.apply_torque_impulse(Vector3(randf_range(-1.0,1.0),randf_range(-1.0,1.0),randf_range(-1.0,1.0)) * force * 0.5)
 	get_tree().create_timer(10.0).timeout.connect(debris.queue_free)
+
+
+# --- апгрейд в камень ----------------------------------------------------
+
+func upgrade_cost() -> int: return COST
+
+func is_upgraded() -> bool: return _upgraded
+
+## Перестраивает секцию в камень: блоки вместо брёвен, прочность вдвое выше,
+## и всё это на глазах — детали снова поднимаются из земли.
+func upgrade_to(tier: String) -> bool:
+	if _upgraded or _destroyed or tier != "stone": return false
+	_upgraded = true
+	var stone := _material(Color("8d8d86"),0.96)
+	var dark := _material(Color("76766f"),0.96)
+	_wood_material = stone; _tip_material = dark; _rail_material = dark
+	for kind: String in _multimeshes:
+		(_multimeshes[kind] as MultiMesh).mesh = _block_mesh(dark if kind == "rail" else stone)
+	_integrity = MAX_HP * 2.5
+	_build_clock = 0.0; _complete = false
+	for shape in _shapes: shape.set_deferred("disabled",true)
+	set_physics_process(true)
+	return true
+
+func _block_mesh(material: Material) -> BoxMesh:
+	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh
 
 
 func snapshot() -> Dictionary:

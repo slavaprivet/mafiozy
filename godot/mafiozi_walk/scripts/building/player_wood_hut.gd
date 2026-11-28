@@ -3,6 +3,7 @@ extends Node3D
 
 const BUILD_SECONDS := 5.0
 const LOG_HP := 55.0
+const COST := 15
 const COLLAPSE_STEP_SECONDS := 0.055
 var _pieces: Array[Dictionary] = []
 var _hp: PackedFloat32Array
@@ -17,6 +18,7 @@ var _collapse_clock := 0.0
 var _wood_material: StandardMaterial3D
 var _plank_material: StandardMaterial3D
 var _roof_material: StandardMaterial3D
+var _upgraded := false
 
 static func specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -73,6 +75,7 @@ func install(at: Transform3D) -> Dictionary:
 	_body = StaticBody3D.new(); _body.collision_layer=1; _body.collision_mask=1
 	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
 	add_to_group("player_wood_hut_destructible")
+	add_to_group("player_build_upgradable")
 	var counts := {"log":0,"plank":0,"roof":0}
 	for i in _pieces.size():
 		var piece:=_pieces[i]; var kind:=str(piece.get("kind","log")); var slot:=int(counts[kind]); counts[kind]=slot+1
@@ -253,6 +256,30 @@ func _break_piece(index:int,world_point:Vector3,force:float=2.0,direction:Vector
 	debris.apply_central_impulse(away.normalized()*force+Vector3.UP*(0.7+force*0.35))
 	debris.apply_torque_impulse(Vector3(randf_range(-1.0,1.0),randf_range(-1.0,1.0),randf_range(-1.0,1.0))*force*0.55)
 	get_tree().create_timer(12.0).timeout.connect(debris.queue_free)
+
+# --- апгрейд в камень ----------------------------------------------------
+
+func upgrade_cost() -> int: return COST
+
+func is_upgraded() -> bool: return _upgraded
+
+func upgrade_to(tier: String) -> bool:
+	if _upgraded or not _complete or tier != "stone": return false
+	_upgraded = true
+	var stone := _material(Color("8d8d86"),0.96)
+	var dark := _material(Color("76766f"),0.96)
+	_wood_material = stone; _plank_material = stone; _roof_material = dark
+	for kind: String in _multimeshes:
+		(_multimeshes[kind] as MultiMesh).mesh = _block_mesh(dark if kind == "roof" else stone)
+	for i in _pieces.size(): _hp[i] = LOG_HP * 2.5
+	_build_clock = 0.0; _complete = false
+	for shape in _shapes: shape.set_deferred("disabled",true)
+	set_physics_process(true)
+	return true
+
+func _block_mesh(material: Material) -> BoxMesh:
+	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh
+
 
 func snapshot()->Dictionary:
 	var alive:=0

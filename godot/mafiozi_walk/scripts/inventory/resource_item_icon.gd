@@ -16,9 +16,26 @@ func _draw() -> void:
 	if icon_kind == "wood":
 		_draw_wood()
 		return
+	if icon_kind == "stone":
+		_draw_stone()
+		return
 	var center := size * 0.5
 	draw_circle(center, minf(size.x,size.y)*0.25,Color("77817e"))
 	draw_string(ThemeDB.fallback_font,center-Vector2(5,-5),"?",HORIZONTAL_ALIGNMENT_LEFT,-1,22,Color.WHITE)
+
+func _draw_stone() -> void:
+	var scale := minf(size.x/128.0,size.y/96.0)
+	var origin := Vector2((size.x-128.0*scale)*0.5,(size.y-96.0*scale)*0.5)
+	for entry: Array in [[Vector2(16,54),Vector2(52,30),Color("8d8d86")],
+			[Vector2(60,58),Vector2(48,26),Color("7b7b74")],
+			[Vector2(40,26),Vector2(44,24),Color("9a9a92")]]:
+		var at: Vector2 = origin+(entry[0] as Vector2)*scale
+		var extent: Vector2 = (entry[1] as Vector2)*scale
+		var fill: Color = entry[2]
+		draw_rect(Rect2(at,extent),fill)
+		draw_rect(Rect2(at,Vector2(extent.x,extent.y*0.34)),fill.lightened(0.16))
+		draw_rect(Rect2(at,extent),fill.darkened(0.28),false,maxf(1.0,2.0*scale))
+		draw_line(at+Vector2(extent.x*0.34,extent.y*0.34),at+Vector2(extent.x*0.34,extent.y),fill.darkened(0.18),maxf(1.0,1.5*scale))
 
 func _draw_wood() -> void:
 	var scale := minf(size.x/128.0,size.y/96.0)

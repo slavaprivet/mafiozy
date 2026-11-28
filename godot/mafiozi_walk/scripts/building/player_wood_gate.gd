@@ -8,6 +8,7 @@ extends Node3D
 const BUILD_SECONDS := 3.2
 const PIECE_HP := 38.0
 const MAX_HP := 100.0
+const COST := 8
 const GATE_WIDTH := 2.6
 const SWING_SECONDS := 0.55
 const OPEN_ANGLE := 1.62
@@ -25,6 +26,7 @@ var _build_clock := 0.0
 var _complete := false
 var _integrity := MAX_HP
 var _destroyed := false
+var _upgraded := false
 var _open := false
 var _swing := 0.0
 var _post_material: StandardMaterial3D
@@ -81,6 +83,7 @@ func install(at: Transform3D) -> Dictionary:
 	add_to_group("player_wood_hut_destructible")
 	add_to_group("player_wood_gate")
 	add_to_group("player_build_snap")
+	add_to_group("player_build_upgradable")
 	set_meta("snap_width",GATE_WIDTH)
 	var counts := {"post":0,"log":0,"rail":0}
 	for i in _pieces.size():
@@ -242,6 +245,31 @@ func _break_piece(index: int, world_point: Vector3, force: float = 2.0) -> void:
 	debris.apply_central_impulse(away.normalized() * force + Vector3.UP * (0.6 + force * 0.3))
 	debris.apply_torque_impulse(Vector3(randf_range(-1.0,1.0),randf_range(-1.0,1.0),randf_range(-1.0,1.0)) * force * 0.5)
 	get_tree().create_timer(12.0).timeout.connect(debris.queue_free)
+
+
+# --- апгрейд в камень ----------------------------------------------------
+
+func upgrade_cost() -> int: return COST
+
+func is_upgraded() -> bool: return _upgraded
+
+func upgrade_to(tier: String) -> bool:
+	if _upgraded or _destroyed or tier != "stone": return false
+	_upgraded = true
+	var stone := _material(Color("8d8d86"),0.96)
+	var dark := _material(Color("76766f"),0.96)
+	_post_material = dark; _log_material = stone; _rail_material = dark
+	for kind: String in _multimeshes:
+		(_multimeshes[kind] as MultiMesh).mesh = _block_mesh(dark if kind == "rail" else stone)
+	_integrity = MAX_HP * 2.5
+	_open = false; _swing = 0.0; set_process(false)
+	_build_clock = 0.0; _complete = false
+	for shape in _shapes: shape.set_deferred("disabled",true)
+	set_physics_process(true)
+	return true
+
+func _block_mesh(material: Material) -> BoxMesh:
+	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh
 
 
 func snapshot() -> Dictionary:

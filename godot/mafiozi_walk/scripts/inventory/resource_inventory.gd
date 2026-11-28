@@ -9,10 +9,15 @@ const CATALOG := {
 		"title":"Древесина", "subtitle":"Брёвна", "category":"МАТЕРИАЛ",
 		"description":"Прочные брёвна для строительства, ремонта укреплений и изготовления предметов. Добываются рубкой деревьев; каждое поднятое полено добавляет одну единицу.",
 		"icon":"wood"
+	},
+	"stone": {
+		"title":"Камень", "subtitle":"Блоки", "category":"МАТЕРИАЛ",
+		"description":"Тёсаные каменные блоки для усиления построек. Подойди к готовой постройке с планом в руках и нажми ПКМ, чтобы перестроить её в камень за то же количество блоков, сколько ушло брёвен.",
+		"icon":"stone"
 	}
 }
 
-var _counts := {"wood":0}
+var _counts := {"wood":0,"stone":0}
 var _overlay: Control
 var _window: PanelContainer
 var _grid: GridContainer
@@ -42,12 +47,15 @@ var _ready_for_play := false
 
 
 func _ready() -> void:
-	# Отладочный стартовый запас для проверки построек: --start-wood=100.
-	# Без флага игра начинается с нуля, как и раньше.
+	# Отладочный стартовый запас для проверки построек: --start-wood=100 --start-stone=100.
+	# Без флагов игра начинается с нуля, как и раньше.
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--start-wood="):
 			_counts["wood"] = maxi(0,int(argument.get_slice("=",1)))
-			print("DSH_START_WOOD ", _counts["wood"])
+		elif argument.begins_with("--start-stone="):
+			_counts["stone"] = maxi(0,int(argument.get_slice("=",1)))
+	if _counts["wood"] > 0 or _counts["stone"] > 0:
+		print("DSH_START_RESOURCES wood=", _counts["wood"], " stone=", _counts["stone"])
 
 
 func install(player: CharacterBody3D = null, weapon_host: Node = null) -> Dictionary:

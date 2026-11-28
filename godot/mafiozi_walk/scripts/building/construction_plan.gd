@@ -90,6 +90,8 @@ var _carousel_description: Label
 var _carousel_index := 0
 var _placing_item: Dictionary = {}
 var _snap_owner: Node3D
+var _upgrade_target: Node3D
+var _upgrade_clock := 0.0
 const SNAP_RADIUS := 1.9
 var _building_catalog: Array[Dictionary] = []
 var _placement_panel: PanelContainer
@@ -134,6 +136,9 @@ func input_event(event: InputEvent) -> bool:
 			_rotation_offset += deg_to_rad(15.0) * (1.0 if mouse.button_index==MOUSE_BUTTON_WHEEL_UP else -1.0)
 			_update_candidate(); return true
 		if mouse.button_index==MOUSE_BUTTON_RIGHT and mouse.pressed and not placing:
+			if is_instance_valid(_upgrade_target):
+				_try_upgrade()
+				return true
 			_open_selector(); return true
 		if mouse.button_index==MOUSE_BUTTON_LEFT and mouse.pressed and placing:
 			_confirm(); return true
@@ -175,10 +180,18 @@ func _capture_cursor() -> void:
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func _process(delta: float) -> void:
-	if not selected or not placing: return
-	_placement_clock += delta
-	if _placement_clock >= 0.05:
-		_placement_clock=fmod(_placement_clock,0.05); _update_candidate()
+	if not selected: return
+	if placing:
+		_placement_clock += delta
+		if _placement_clock >= 0.05:
+			_placement_clock=fmod(_placement_clock,0.05); _update_candidate()
+		return
+	# Вне расстановки план ищет рядом готовую постройку, которую можно
+	# перестроить в камень, и показывает подсказку.
+	_upgrade_clock += delta
+	if _upgrade_clock >= 0.15:
+		_upgrade_clock = 0.0
+		_refresh_upgrade_hint()
 
 func _update_candidate() -> void:
 	var camera:=player.get_preview_camera() as Camera3D
@@ -229,6 +242,55 @@ func _snap_to_neighbour(point: Vector3, yaw: float) -> Dictionary:
 			best=distance
 			result={"point":end + axis * half * side,"yaw":node_yaw,"owner":section}
 	return result
+
+func _nearest_upgradable() -> Node3D:
+	if not is_instance_valid(player): return null
+	var nearest: Node3D = null
+	var best := 4.0
+	for node: Node in get_tree().get_nodes_in_group("player_build_upgradable"):
+		if not is_instance_valid(node): continue
+		if bool(node.call("is_upgraded")): continue
+		var distance: float = (node as Node3D).global_position.distance_to(player.global_position)
+		if distance < best: best = distance; nearest = node as Node3D
+	return nearest
+
+
+func _refresh_upgrade_hint() -> void:
+	if not is_instance_valid(_placement_panel) or not is_instance_valid(_placement_label): return
+	if selector_open or not is_instance_valid(inventory):
+		_placement_panel.visible = false
+		return
+	_upgrade_target = _nearest_upgradable()
+	if not is_instance_valid(_upgrade_target):
+		_placement_panel.visible = false
+		return
+	var cost := int(_upgrade_target.call("upgrade_cost"))
+	var have := int(inventory.call("count","stone"))
+	var lacks := have < cost
+	var text := "ПКМ · УЛУЧШИТЬ В КАМЕНЬ · %d КАМНЯ" % cost
+	if lacks: text = "ПКМ · УЛУЧШИТЬ В КАМЕНЬ · НУЖНО %d КАМНЯ (есть %d)" % [cost,have]
+	_placement_label.text = text
+	_placement_label.add_theme_color_override("font_color",Color("f2c46f") if lacks else Color("e8d9a8"))
+	_placement_panel.visible = true
+
+
+func _try_upgrade() -> void:
+	var target := _upgrade_target
+	if not is_instance_valid(target) or not is_instance_valid(inventory): return
+	var cost := int(target.call("upgrade_cost"))
+	var have := int(inventory.call("count","stone"))
+	if have < cost:
+		_notice("Не хватает %d камня" % (cost - have),false); return
+	if not bool(inventory.call("spend_resource","stone",cost)):
+		_notice("Не хватает камня",false); return
+	if bool(target.call("upgrade_to","stone")):
+		_notice("Постройка стала каменной · −%d камня" % cost,true)
+		_upgrade_target = null
+		if is_instance_valid(_placement_panel): _placement_panel.visible = false
+	else:
+		inventory.call("add_resource","stone",cost)
+		_notice("Эту постройку нельзя улучшить",false)
+
 
 func _placement_reason(at: Transform3D) -> String:
 	if is_instance_valid(castle):
