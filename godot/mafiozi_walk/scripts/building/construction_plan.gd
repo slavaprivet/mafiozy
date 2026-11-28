@@ -155,7 +155,7 @@ func input_event(event: InputEvent) -> bool:
 			if is_instance_valid(interaction_target):
 				_open_upgrade_menu(interaction_target)
 				return true
-			if not placing: _open_selector()
+			_open_selector()
 			return true
 		if mouse.button_index==MOUSE_BUTTON_LEFT and mouse.pressed and placing:
 			_confirm(); return true
@@ -164,7 +164,15 @@ func input_event(event: InputEvent) -> bool:
 	return selector_open
 
 func _open_selector() -> void:
-	selector_open=true; _refresh_selector(); _selector.visible=true; player.set_mouse_captured(false)
+	# ПКМ на пустом месте во время стройки возвращает в каталог: можно выбрать
+	# другое здание, не переэкипируя план через Q.
+	if placing:
+		placing=false; _hover_building=null
+		if is_instance_valid(_ghost): _ghost.visible=false
+		if is_instance_valid(_placement_panel): _placement_panel.visible=false
+	if _menu_open: _close_upgrade_menu(false)
+	selector_open=true; _refresh_selector(); _refresh_carousel_card(); _selector.visible=true
+	if is_instance_valid(player): player.set_mouse_captured(false)
 
 func _choose_hut() -> void:
 	_choose_current_building()
@@ -536,7 +544,7 @@ func _set_valid(value: bool, reason: String) -> void:
 	if is_instance_valid(_ghost_material):
 		_ghost_material.albedo_color=Color(0.18,0.88,0.32,0.34) if value and affordable else Color(0.95,0.64,0.12,0.4) if value else Color(0.95,0.16,0.12,0.38)
 	if is_instance_valid(_placement_label):
-		if value and affordable: _placement_label.text="ЛКМ · строить за %d %s   Колесо · повернуть   Q · оружие"%[cost,resource_name]
+		if value and affordable: _placement_label.text="ЛКМ · строить за %d %s   ПКМ · другая постройка   Колесо · повернуть"%[cost,resource_name]
 		elif value: _placement_label.text="Не хватает %d %s   Q · сменить предмет"%[cost-have,resource_name]
 		else: _placement_label.text=reason+"   ·   Q — оружие"
 		_placement_label.add_theme_color_override("font_color",Color("b9efb4") if value and affordable else Color("f2c46f") if value else Color("ffaaa0"))
