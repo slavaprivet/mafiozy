@@ -823,7 +823,7 @@ func _physics_process(delta: float) -> void:
 	elif velocity.y < 0.0:
 		velocity.y = 0.0
 		_source_falling = false
-	var typing: bool = not _free_mouse_look or _text_control_focused() or (is_instance_valid(_weapon_host) and _weapon_host.controls_blocked())
+	var typing: bool = _station_hold or not _free_mouse_look or _text_control_focused() or (is_instance_valid(_weapon_host) and _weapon_host.controls_blocked())
 	var axes: Vector2 = Vector2.ZERO
 	if not typing:
 		axes = Input.get_vector(ACTION_LEFT, ACTION_RIGHT, ACTION_FORWARD, ACTION_BACK)

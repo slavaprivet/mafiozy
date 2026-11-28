@@ -9,6 +9,7 @@ const COSTS := {"stone":100,"iron":55,"wood":20}
 const WeaponIcon := preload("res://scripts/building/weapon_icon.gd")
 const ForgeSlot := preload("res://scripts/building/forge_slot.gd")
 const ForgeResourceCard := preload("res://scripts/building/forge_resource_card.gd")
+const CastleArmorVisual := preload("res://scripts/combat/castle_armor_visual.gd")
 const WEAPON_DESCRIPTIONS := {
 	"sword": "быстрые рубящие и колющие удары, лёгкий в руке.",
 	"mace": "тяжёлый дробящий удар, ломает щиты и броню.",
@@ -73,10 +74,23 @@ var _armor_pieces: Array[String] = []
 var _crafting_id := ""
 var _craft_elapsed := 0.0
 var _craft_parts: Array[MeshInstance3D] = []
+var _armor_reveal: MeshInstance3D
+var _armor_full_mesh: Mesh
+var _armor_stages: Array[ArrayMesh] = []
+var _craft_sparks: GPUParticles3D
 var _hammer: Node3D
+var _hammer_pose: SkeletonModifier3D
+var _forge_pose_samples := 0
+var _previous_station_hold := false
 var _progress: Node3D
 var _progress_fill: MeshInstance3D
 var _progress_text: Label3D
+
+class HammerPose extends SkeletonModifier3D:
+	var forge: WeakRef
+	func _process_modification_with_delta(_delta: float) -> void:
+		var owner: Variant = forge.get_ref() if forge != null else null
+		if is_instance_valid(owner): owner._pose_forge_arm()
 
 
 static func specification() -> Array[Dictionary]:
@@ -591,10 +605,43 @@ func _craft(id: String) -> void:
 	set_process(true)
 
 func _start_craft_visuals() -> void:
+	if is_instance_valid(_player):
+		_previous_station_hold=bool(_player.get("_station_hold"))
+		var work_spot:=to_global(Vector3(1.9,0.05,1.4))
+		_player.global_position=work_spot
+		_player.set("velocity",Vector3.ZERO)
+		_player.call("set_station_hold",true)
+		var forward:Vector3=-global_basis.z.normalized()
+		var heading:=atan2(-forward.x,-forward.z)
+		_player.set("_heading",heading)
+		var visual:Node3D=_player.get("_visual") as Node3D
+		if is_instance_valid(visual): visual.rotation.y=heading+deg_to_rad(float(_player.get("visual_yaw_degrees")))
 	_craft_parts.clear()
+	_armor_reveal=null; _armor_full_mesh=null; _armor_stages.clear()
+	if _crafting_id.begins_with("armor_"):
+		_armor_reveal=_table_item.find_child("ArmorDisplay",true,false) as MeshInstance3D
+		if is_instance_valid(_armor_reveal):
+			_armor_full_mesh=_armor_reveal.mesh
+			_armor_stages=_build_armor_reveal_stages(_armor_full_mesh)
 	for node:Node in _table_item.find_children("*","MeshInstance3D",true,false):
-		var part:=node as MeshInstance3D; part.visible=false; _craft_parts.append(part)
+		var part:=node as MeshInstance3D
+		if part==_armor_reveal:
+			part.visible=false
+		else:
+			part.visible=false; _craft_parts.append(part)
 	if is_instance_valid(_table_label): _table_label.visible=false
+	_craft_sparks=GPUParticles3D.new(); _craft_sparks.name="ForgeWorkbenchSparks"
+	_craft_sparks.position=Vector3(1.9,1.22,0.9); _craft_sparks.amount=28; _craft_sparks.lifetime=0.32
+	var spark_motion:=ParticleProcessMaterial.new(); spark_motion.direction=Vector3.UP
+	spark_motion.spread=75.0; spark_motion.initial_velocity_min=0.5; spark_motion.initial_velocity_max=1.5
+	spark_motion.gravity=Vector3(0,-3.0,0); spark_motion.scale_min=0.3; spark_motion.scale_max=0.85
+	_craft_sparks.process_material=spark_motion
+	var spark_quad:=QuadMesh.new(); spark_quad.size=Vector2(0.045,0.045)
+	var spark_material:=StandardMaterial3D.new(); spark_material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_material.billboard_mode=BaseMaterial3D.BILLBOARD_ENABLED; spark_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	spark_material.albedo_color=Color("ffb44e"); spark_material.emission_enabled=true
+	spark_material.emission=Color("ff9a33"); spark_material.emission_energy_multiplier=2.0
+	spark_quad.material=spark_material; _craft_sparks.draw_pass_1=spark_quad; add_child(_craft_sparks)
 	_progress=Node3D.new(); _progress.name="ForgeCraftProgress"; _progress.position=Vector3(1.9,2.15,0.9); add_child(_progress)
 	var back:=MeshInstance3D.new(); var back_mesh:=BoxMesh.new(); back_mesh.size=Vector3(1.14,0.12,0.025); back_mesh.material=_material(Color("182021"),1.0); back.mesh=back_mesh; _progress.add_child(back)
 	_progress_fill=MeshInstance3D.new(); var fill_mesh:=BoxMesh.new(); fill_mesh.size=Vector3(1.08,0.07,0.03); fill_mesh.material=_material(Color("c8843f"),0.75); _progress_fill.mesh=fill_mesh; _progress_fill.position.z=0.02; _progress.add_child(_progress_fill)
@@ -604,8 +651,11 @@ func _start_craft_visuals() -> void:
 		if is_instance_valid(rig):
 			var hand:=rig.find_bone("hand_r")
 			if hand>=0:
+				_hammer_pose=HammerPose.new(); _hammer_pose.name="ForgeHammerArmPose"
+				(_hammer_pose as HammerPose).forge=weakref(self); _hammer_pose.influence=1.0; rig.add_child(_hammer_pose)
 				var grip:=BoneAttachment3D.new(); grip.name="ForgeHammerGrip"; grip.bone_idx=hand; rig.add_child(grip)
 				_hammer=Node3D.new(); _hammer.name="ForgeHammer"; grip.add_child(_hammer); _hammer.position=Vector3(0,-0.12,0.05)
+				_hammer.rotation.x=PI
 				var shaft:=MeshInstance3D.new(); var cylinder:=CylinderMesh.new(); cylinder.height=0.48; cylinder.top_radius=0.022; cylinder.bottom_radius=0.028; cylinder.material=_material(Color("70452c"),0.9); shaft.mesh=cylinder; _hammer.add_child(shaft)
 				var head:=MeshInstance3D.new(); var box:=BoxMesh.new(); box.size=Vector3(0.25,0.10,0.12); box.material=_material(Color("777e85"),0.45,0.7); head.mesh=box; head.position.y=0.25; _hammer.add_child(head)
 
@@ -614,7 +664,10 @@ func _advance_craft(delta:float)->void:
 	var t:=_craft_elapsed/CRAFT_SECONDS
 	if is_instance_valid(_progress_fill): _progress_fill.scale.x=maxf(0.001,t); _progress_fill.position.x=-0.54*(1.0-t)
 	if is_instance_valid(_progress_text): _progress_text.text="КОВКА · %d С"%ceili(CRAFT_SECONDS-_craft_elapsed)
-	if is_instance_valid(_hammer): _hammer.rotation.z=-0.4+0.75*sin(_craft_elapsed*TAU*2.0)
+	if is_instance_valid(_armor_reveal) and not _armor_stages.is_empty():
+		var stage:=clampi(ceili(t*float(_armor_stages.size())),1,_armor_stages.size())-1
+		_armor_reveal.mesh=_armor_stages[stage]
+		_armor_reveal.visible=true
 	for i in _craft_parts.size():
 		if is_instance_valid(_craft_parts[i]): _craft_parts[i].visible=t>=float(i+1)/float(_craft_parts.size())
 	if _craft_elapsed<CRAFT_SECONDS: return
@@ -622,14 +675,99 @@ func _advance_craft(delta:float)->void:
 	if not _crafted.has(finished): _crafted.append(finished)
 	for part in _craft_parts:
 		if is_instance_valid(part): part.visible=true
+	if is_instance_valid(_armor_reveal): _armor_reveal.mesh=_armor_full_mesh; _armor_reveal.visible=true
+	_armor_stages.clear(); _armor_reveal=null; _armor_full_mesh=null
 	if is_instance_valid(_table_label): _table_label.visible=true
 	if is_instance_valid(_hammer): _hammer.get_parent().queue_free()
 	_hammer=null
+	if is_instance_valid(_hammer_pose): _hammer_pose.queue_free()
+	_hammer_pose=null
+	if is_instance_valid(_player): _player.call("set_station_hold",_previous_station_hold)
 	if is_instance_valid(_progress): _progress.queue_free()
 	_progress=null
+	if is_instance_valid(_craft_sparks): _craft_sparks.queue_free()
+	_craft_sparks=null
 	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
 		_inventory.call("notify","%s выкован · забери со стола по E"%str(CRAFT_RECIPES[finished].title),true)
 	set_process(is_instance_valid(_ui) and _ui.visible)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_player) and not _crafting_id.is_empty(): _player.call("set_station_hold",_previous_station_hold)
+	if is_instance_valid(_hammer): _hammer.get_parent().queue_free()
+	if is_instance_valid(_hammer_pose): _hammer_pose.queue_free()
+
+
+func _pose_forge_arm() -> void:
+	if _crafting_id.is_empty() or not is_instance_valid(_player): return
+	var rig:=_player.get("_pose_skeleton") as Skeleton3D
+	if not is_instance_valid(rig) or _player.get("_pose_authority") != &"on_foot": return
+	var upper:=rig.find_bone("upperarm_r"); var fore:=rig.find_bone("forearm_r"); var hand:=rig.find_bone("hand_r")
+	if mini(upper,mini(fore,hand))<0: return
+	# The hand drives the hammer through a real shoulder/elbow chain. The short
+	# downstroke ends over the same workbench that holds the finished item.
+	var phase:=fposmod(_craft_elapsed*2.2,1.0)
+	var lift:=smoothstep(0.0,0.24,phase) * (1.0-smoothstep(0.24,0.48,phase))
+	var target_world:=to_global(Vector3(1.9,1.25+lift*0.43,0.9))
+	var target:Vector3=rig.global_transform.affine_inverse()*target_world
+	var shoulder:Vector3=rig.get_bone_global_pose(upper).origin
+	var elbow:Vector3=rig.get_bone_global_pose(fore).origin
+	var wrist:Vector3=rig.get_bone_global_pose(hand).origin
+	var a:=shoulder.distance_to(elbow); var b:=elbow.distance_to(wrist)
+	var direction:=target-shoulder
+	if a<0.001 or b<0.001 or direction.length_squared()<0.0001: return
+	var distance:=clampf(direction.length(),absf(a-b)+0.001,a+b-0.001)
+	direction=direction.normalized()
+	var pole:=elbow-shoulder-direction*(elbow-shoulder).dot(direction)
+	if pole.length_squared()<0.0001: pole=Vector3.RIGHT-direction*direction.x
+	pole=pole.normalized()
+	var along:float=(a*a-b*b+distance*distance)/(2.0*distance)
+	var wanted_elbow:=shoulder+direction*along+pole*sqrt(maxf(0.0,a*a-along*along))
+	_point_forge_bone(rig,upper,fore,wanted_elbow)
+	_point_forge_bone(rig,fore,hand,shoulder+direction*distance)
+	_forge_pose_samples+=1
+
+
+func _point_forge_bone(rig:Skeleton3D,bone:int,child:int,target:Vector3)->void:
+	var current:Transform3D=rig.get_bone_global_pose(bone)
+	var from:Vector3=rig.get_bone_global_pose(child).origin-current.origin
+	var to:Vector3=target-current.origin
+	if from.length_squared()<0.000001 or to.length_squared()<0.000001: return
+	var rotated:=Basis(Quaternion(from.normalized(),to.normalized()))*current.basis
+	var parent_index:=rig.get_bone_parent(bone)
+	var parent_basis:=rig.get_bone_global_pose(parent_index).basis if parent_index>=0 else Basis.IDENTITY
+	var local:Transform3D=rig.get_bone_pose(bone)
+	local.basis=parent_basis.inverse()*rotated
+	rig.set_bone_pose(bone,local)
+
+
+func _build_armor_reveal_stages(source:Mesh)->Array[ArrayMesh]:
+	var stages:Array[ArrayMesh]=[]
+	if not source is ArrayMesh: return stages
+	var lowest:=INF; var highest:=-INF
+	for surface in source.get_surface_count():
+		var vertices:PackedVector3Array=source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for vertex:Vector3 in vertices:
+			lowest=minf(lowest,vertex.y); highest=maxf(highest,vertex.y)
+	if not is_finite(lowest) or highest-lowest<0.001: return stages
+	for step in 12:
+		var cutoff:=lerpf(lowest,highest,float(step+1)/12.0)
+		var stage_mesh:=ArrayMesh.new()
+		for surface in source.get_surface_count():
+			var arrays:Array=source.surface_get_arrays(surface)
+			var vertices:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+			var indices:PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
+			var visible_indices:=PackedInt32Array()
+			for index in range(0,indices.size()-2,3):
+				var a:=indices[index]; var b:=indices[index+1]; var c:=indices[index+2]
+				if maxf(vertices[a].y,maxf(vertices[b].y,vertices[c].y))<=cutoff+0.0001:
+					visible_indices.append_array(PackedInt32Array([a,b,c]))
+			if visible_indices.is_empty(): continue
+			var visible_arrays:=arrays.duplicate(true); visible_arrays[Mesh.ARRAY_INDEX]=visible_indices
+			stage_mesh.add_surface_from_arrays(source.surface_get_primitive_type(surface),visible_arrays)
+			stage_mesh.surface_set_material(stage_mesh.get_surface_count()-1,source.surface_get_material(surface))
+		stages.append(stage_mesh)
+	return stages
 
 
 func _spawn_table_item(id: String) -> void:
@@ -662,31 +800,18 @@ func _spawn_table_item(id: String) -> void:
 	_table_item = holder; _table_label = label
 
 
-## Тяжёлая броня на столе: простая, но читаемая модель из плит.
+## На столе лежит та же модель доспеха, что и у предмета на земле.
 func _build_armor_model(holder: Node3D, id: String) -> void:
-	var metal := StandardMaterial3D.new(); metal.albedo_color = Color("aeb6bf"); metal.metallic = 0.65; metal.roughness = 0.4
-	var dark := StandardMaterial3D.new(); dark.albedo_color = Color("767e88"); dark.metallic = 0.6; dark.roughness = 0.45
-	match id:
-		"armor_body":
-			_plate(holder,Vector3(0.34,0.46,0.22),Vector3(0.0,0.10,0.0),metal)
-			_plate(holder,Vector3(0.16,0.12,0.20),Vector3(-0.26,0.28,0.0),dark)
-			_plate(holder,Vector3(0.16,0.12,0.20),Vector3(0.26,0.28,0.0),dark)
-		"armor_helm":
-			_plate(holder,Vector3(0.28,0.26,0.28),Vector3(0.0,0.10,0.0),metal)
-			_plate(holder,Vector3(0.30,0.05,0.30),Vector3(0.0,0.26,0.0),dark)
-		"armor_pants":
-			_plate(holder,Vector3(0.34,0.10,0.20),Vector3(0.0,0.16,0.0),dark)
-			for side: float in [-0.09,0.09]:
-				_plate(holder,Vector3(0.14,0.40,0.18),Vector3(side,-0.08,0.0),metal)
-		"armor_boots":
-			for side: float in [-0.10,0.10]:
-				_plate(holder,Vector3(0.14,0.24,0.16),Vector3(side,0.10,0.0),metal)
-				_plate(holder,Vector3(0.16,0.08,0.26),Vector3(side,-0.04,0.04),dark)
-
-
-func _plate(parent: Node3D, size: Vector3, at: Vector3, material: Material) -> void:
-	var piece := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = size; box.material = material
-	piece.mesh = box; piece.position = at; parent.add_child(piece)
+	var equipment_visual:Node=_player.get_node_or_null("CastleArmorVisual") if is_instance_valid(_player) else null
+	var slot:=str({"armor_helm":"head","armor_body":"torso","armor_pants":"legs","armor_boots":"feet"}.get(id,""))
+	if slot.is_empty(): return
+	var temporary:=not is_instance_valid(equipment_visual)
+	if temporary: equipment_visual=CastleArmorVisual.new()
+	var actual:Node3D=equipment_visual.call("make_ground_preview","heavy_"+slot) as Node3D
+	if is_instance_valid(actual):
+		actual.scale=Vector3.ONE*1.4
+		holder.add_child(actual)
+	if temporary: equipment_visual.free()
 
 
 func take_weapon() -> bool:

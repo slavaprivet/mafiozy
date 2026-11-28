@@ -397,8 +397,36 @@ func run()->void:
 	forge.call("_select_recipe","armor_body")
 	forge.call("_on_drop","wood",2); forge.call("_on_drop","iron",18)
 	forge.call("_craft","armor_body")
-	forge.call("_advance_craft",5.0)
+	var armor_model:Node=forge._table_item.find_child("ArmorPickupPreview_heavy_torso",true,false)
+	check(is_instance_valid(armor_model),"forge uses the real heavy torso display model")
+	check(forge._armor_stages.size()==12,"armor model is revealed in twelve stages")
+	check(is_instance_valid(forge._hammer_pose) and is_instance_valid(forge._hammer),"hammer is attached to a posed arm")
+	check(bool(player._station_hold) and player.global_position.distance_to(forge.to_global(Vector3(1.9,0.05,1.4)))<0.01,"hero stands at the workbench during forging")
+	var forge_pose_before:int=forge._forge_pose_samples
+	for i in 3: await process_frame
+	check(forge._forge_pose_samples>forge_pose_before,"live skeleton modifier poses the forging arm")
+	var forge_rig:Skeleton3D=player._pose_skeleton
+	var forge_hand:=forge_rig.find_bone("hand_r")
+	forge._craft_elapsed=0.1; forge._pose_forge_arm()
+	var raised_hand:Vector3=forge_rig.global_transform*forge_rig.get_bone_global_pose(forge_hand).origin
+	forge._craft_elapsed=0.27; forge._pose_forge_arm()
+	var striking_hand:Vector3=forge_rig.global_transform*forge_rig.get_bone_global_pose(forge_hand).origin
+	var hammer_head:Node3D=forge._hammer.get_child(1) as Node3D
+	var head_world:Vector3=forge_rig.global_transform*forge_rig.get_bone_global_pose(forge_hand)*forge._hammer.transform*hammer_head.transform*Vector3.ZERO
+	check(head_world.distance_to(forge.to_global(Vector3(1.9,1.07,0.9)))<0.16,"hammer head reaches the workbench on the downstroke")
+	check(raised_hand.y>striking_hand.y+0.05,"forging arm lifts and strikes toward the workbench")
+	forge._craft_elapsed=0.0
+	forge.call("_advance_craft",2.5)
+	check(forge._armor_reveal.visible and forge._armor_reveal.mesh!=forge._armor_full_mesh,"armor shape emerges during the five second forging")
+	forge.call("_advance_craft",2.5)
 	check(str(forge.snapshot()["table"])=="armor_body","heavy chestplate lies on the table")
+	check(not bool(player._station_hold),"hero can move again after forging")
+	check((armor_model.find_child("ArmorDisplay",true,false) as MeshInstance3D).mesh.get_surface_count()>0,"finished armor keeps its detailed display mesh")
+	for armor_entry:Dictionary in [{"item":"armor_helm","slot":"head"},{"item":"armor_pants","slot":"legs"},{"item":"armor_boots","slot":"feet"}]:
+		var table_preview:=Node3D.new(); forge.add_child(table_preview)
+		forge._build_armor_model(table_preview,str(armor_entry.item))
+		check(is_instance_valid(table_preview.find_child("ArmorPickupPreview_heavy_"+str(armor_entry.slot),true,false)),"forge uses the matching detailed "+str(armor_entry.slot)+" model")
+		table_preview.queue_free()
 	forge.call("interact")
 	check(Array(forge.snapshot()["armor"]).has("armor_body"),"heavy chestplate taken")
 	check(int(resources.count("iron"))==0,"heavy chestplate paid 18 iron")
