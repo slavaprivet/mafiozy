@@ -275,6 +275,7 @@ func open_crafting() -> bool:
 	_build_ui()
 	_ui.visible = true
 	_refresh_ui()
+	set_process(true)
 	if is_instance_valid(_player) and _player.has_method("set_mouse_captured"): _player.call("set_mouse_captured",false)
 	return true
 
@@ -282,7 +283,26 @@ func open_crafting() -> bool:
 func close_crafting() -> void:
 	_refund_pending()
 	if is_instance_valid(_ui): _ui.visible = false
+	set_process(false)
 	if is_instance_valid(_player) and _player.has_method("set_mouse_captured"): _player.call("set_mouse_captured",true)
+
+
+## Esc закрывает горн, а Q (меню оружия) и B (инвентарь) закрывают его сами,
+## чтобы окна не наслаивались друг на друга.
+func _input(event: InputEvent) -> void:
+	if not is_instance_valid(_ui) or not _ui.visible: return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		close_crafting()
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_ui) or not _ui.visible:
+		set_process(false); return
+	if is_instance_valid(_weapons) and bool(_weapons.get("menu_open")):
+		close_crafting(); return
+	if is_instance_valid(_inventory) and _inventory.has_method("is_open") and bool(_inventory.call("is_open")):
+		close_crafting()
 
 
 ## Закрытие или смена оружия возвращает всё из ячеек в инвентарь.
@@ -334,6 +354,9 @@ func _build_ui() -> void:
 	_craft_button = Button.new(); _craft_button.text = "СОЗДАТЬ"; _craft_button.custom_minimum_size = Vector2(430,36)
 	_craft_button.add_theme_font_size_override("font_size",15); _style_button(_craft_button)
 	_craft_button.pressed.connect(_craft_selected); column.add_child(_craft_button)
+	var close_button := Button.new(); close_button.text = "ВЫЙТИ"; close_button.custom_minimum_size = Vector2(430,30)
+	close_button.add_theme_font_size_override("font_size",12); _style_button(close_button)
+	close_button.pressed.connect(close_crafting); column.add_child(close_button)
 
 
 func _style_button(button: Button) -> void:
