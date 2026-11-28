@@ -601,8 +601,9 @@ func _spawn_table_item(id: String) -> void:
 		var wood := StandardMaterial3D.new(); wood.albedo_color = Color("6b4426"); cylinder.material = wood
 		handle.mesh = cylinder; handle.position = Vector3(0.12,-0.34,0.0); handle.rotation.z = -0.55; holder.add_child(handle)
 	# Подпись висит над столом и не крутится вместе с инструментом.
-	var label := Label3D.new(); label.text = "Взять E · %s" % str(CRAFT_RECIPES[id].title)
-	label.font_size = 52; label.pixel_size = 0.005; label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	var label := Label3D.new(); label.text = "Взять E"
+	label.font_size = 40; label.pixel_size = 0.005; label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.outline_size = 8; label.outline_modulate = Color(0.1,0.05,0.02,0.8)
 	label.position = Vector3(1.9,1.95,0.9); label.modulate = Color("ffe6a6"); add_child(label)
 	_table_item = holder; _table_label = label
 
