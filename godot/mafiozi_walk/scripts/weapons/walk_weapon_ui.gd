@@ -228,14 +228,13 @@ func _refresh_armor() -> void:
 		content.add_child(label("ЛКМ СНЯТЬ · НАДЕТО" if _worn_armor.has(id) else "ДОСПЕХ УЖЕ НАДЕТ" if occupied else "ЛКМ НАДЕТЬ",10,"67533c"))
 
 
-## Выброс оружия мышью временно отключён: движковый путь ронял всю стойку
-## с оружием, а не выбранный предмет. Оружие выбрасывается клавишей G.
-func _weapon_dragged_out(_id: String) -> void:
-	pass
+func _weapon_dragged_out(id: String) -> void:
+	if host.has_method("throw_arsenal_item"): host.call("throw_arsenal_item",id)
 
 
-func _weapon_context(_event: InputEvent, _id: String) -> void:
-	pass
+func _weapon_context(event: InputEvent, id: String) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		if host.has_method("throw_arsenal_item"): host.call("throw_arsenal_item",id)
 
 
 func _armor_context(event: InputEvent, id: String) -> void:

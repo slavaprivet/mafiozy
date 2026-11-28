@@ -137,21 +137,12 @@ func _equip_allowed() -> bool:
 ## The arsenal may be opened from a captured mouse OR while it is already open, but
 ## never while the player is dead, mid-air or not in control of his body.
 func throw_arsenal_item(id: String) -> bool:
+	# Только штатный выброс замкового хранилища: он трогает один предмет.
+	# Прежний путь через ближний бой сбрасывал всю стойку оружия — убран.
 	if is_instance_valid(castle_storage_owner) and castle_storage_owner.has_method("drop_held"):
-		var castle_result := bool(castle_storage_owner.drop_held(false).get("ok",false))
-		print("DSH_ARSENAL_THROW ", id, " castle=", castle_result)
-		# Если замковый хост не отдал предмет, пробуем ближний бой ниже.
-		if castle_result: return true
-	var melee: Node = scene.get("preview_sword_prototype") if is_instance_valid(scene) else null
-	if is_instance_valid(melee) and melee.has_method("drop_sword_to_ground"):
-		if arsenal_display_id29() != id:
-			equip(id)
-			# Бросок на следующем кадре: оружие должно сначала попасть в руки.
-			melee.call_deferred("drop_sword_to_ground",false)
-		else:
-			melee.call("drop_sword_to_ground",false)
-		print("DSH_ARSENAL_THROW ", id, " melee=true equipped=", arsenal_display_id29())
-		return true
+		var result := bool(castle_storage_owner.drop_held(false).get("ok",false))
+		print("DSH_ARSENAL_THROW ", id, " castle=", result)
+		return result
 	print("DSH_ARSENAL_THROW ", id, " no_host")
 	return false
 

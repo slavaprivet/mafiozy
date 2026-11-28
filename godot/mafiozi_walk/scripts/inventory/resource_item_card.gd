@@ -30,8 +30,10 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	_drag_amount=1
 	var preview:=PanelContainer.new(); preview.custom_minimum_size=Vector2(150,112); preview.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var style:=StyleBoxFlat.new(); style.bg_color=Color("26302f"); style.border_color=Color("e0b65f"); style.set_border_width_all(2); style.set_corner_radius_all(10); preview.add_theme_stylebox_override("panel",style)
-	var icon:=ResourceItemIcon.new(); icon.custom_minimum_size=Vector2(100,72); preview.add_child(icon)
-	var amount:=Label.new(); amount.text="ВЫБРОСИТЬ"; amount.position=Vector2(16,84); amount.add_theme_font_size_override("font_size",13); amount.modulate=Color("3a2c1c"); preview.add_child(amount)
+	var icon:=ResourceItemIcon.new(); icon.position=Vector2(10,4); icon.size=Vector2(130,74); icon.mouse_filter=Control.MOUSE_FILTER_IGNORE; preview.add_child(icon)
+	var amount:=Label.new(); amount.text="ВЫБРОСИТЬ"; amount.position=Vector2(0,82); amount.size=Vector2(150,20)
+	amount.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; amount.add_theme_font_size_override("font_size",14)
+	amount.add_theme_color_override("font_color",Color("3a2c1c")); amount.mouse_filter=Control.MOUSE_FILTER_IGNORE; preview.add_child(amount)
 	set_drag_preview(preview)
 	return {"resource_id":item_id,"amount":_drag_amount}
 
