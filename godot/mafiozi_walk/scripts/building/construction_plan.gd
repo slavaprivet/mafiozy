@@ -258,9 +258,19 @@ func _confirm() -> void:
 	var result:Dictionary=building.install(_candidate)
 	if not bool(result.get("ok",false)):
 		building.queue_free(); inventory.call("add_resource","wood",cost); _notice("Не удалось начать строительство",false); return
-	huts.append(building); _notice("Строительство началось · −%d древесины"%cost,true)
-	placing=false; _placing_item={}; _ghost.visible=false; _placement_panel.visible=false
-	call_deferred("_capture_cursor")
+	huts.append(building)
+	# Цепочка: пока хватает дерева ещё на одну такую постройку, из режима
+	# стройки не выходим — заборы и кибитки ставятся подряд одним заходом.
+	var remaining:=int(inventory.call("count","wood")) if is_instance_valid(inventory) else 0
+	var chain:=selected and remaining>=cost
+	if chain:
+		placing=true; _ghost.visible=true; _placement_panel.visible=true
+		_notice("Строительство началось · −%d древесины · можно ставить ещё"%cost,true)
+		_update_candidate()
+	else:
+		placing=false; _placing_item={}; _ghost.visible=false; _placement_panel.visible=false
+		_notice("Строительство началось · −%d древесины"%cost,true)
+		call_deferred("_capture_cursor")
 	_refresh_selector()
 
 func _make_building(id: String) -> Node3D:

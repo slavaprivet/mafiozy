@@ -135,5 +135,25 @@ func run()->void:
 	check(bool(fence.snapshot().complete),"fence completes in bounded build")
 	check(int(fence.snapshot().pieces)>20,"fence is a full palisade section")
 	check(fence.has_method("apply_explosion") and fence.has_method("apply_melee_hit"),"fence answers the same damage contract as the hut")
+	check(not plan.placing,"with no wood left the placement closes after one section")
+	# Цепочка: 10 дерева — две секции подряд, без повторного открытия каталога.
+	check(resources.add_resource("wood",10),"seed ten wood for a fence chain")
+	plan._choose_current_building(); await process_frame
+	check(plan.placing,"catalogue reopens fence placement")
+	var chain_spots:Array[Transform3D]=[]
+	for offset:Vector3 in [Vector3(-6.0,0.0,4.0),Vector3(6.0,0.0,4.0),Vector3(-6.0,0.0,-4.0),Vector3(6.0,0.0,-4.0),Vector3(0.0,0.0,8.0),Vector3(12.0,0.0,0.0)]:
+		var spot:=Transform3D(Basis.IDENTITY,chosen.origin+offset)
+		if str(plan._placement_reason(spot)).is_empty(): chain_spots.append(spot)
+		if chain_spots.size()>=2: break
+	check(chain_spots.size()>=2,"two free spots for a fence chain")
+	plan._candidate=chain_spots[0]; plan._confirm(); await process_frame
+	check(plan.placing,"chain keeps placement after the first of two")
+	check(bool(plan._placement_panel.visible),"chain keeps the placement hint")
+	check(plan.huts.size()==3,"first chained section is built")
+	check(resources.count("wood")==5,"five of ten wood spent")
+	plan._candidate=chain_spots[1]; plan._confirm(); await process_frame
+	check(not plan.placing,"chain closes when the wood runs out")
+	check(plan.huts.size()==4,"second chained section is built")
+	check(resources.count("wood")==0,"all ten wood spent")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)
