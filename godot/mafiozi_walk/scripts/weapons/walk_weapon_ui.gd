@@ -193,6 +193,11 @@ func _show_tab(tab_id: String) -> void:
 ## Вкладка брони: выкованные в кузнице тяжёлые доспехи.
 func _refresh_armor() -> void:
 	if not is_instance_valid(armor_grid): return
+	var equipment:=_armor_equipment()
+	if is_instance_valid(equipment):
+		for entry:Dictionary in [{"item":"armor_helm","slot":"head"},{"item":"armor_body","slot":"torso"},{"item":"armor_pants","slot":"legs"},{"item":"armor_boots","slot":"feet"}]:
+			var item_id:=str(entry.item)
+			if not str(equipment.call("get_equipped_armor",str(entry.slot))).ends_with("_forged"): _worn_armor.erase(item_id)
 	for child: Node in armor_grid.get_children(): child.queue_free()
 	var pieces: Array = []
 	for node: Node in get_tree().get_nodes_in_group("player_forge"):
@@ -216,14 +221,28 @@ func _refresh_armor() -> void:
 		var icon := WeaponIcon.new(); icon.set_weapon(id); icon.custom_minimum_size = Vector2(0,79)
 		icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL; icon.mouse_filter = Control.MOUSE_FILTER_IGNORE; content.add_child(icon)
 		content.add_child(label(ARMOR_NAMES.get(id,id),12,"34281d"))
-		content.add_child(label("ЛКМ СНЯТЬ · НАДЕТО" if _worn_armor.has(id) else "ЛКМ НАДЕТЬ",10,"67533c"))
+		var slot:=str({"armor_helm":"head","armor_body":"torso","armor_pants":"legs","armor_boots":"feet"}.get(id,""))
+		var occupied:=is_instance_valid(equipment) and not str(equipment.call("get_equipped_armor",slot)).is_empty()
+		content.add_child(label("ЛКМ СНЯТЬ · НАДЕТО" if _worn_armor.has(id) else "ДОСПЕХ УЖЕ НАДЕТ" if occupied else "ЛКМ НАДЕТЬ",10,"67533c"))
 
 
 func _toggle_armor(id: String) -> void:
-	if _worn_armor.has(id): _worn_armor.erase(id)
-	else: _worn_armor.append(id)
+	var slot:=str({"armor_helm":"head","armor_body":"torso","armor_pants":"legs","armor_boots":"feet"}.get(id,""))
+	var equipment:=_armor_equipment()
+	if slot.is_empty() or not is_instance_valid(equipment): return
+	var worn_id:=str(equipment.call("get_equipped_armor",slot))
+	if _worn_armor.has(id):
+		if worn_id.ends_with("_forged") and bool(equipment.call("remove",slot).get("ok",false)): _worn_armor.erase(id)
+	else:
+		var result:Dictionary=equipment.call("equip_forged",slot)
+		if bool(result.get("ok",false)): _worn_armor.append(id)
 	_refresh_armor()
-	_apply_armor_visual()
+
+func _armor_equipment()->Node:
+	if not is_instance_valid(host) or not is_instance_valid(host.scene): return null
+	for node:Node in get_tree().get_nodes_in_group("castle_armor_displays"):
+		if is_instance_valid(node) and node.get("weapons")==host: return node
+	return null
 
 
 ## Надетые тяжёлые доспехи появляются на герое металлическими плитами.

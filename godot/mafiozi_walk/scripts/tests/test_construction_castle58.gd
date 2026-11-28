@@ -397,5 +397,24 @@ func run()->void:
 	check(Array(forge.snapshot()["armor"]).has("armor_body"),"heavy chestplate taken")
 	check(int(resources.count("iron"))==0,"heavy chestplate paid 18 iron")
 	forge.call("close_crafting")
+	var equipment:Node=scene.get_node_or_null("CastleArmorEquipment")
+	if not is_instance_valid(equipment):
+		scene._install_castle_armor31()
+		equipment=scene.get_node_or_null("CastleArmorEquipment")
+	check(is_instance_valid(equipment),"shared armor equipment available")
+	for id:String in ["armor_helm","armor_pants","armor_boots"]:
+		forge._armor_pieces.append(id)
+	weapons.set_menu(true)
+	var armor_ui:Node=weapons._walk_ui
+	for entry:Dictionary in [{"item":"armor_helm","slot":"head"},{"item":"armor_body","slot":"torso"},{"item":"armor_pants","slot":"legs"},{"item":"armor_boots","slot":"feet"}]:
+		armor_ui._toggle_armor(str(entry.item))
+		check(str(equipment.get_equipped_armor(str(entry.slot))).ends_with("_forged"),"forged armor occupies "+str(entry.slot))
+		check(str(equipment.visual.snapshot().equipped.get(str(entry.slot),""))==str(equipment.get_equipped_armor(str(entry.slot))),"rig visual matches "+str(entry.slot))
+	weapons.set_menu(false)
+	check(str(equipment.equip_ground("heavy_legs").get("reason",""))=="occupied_slot","display armor cannot stack over forged greaves")
+	weapons.set_menu(true)
+	armor_ui._toggle_armor("armor_pants")
+	check(str(equipment.get_equipped_armor("legs")).is_empty(),"Q removes forged leg armor")
+	weapons.set_menu(false)
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)

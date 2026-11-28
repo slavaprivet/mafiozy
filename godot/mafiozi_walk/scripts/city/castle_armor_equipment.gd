@@ -261,6 +261,9 @@ func equip_ground(id: String) -> Dictionary:
 	var slot := _slot_for(id)
 	if slot.is_empty(): return {"ok": false, "reason": "invalid_item"}
 	var old_id := get_equipped_armor(slot)
+	if not old_id.is_empty():
+		_armor_notice("Доспех уже надет")
+		return {"ok":false,"reason":"occupied_slot"}
 	var holder: Node3D = ground_items[id]
 	var drop_at: Vector3 = holder.position
 	var display: bool = bool(holder.get_meta("display", true))
@@ -280,11 +283,11 @@ func equip_ground(id: String) -> Dictionary:
 	return {"ok": true, "slot": slot, "old_id": old_id, "item_id": id, "revision": _revision}
 
 func remove(slot: String) -> Dictionary:
-	if slot not in SLOTS or not _usable(): return {"ok": false, "reason": "unavailable"}
+	if slot not in SLOTS or not (_usable() or _forge_menu_open() and get_equipped_armor(slot).ends_with("_forged")): return {"ok": false, "reason": "unavailable"}
 	var id := get_equipped_armor(slot)
 	if id.is_empty(): return {"ok": false, "reason": "empty_slot"}
 	equipped_by_slot.erase(slot)
-	if not _spawn_ground(id, _ground_local_near_player(), false):
+	if not id.ends_with("_forged") and not _spawn_ground(id, _ground_local_near_player(), false):
 		equipped_by_slot[slot] = id
 		return {"ok": false, "reason": "drop_failed"}
 	_update_mobility()
@@ -293,6 +296,27 @@ func remove(slot: String) -> Dictionary:
 	equipped_changed.emit(slot, id, "")
 	_refresh_menu()
 	return {"ok": true, "item_id": id, "revision": _revision}
+
+func equip_forged(slot:String) -> Dictionary:
+	if slot not in SLOTS or not (_usable() or _forge_menu_open()): return {"ok":false,"reason":"unavailable"}
+	if not get_equipped_armor(slot).is_empty():
+		_armor_notice("Доспех уже надет")
+		return {"ok":false,"reason":"occupied_slot"}
+	var id:="heavy_%s_forged"%slot
+	equipped_by_slot[slot]=id
+	_update_mobility(); _revision+=1
+	_apply_visual(slot,id)
+	equipped_changed.emit(slot,"",id)
+	_refresh_menu()
+	return {"ok":true,"slot":slot,"item_id":id}
+
+func _armor_notice(message:String)->void:
+	if is_instance_valid(weapons) and is_instance_valid(weapons.scene):
+		var resources:Node=weapons.scene.get("preview_resource_inventory")
+		if is_instance_valid(resources) and resources.has_method("notify"): resources.notify(message,false)
+
+func _forge_menu_open()->bool:
+	return is_instance_valid(weapons) and bool(weapons.get("menu_open")) and is_instance_valid(player) and not bool(weapons.scene.get("preview_dead"))
 
 func _apply_visual(slot: String, id: String) -> void:
 	if is_instance_valid(visual) and visual.has_method("set_armor"):
@@ -406,7 +430,7 @@ func _process(delta: float) -> void:
 	if not _focus.is_empty() and is_instance_valid(weapons) and is_instance_valid(weapons.scene) and weapons.scene.has_method("_current_door_action"):
 		var primary: Dictionary = weapons.scene.call("_current_door_action")
 		if str(primary.get("key", "F")) == "E": _focus = ""
-	var next_text: String = "E — надеть %s" % item_name(_focus) if not _focus.is_empty() else "U — снять броню" if not equipped_by_slot.is_empty() and _usable() else ""
+	var next_text: String = "Доспех уже надет" if not _focus.is_empty() and not get_equipped_armor(_slot_for(_focus)).is_empty() else "E — надеть %s" % item_name(_focus) if not _focus.is_empty() else "U — снять броню" if not equipped_by_slot.is_empty() and _usable() else ""
 	if _hint.text != next_text:
 		_hint.text = next_text
 		_hint.visible = not next_text.is_empty()
