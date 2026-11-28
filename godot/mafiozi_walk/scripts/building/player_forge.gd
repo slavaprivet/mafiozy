@@ -465,10 +465,9 @@ func _refresh_ui() -> void:
 	if is_instance_valid(_result_icon): _result_icon.set_weapon(_selected_recipe)
 	if is_instance_valid(_desc_label) and _desc_label.text.is_empty(): _show_description(_selected_recipe)
 	var ready := int(_pending.get("wood",0)) >= int(recipe.wood) and int(_pending.get("iron",0)) >= int(recipe.iron)
-	var forged := _crafted.has(_selected_recipe) or _table_weapon == _selected_recipe
 	if is_instance_valid(_craft_button):
-		_craft_button.text = "ГОТОВО" if forged else "СОЗДАТЬ"
-		_craft_button.disabled = forged or _table_weapon != "" or not ready
+		_craft_button.text = "ЗАБЕРИ СО СТОЛА" if _table_weapon != "" else "СОЗДАТЬ"
+		_craft_button.disabled = _table_weapon != "" or not ready
 
 
 func _craft_selected() -> void:
@@ -476,13 +475,14 @@ func _craft_selected() -> void:
 
 
 ## Ковка из ячеек: ресурсы уже списаны при перетаскивании, оружие ложится
-## на стол и ждёт «Взять E».
+## на стол и ждёт «Взять E». Каждая ковка оплачивается заново: без ячеек
+## с ресурсами кнопка не сработает, поэтому «бесконечных мечей» не будет.
 func _craft(id: String) -> void:
-	if _crafted.has(id) or _table_weapon != "" or not CRAFT_RECIPES.has(id): return
+	if _table_weapon != "" or not CRAFT_RECIPES.has(id): return
 	var recipe: Dictionary = CRAFT_RECIPES[id]
 	if int(_pending.get("wood",0)) < int(recipe.wood) or int(_pending.get("iron",0)) < int(recipe.iron): return
 	_pending["wood"] = 0; _pending["iron"] = 0
-	_crafted.append(id)
+	if not _crafted.has(id): _crafted.append(id)
 	_table_weapon = id
 	_spawn_table_item(id)
 	if is_instance_valid(_inventory) and _inventory.has_method("notify"):

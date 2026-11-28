@@ -599,7 +599,14 @@ func _confirm() -> void:
 	var costs:=_active_costs(item)
 	if not _can_afford(costs):
 		_set_valid(true,""); _notice("Не хватает %s · Q — сменить предмет"%_missing_text(costs),false); return
-	for id: String in costs: inventory.call("spend_resource",id,int(costs[id]))
+	var paid: Array[String] = []
+	for id: String in costs:
+		if bool(inventory.call("spend_resource",id,int(costs[id]))):
+			paid.append(id)
+		else:
+			# Частичная оплата откатывается: ни ресурсов, ни постройки.
+			for back: String in paid: inventory.call("add_resource",back,int(costs[back]))
+			_set_valid(true,""); _notice("Не хватает %s · Q — сменить предмет"%_missing_text(costs),false); return
 	var listing_material:="stone" if item.has("costs") else _placing_material
 	var building:=_make_building(str(item.get("id","")))
 	if building.has_method("bind_player"): building.call("bind_player",player)
