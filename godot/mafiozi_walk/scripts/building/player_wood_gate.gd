@@ -7,6 +7,7 @@ extends Node3D
 
 const BUILD_SECONDS := 3.2
 const PIECE_HP := 38.0
+const MAX_HP := 100.0
 const GATE_WIDTH := 2.6
 const SWING_SECONDS := 0.55
 const OPEN_ANGLE := 1.62
@@ -22,6 +23,8 @@ var _body: StaticBody3D
 var _shapes: Array[CollisionShape3D] = []
 var _build_clock := 0.0
 var _complete := false
+var _integrity := MAX_HP
+var _destroyed := false
 var _open := false
 var _swing := 0.0
 var _post_material: StandardMaterial3D
@@ -152,7 +155,7 @@ func _physics_process(delta: float) -> void:
 # --- створки -------------------------------------------------------------
 
 func action() -> Dictionary:
-	if not _complete: return {}
+	if not _complete or _destroyed: return {}
 	return {"owner":"gate","key":"E",
 		"label":"Открыть ворота" if not _open else "Закрыть ворота",
 		"world":global_position + Vector3.UP * 2.5}
@@ -161,7 +164,7 @@ func is_open() -> bool:
 	return _open
 
 func toggle() -> bool:
-	if not _complete: return false
+	if not _complete or _destroyed: return false
 	# Пока створки не дошли до крайнего положения, второй раз не дёргаем.
 	if not is_equal_approx(_swing,1.0 if _open else 0.0): return false
 	_open = not _open
@@ -190,35 +193,37 @@ func _apply_swing(value: float) -> void:
 # --- урон ----------------------------------------------------------------
 
 func apply_melee_hit(_collider: Node, point: Vector3, speed: float, _impulse: Vector3, weapon_id: String = "sword") -> Dictionary:
-	if not _complete: return {"ok":false,"reason":"building"}
-	var local := to_local(point); var best := -1; var distance := INF
-	for i in _pieces.size():
-		if _hp[i] <= 0.0: continue
-		var d: float = local.distance_squared_to(_pieces[i].p)
-		if d < distance: distance = d; best = i
-	if best < 0: return {"ok":false,"reason":"empty"}
-	var multiplier := 1.55 if weapon_id == "axe" else 1.25 if weapon_id == "hatchet" else 0.55 if weapon_id == "sledge" else 0.28 if weapon_id == "mace" else 0.14
-	var damage := clampf(speed * 5.0 * multiplier,1.0,26.0); _hp[best] = maxf(0.0,_hp[best] - damage)
-	if _hp[best] <= 0.0: _break_piece(best,point,1.8)
-	return {"ok":true,"damage":damage,"piece":best,"destroyed":_hp[best] <= 0.0}
+	# Прочность ворот как у дерева: 100 HP на секцию, меч почти не берёт,
+	# топор снимает 3–5 за удар. Ломать долго — так и задумано.
+	if not _complete or _destroyed: return {"ok":false,"reason":"building"}
+	var base := 4.0 if weapon_id == "axe" else 3.2 if weapon_id == "hatchet" else 1.6 if weapon_id == "mace" else 1.2 if weapon_id == "sledge" else 1.0
+	var damage := base * clampf(speed / 8.0,0.6,1.6)
+	_integrity = maxf(0.0,_integrity - damage)
+	if _integrity <= 0.0: _collapse(point,2.0)
+	return {"ok":true,"damage":damage,"hp":_integrity,"destroyed":_destroyed}
 
 
 func apply_explosion(event: Dictionary) -> Dictionary:
-	if not _complete: return {"ok":false,"reason":"building","detached":0}
+	# Катапульта, ядро и пороховая бочка выносят ворота сразу.
+	if not _complete or _destroyed: return {"ok":false,"reason":"building","detached":0}
 	var world_point: Vector3 = event.get("position",global_position)
-	var local_point := to_local(world_point)
-	var radius := maxf(0.35,float(event.get("radius",1.0)))
 	var power := maxf(0.0,float(event.get("power",0.0)))
-	var direct: Array[int] = []
+	if power < 10.0:
+		_integrity = maxf(0.0,_integrity - power * 6.0)
+		if _integrity > 0.0: return {"ok":true,"detached":0,"hp":_integrity}
+	_collapse(world_point,clampf(power / 25.0,2.5,8.0))
+	return {"ok":true,"detached":_pieces.size(),"queued":0,"event_id":str(event.get("event_id",""))}
+
+
+func _collapse(world_point: Vector3, force: float) -> void:
+	if _destroyed: return
+	_destroyed = true
+	_open = false; _swing = 0.0; set_process(false)
 	for i in _pieces.size():
 		if _hp[i] <= 0.0: continue
-		var distance := local_point.distance_to(_pieces[i].p)
-		if distance > radius: continue
-		var falloff := 1.0 - distance / maxf(radius,0.001)
-		_hp[i] = maxf(0.0,_hp[i] - power * (0.5 + 0.7 * falloff))
-		if _hp[i] <= 0.0: direct.append(i)
-	for index: int in direct: _break_piece(index,world_point,clampf(power / 38.0,1.5,6.5))
-	return {"ok":not direct.is_empty(),"detached":direct.size(),"queued":0,"event_id":str(event.get("event_id",""))}
+		_hp[i] = 0.0
+		_break_piece(i,world_point,force * randf_range(0.7,1.1))
+	set_physics_process(false)
 
 
 func _break_piece(index: int, world_point: Vector3, force: float = 2.0) -> void:
@@ -230,7 +235,8 @@ func _break_piece(index: int, world_point: Vector3, force: float = 2.0) -> void:
 	var collision := CollisionShape3D.new(); collision.shape = box; debris.add_child(collision)
 	var mesh_instance := MeshInstance3D.new(); mesh_instance.mesh = _mesh_for(kind)
 	mesh_instance.transform = Transform3D(_base[index].basis,Vector3.ZERO); debris.add_child(mesh_instance)
-	get_parent().add_child(debris); debris.global_transform = Transform3D(_base[index].basis,to_global(piece.p))
+	# Тело без масштаба: иначе обломок масштабируется дважды и выглядит толстым.
+	get_parent().add_child(debris); debris.global_transform = Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),to_global(piece.p))
 	var away := debris.global_position - world_point
 	if away.length_squared() < 0.01: away = Vector3.UP
 	debris.apply_central_impulse(away.normalized() * force + Vector3.UP * (0.6 + force * 0.3))
@@ -242,4 +248,4 @@ func snapshot() -> Dictionary:
 	var alive := 0
 	for value in _hp:
 		if value > 0.0: alive += 1
-	return {"complete":_complete,"build_clock":_build_clock,"pieces":_pieces.size(),"alive":alive,"open":_open,"draw_batches":_multimeshes.size()}
+	return {"complete":_complete,"build_clock":_build_clock,"pieces":_pieces.size(),"alive":alive,"open":_open,"hp":_integrity,"destroyed":_destroyed,"draw_batches":_multimeshes.size()}

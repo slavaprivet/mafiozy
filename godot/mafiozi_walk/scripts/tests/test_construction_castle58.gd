@@ -213,5 +213,23 @@ func run()->void:
 	player._free_mouse_look=true
 	scene._unhandled_input(e_key2); await process_frame
 	check(not bool(gate.is_open()),"E closes the gate again")
+	# Прочность как у дерева: меч почти не берёт, топор 3–5, взрыв выносит сразу.
+	var gate_hp:=float(gate.snapshot().hp)
+	gate.call("apply_melee_hit",gate.get("_body"),gate.global_position+Vector3(0.0,1.0,0.0),8.0,Vector3.ZERO,"sword")
+	var after_sword:=float(gate.snapshot().hp)
+	check(gate_hp-after_sword>0.0 and gate_hp-after_sword<2.0,"sword barely scratches the gate")
+	gate.call("apply_melee_hit",gate.get("_body"),gate.global_position+Vector3(0.0,1.0,0.0),8.0,Vector3.ZERO,"axe")
+	var after_axe:=float(gate.snapshot().hp)
+	check(after_sword-after_axe>=3.0 and after_sword-after_axe<=5.0,"axe takes three to five hit points")
+	check(not bool(gate.snapshot().destroyed),"gate survives a few hits")
+	gate.call("apply_explosion",{"position":gate.global_position+Vector3(0.0,1.0,0.0),"power":40.0,"radius":3.0,"event_id":"castletest"})
+	check(bool(gate.snapshot().destroyed),"explosion destroys the gate at once")
+	check((gate.call("action") as Dictionary).is_empty(),"broken gate offers no E prompt")
+	var fence_built:Node=plan.huts[1]
+	var fence_hp:=float(fence_built.snapshot().hp)
+	fence_built.call("apply_melee_hit",fence_built.get("_body"),fence_built.global_position+Vector3(0.0,1.0,0.0),8.0,Vector3.ZERO,"sword")
+	check(fence_hp-float(fence_built.snapshot().hp)<2.0,"fence also resists the sword")
+	fence_built.call("apply_explosion",{"position":fence_built.global_position+Vector3(0.0,1.0,0.0),"power":40.0,"radius":3.0,"event_id":"castletest"})
+	check(bool(fence_built.snapshot().destroyed),"explosion destroys the fence at once")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)
