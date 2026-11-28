@@ -91,6 +91,7 @@ var _carousel_index := 0
 var _placing_item: Dictionary = {}
 var _snap_owner: Node3D
 var _upgrade_target: Node3D
+var _hover_building: Node3D
 var _upgrade_clock := 0.0
 var _upgrade_menu: PanelContainer
 var _upgrade_title: Label
@@ -119,7 +120,7 @@ func set_selected(value: bool) -> void:
 	set_process(value or placing)
 
 func cancel(recapture:bool=false) -> void:
-	placing=false; selector_open=false; _placing_item={}
+	placing=false; selector_open=false; _placing_item={}; _hover_building=null
 	if _menu_open: _close_upgrade_menu(false)
 	if is_instance_valid(_selector): _selector.visible=false
 	if is_instance_valid(_ghost): _ghost.visible=false
@@ -144,12 +145,14 @@ func input_event(event: InputEvent) -> bool:
 		if placing and mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			_rotation_offset += deg_to_rad(15.0) * (1.0 if mouse.button_index==MOUSE_BUTTON_WHEEL_UP else -1.0)
 			_update_candidate(); return true
-		if mouse.button_index==MOUSE_BUTTON_RIGHT and mouse.pressed and not placing:
+		if mouse.button_index==MOUSE_BUTTON_RIGHT and mouse.pressed:
 			if _menu_open: _close_upgrade_menu(); return true
-			if is_instance_valid(_upgrade_target):
-				_open_upgrade_menu()
+			var interaction_target: Node3D = _hover_building if placing else _upgrade_target
+			if is_instance_valid(interaction_target):
+				_open_upgrade_menu(interaction_target)
 				return true
-			_open_selector(); return true
+			if not placing: _open_selector()
+			return true
 		if mouse.button_index==MOUSE_BUTTON_LEFT and mouse.pressed and placing:
 			_confirm(); return true
 	# Пока идёт расстановка, план не должен съедать посторонние клавиши: иначе
@@ -192,6 +195,9 @@ func _capture_cursor() -> void:
 func _process(delta: float) -> void:
 	if not selected: return
 	if placing:
+		if _menu_open:
+			_position_upgrade_menu()
+			return
 		_placement_clock += delta
 		if _placement_clock >= 0.05:
 			_placement_clock=fmod(_placement_clock,0.05); _update_candidate()
@@ -204,6 +210,18 @@ func _process(delta: float) -> void:
 		_refresh_target()
 	if _menu_open: _position_upgrade_menu()
 
+## Постройка под курсором (только тела наших построек, не земля и не декор).
+func _building_under_hit(hit: Dictionary) -> Node3D:
+	if hit.is_empty(): return null
+	var collider: Variant = hit.get("collider")
+	if not is_instance_valid(collider): return null
+	if not collider.has_meta("construction_hut_owner"): return null
+	var owner_node: Variant = collider.get_meta("construction_hut_owner")
+	if not is_instance_valid(owner_node): return null
+	var building := owner_node as Node3D
+	if not is_instance_valid(building) or not building.is_in_group("player_build_upgradable"): return null
+	return building
+
 func _update_candidate() -> void:
 	var camera:=player.get_preview_camera() as Camera3D
 	if not is_instance_valid(camera): _set_valid(false,"Нет камеры"); return
@@ -211,6 +229,20 @@ func _update_candidate() -> void:
 	var query:=PhysicsRayQueryParameters3D.create(origin,origin+direction*22.0,1,[player.get_rid()])
 	query.collide_with_areas=false
 	var hit:=player.get_world_3d().direct_space_state.intersect_ray(query)
+	# Пока ставим новое, наведение на готовую постройку подсвечивает её синим:
+	# призрак нового места прячется, а ПКМ открывает меню улучшения/сноса.
+	var hover := _building_under_hit(hit)
+	if is_instance_valid(hover):
+		if _hover_building != hover:
+			_hover_building = hover
+			_show_highlight(hover)
+			_placement_label.text = "ПКМ · УЛУЧШИТЬ ИЛИ СНЕСТИ · %s" % _target_title(hover)
+			_placement_label.add_theme_color_override("font_color",Color("a8d4ff"))
+			_placement_panel.visible = true
+		return
+	if is_instance_valid(_hover_building):
+		_hover_building = null
+		_rebuild_ghost(_active_item())
 	var point:Vector3
 	if not hit.is_empty() and Vector3(hit.normal).y>0.45: point=hit.position
 	else:
@@ -347,7 +379,8 @@ func _style_menu_button(button: Button) -> void:
 	button.add_theme_color_override("font_color",Color("3a2c1c")); button.add_theme_color_override("font_disabled_color",Color("8b8474"))
 
 
-func _open_upgrade_menu() -> void:
+func _open_upgrade_menu(target: Node3D = null) -> void:
+	if is_instance_valid(target): _upgrade_target = target
 	if not is_instance_valid(_upgrade_target): return
 	_menu_open = true
 	_refresh_menu_text()
@@ -389,7 +422,9 @@ func _position_upgrade_menu() -> void:
 
 
 func _do_upgrade() -> void:
+	var upgraded := _upgrade_target
 	_try_upgrade()
+	if is_instance_valid(upgraded) and is_instance_valid(_upgrade_target): _show_highlight(_upgrade_target)
 	if is_instance_valid(_upgrade_target): _refresh_menu_text()
 	else: _close_upgrade_menu()
 
@@ -406,6 +441,7 @@ func _do_demolish() -> void:
 	huts.erase(target)
 	target.queue_free()
 	_upgrade_target = null
+	_hover_building = null
 	_menu_open = false
 	if is_instance_valid(_upgrade_menu): _upgrade_menu.visible = false
 	_hide_highlight()
@@ -446,7 +482,8 @@ func _placement_reason(at: Transform3D) -> String:
 		var collider:Variant=hit.get("collider")
 		# Прилипание ставит секцию торец в торец: касание соседа не «занято».
 		if is_instance_valid(collider) and is_instance_valid(_snap_owner) \
-				and collider.get_meta("construction_hut_owner",null) == _snap_owner: continue
+				and collider.has_meta("construction_hut_owner") \
+				and collider.get_meta("construction_hut_owner") == _snap_owner: continue
 		# The five support rays already validate the terrain under the whole hut.
 		# Rolling HeightMap chunks may protrude into the broad building box and are
 		# support, not an obstacle. Keep every real prop/body in this overlap path.

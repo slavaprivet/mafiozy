@@ -65,6 +65,34 @@ static func specification() -> Array[Dictionary]:
 	result.append({"kind":"log","axis":"z","p":Vector3(0.0,3.78,0.0),"s":Vector3(0.3,0.3,5.15)})
 	return result
 
+## Каменная версия: стены-кладка (каждое бревно делится на два блока со швом
+## вразбежку), крыша и пол остаются деревянными.
+static func stone_specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for piece in specification():
+		var kind := str(piece.get("kind","log"))
+		if kind != "log":
+			result.append(piece)
+			continue
+		var s: Vector3 = piece.s
+		var axis := str(piece.get("axis","x"))
+		var length := s.x if axis == "x" else s.z if axis == "z" else s.y
+		if axis == "y" or length < 1.1:
+			result.append({"kind":"log","axis":axis,"p":piece.p,"s":s})
+			continue
+		var course := int(round((float(piece.p.y) - 0.24) / 0.4))
+		var t := 0.5 if course % 2 == 0 else 0.64
+		var a := length * t - 0.02
+		var b := length * (1.0 - t) - 0.02
+		var dir := Vector3.RIGHT if axis == "x" else Vector3.BACK
+		var centre: Vector3 = piece.p
+		result.append({"kind":"log","axis":axis,"p":centre - dir * (length * 0.5 - a * 0.5),
+			"s":Vector3(a,s.y,s.z) if axis == "x" else Vector3(s.x,s.y,a)})
+		result.append({"kind":"log","axis":axis,"p":centre + dir * (length * 0.5 - b * 0.5),
+			"s":Vector3(b,s.y,s.z) if axis == "x" else Vector3(s.x,s.y,b)})
+	return result
+
+
 func install(at: Transform3D) -> Dictionary:
 	global_transform = at
 	_pieces = specification(); _hp.resize(_pieces.size())
@@ -175,6 +203,10 @@ func apply_explosion(event:Dictionary)->Dictionary:
 	var local_point:=to_local(world_point)
 	var radius:=maxf(0.35,float(event.get("radius",1.0)))
 	var power:=maxf(0.0,float(event.get("power",0.0)))
+	# Каменная кладка оружием не берётся и снарядом сносится целиком.
+	if _upgraded and power >= 10.0:
+		radius = maxf(radius,6.0)
+		power = maxf(power,400.0)
 	var direction:Vector3=event.get("direction",Vector3.UP)
 	if direction.length_squared()<0.01:direction=Vector3.UP
 	var direct:Array[int]=[]
@@ -267,16 +299,35 @@ func is_upgraded() -> bool: return _upgraded
 func upgrade_to(tier: String) -> bool:
 	if _upgraded or not _complete or tier != "stone": return false
 	_upgraded = true
-	var stone := _material(Color("8d8d86"),0.96)
-	var dark := _material(Color("76766f"),0.96)
-	_wood_material = stone; _plank_material = stone; _roof_material = dark
-	for kind: String in _multimeshes:
-		(_multimeshes[kind] as MultiMesh).mesh = _block_mesh(dark if kind == "roof" else stone)
-	for i in _pieces.size(): _hp[i] = LOG_HP * 2.5
+	_apply_stone()
 	_build_clock = 0.0; _complete = false
 	for shape in _shapes: shape.set_deferred("disabled",true)
 	set_physics_process(true)
 	return true
+
+## Кладка вместо брёвен: стены собираются из блоков, крыша и пол — дерево.
+func _apply_stone() -> void:
+	for child: Node in get_children():
+		if child is MultiMeshInstance3D: child.queue_free()
+	for shape in _shapes: shape.queue_free()
+	_shapes.clear(); _piece_slots.clear(); _multimeshes.clear(); _hp.clear()
+	_pieces = stone_specification(); _hp.resize(_pieces.size())
+	var materials := {"log":_material(Color("8d8d86"),0.96),
+		"plank":_material(Color("9a6034"),0.86),"roof":_material(Color("6b4a32"),0.9)}
+	var counts := {"log":0,"plank":0,"roof":0}
+	for i in _pieces.size():
+		var piece := _pieces[i]; var kind := str(piece.get("kind","log"))
+		_piece_slots.append({"kind":kind,"slot":counts[kind]}); counts[kind] = int(counts[kind]) + 1
+		_hp[i] = LOG_HP * 2.5
+		var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
+		shape.shape = box; shape.transform = _shape_transform(piece); shape.disabled = true
+		_body.add_child(shape); _shapes.append(shape)
+	for kind: String in ["log","plank","roof"]:
+		var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = _block_mesh(materials[kind]); multimesh.instance_count = int(counts[kind])
+		_multimeshes[kind] = multimesh
+		var visual := MultiMeshInstance3D.new(); visual.name = kind.capitalize() + "Batch"; visual.multimesh = multimesh; add_child(visual)
+	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
 
 func _block_mesh(material: Material) -> BoxMesh:
 	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh

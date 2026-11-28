@@ -106,6 +106,12 @@ func run()->void:
 	var hut:Node=plan.huts[0]
 	for i in 6: hut._physics_process(1.0)
 	check(bool(hut.snapshot().complete),"hut completes in bounded build")
+	# Кибитка тоже перестраивается в кладку, деревянными остаются крыша и пол.
+	check(resources.add_resource("stone",15),"seed hut stone")
+	plan.set("_upgrade_target",hut)
+	plan.call("_try_upgrade")
+	for i in 6: hut._physics_process(1.0)
+	check(bool(hut.call("is_upgraded")) and bool(hut.snapshot().complete),"hut rebuilds into masonry")
 	await physics_frame; await physics_frame
 	var passage_shape:=BoxShape3D.new(); passage_shape.size=Vector3(1.1,1.75,0.55)
 	var passage_query:=PhysicsShapeQueryParameters3D.new(); passage_query.shape=passage_shape; passage_query.collision_mask=1; passage_query.collide_with_areas=false
