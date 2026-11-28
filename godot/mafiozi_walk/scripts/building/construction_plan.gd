@@ -7,6 +7,7 @@ const WoodGate = preload("res://scripts/building/player_wood_gate.gd")
 const WoodGatePreview3D = preload("res://scripts/building/wood_gate_preview_3d.gd")
 const WoodTower = preload("res://scripts/building/player_wood_tower.gd")
 const WoodTowerPreview3D = preload("res://scripts/building/wood_tower_preview_3d.gd")
+const PlanIcon = preload("res://scripts/building/building_plan_icon.gd")
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
 const FENCE_COST := 5
@@ -625,12 +626,25 @@ func _box_specs(specs: Array) -> Array:
 
 func _build_held_model() -> void:
 	_held_root=Node3D.new(); _held_root.name="BuildingPlanHeld"; player._visual.add_child(_held_root)
-	_held_root.position=Vector3(0.26,1.08,0.42); _held_root.rotation=Vector3(0.0,0.0,-0.12); _held_root.visible=false
-	var paper:=MeshInstance3D.new(); var page:=BoxMesh.new(); page.size=Vector3(0.55,0.42,0.025)
-	var paper_mat:=StandardMaterial3D.new(); paper_mat.albedo_color=Color("d9c487"); page.material=paper_mat; paper.mesh=page; _held_root.add_child(paper)
-	for x in [-0.29,0.29]:
-		var roll:=MeshInstance3D.new(); var cylinder:=CylinderMesh.new(); cylinder.height=0.48; cylinder.top_radius=0.045; cylinder.bottom_radius=0.045
-		var wood:=StandardMaterial3D.new(); wood.albedo_color=Color("704127"); cylinder.material=wood; roll.mesh=cylinder; roll.position=Vector3(x,0,0); _held_root.add_child(roll)
+	_held_root.position=Vector3(0.40,1.12,0.40); _held_root.rotation=Vector3(0.0,-0.10,-0.10); _held_root.visible=false
+	var paper:=MeshInstance3D.new(); var page:=PlaneMesh.new(); page.size=Vector2(0.72,0.45)
+	var paper_mat:=StandardMaterial3D.new(); paper_mat.albedo_texture=_plan_texture(); paper_mat.roughness=0.9
+	paper_mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+	# Плоскость рисует текстуру снизу вверх: разворачиваем, чтобы домик стоял ровно.
+	paper_mat.uv1_scale=Vector3(1.0,-1.0,1.0); paper_mat.uv1_offset=Vector3(0.0,1.0,0.0)
+	page.material=paper_mat; paper.mesh=page; _held_root.add_child(paper)
+	# Лист держим как есть, без деревянных валиков: на нём виден сам чертёж.
+
+## Текстура листа в руках — та же пергаментная иконка плана, отрендеренная
+## в SubViewport: бумага, скотч и карандашный домик, как на карточке.
+func _plan_texture() -> Texture2D:
+	var viewport:=SubViewport.new(); viewport.size=Vector2i(512,320)
+	viewport.transparent_bg=false; viewport.disable_3d=true
+	viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+	_held_root.add_child(viewport)
+	var back:=ColorRect.new(); back.color=Color("e7d5ad"); back.size=Vector2(512,320); viewport.add_child(back)
+	var icon: Control=PlanIcon.new(); icon.size=Vector2(512,320); viewport.add_child(icon)
+	return viewport.get_texture()
 
 func _build_selector() -> void:
 	_layer=CanvasLayer.new(); _layer.layer=29; add_child(_layer)
