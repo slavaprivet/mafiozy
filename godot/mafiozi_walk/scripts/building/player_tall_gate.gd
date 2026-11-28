@@ -5,7 +5,7 @@ extends Node3D
 const BUILD_SECONDS := 3.6
 const MAX_HP := 300.0
 const COST := 24
-const WIDTH := 2.6
+const WIDTH := 3.4
 const HEIGHT := 5.2
 const OPEN_ANGLE := 1.62
 
@@ -28,27 +28,27 @@ var _swing := 0.0
 
 static func specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	# Столбы с острыми шапками, перекладина и две створки из брёвен.
+	# Толстые столбы со стрелами сверху, широкий брус и створки из брёвен.
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"post","axis":"y","p":Vector3(side * 1.3,2.3,0.0),"s":Vector3(0.34,4.6,0.34)})
-		result.append({"kind":"tip","p":Vector3(side * 1.3,4.75,0.0),"s":Vector3(0.36,0.5,0.36)})
-	result.append({"kind":"rail","p":Vector3(0.0,4.25,0.0),"s":Vector3(2.9,0.24,0.3)})
+		result.append({"kind":"post","axis":"y","p":Vector3(side * 1.55,2.55,0.0),"s":Vector3(0.5,5.1,0.5)})
+		result.append({"kind":"tip","p":Vector3(side * 1.55,5.32,0.0),"s":Vector3(0.52,0.54,0.52)})
+	result.append({"kind":"rail","p":Vector3(0.0,4.85,0.0),"s":Vector3(3.5,0.34,0.5)})
 	for side: float in [-1.0,1.0]:
 		for index in 4:
-			result.append({"kind":"plank","p":Vector3(side * (0.32 + float(index) * 0.28),1.2,0.0),"s":Vector3(0.24,2.3,0.14)})
-		result.append({"kind":"rail","p":Vector3(side * 0.72,0.35,0.05),"s":Vector3(1.24,0.2,0.12)})
-		result.append({"kind":"rail","p":Vector3(side * 0.72,2.15,0.05),"s":Vector3(1.24,0.2,0.12)})
+			result.append({"kind":"plank","p":Vector3(side * (0.38 + float(index) * 0.38),2.15,0.0),"s":Vector3(0.34,4.1,0.3)})
+		result.append({"kind":"rail","p":Vector3(side * 0.95,0.55,0.02),"s":Vector3(1.7,0.26,0.26)})
+		result.append({"kind":"rail","p":Vector3(side * 0.95,3.75,0.02),"s":Vector3(1.7,0.26,0.26)})
 	return result
 
 
 static func stone_specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"block","p":Vector3(side * 1.3,2.3,0.0),"s":Vector3(0.52,4.6,0.5)})
-		result.append({"kind":"block","p":Vector3(side * 1.3,4.72,0.0),"s":Vector3(0.64,0.24,0.6)})
-	result.append({"kind":"block","p":Vector3(0.0,4.3,0.0),"s":Vector3(2.8,0.34,0.4)})
+		result.append({"kind":"block","p":Vector3(side * 1.55,2.55,0.0),"s":Vector3(0.62,5.1,0.62)})
+		result.append({"kind":"block","p":Vector3(side * 1.55,5.22,0.0),"s":Vector3(0.74,0.26,0.74)})
+	result.append({"kind":"block","p":Vector3(0.0,4.92,0.0),"s":Vector3(3.3,0.36,0.6)})
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"block","p":Vector3(side * 0.64,1.55,0.0),"s":Vector3(1.2,3.0,0.18)})
+		result.append({"kind":"block","p":Vector3(side * 0.78,2.25,0.0),"s":Vector3(1.5,4.35,0.34)})
 	return result
 
 
@@ -159,7 +159,7 @@ func _apply_swing() -> void:
 		if i >= _base.size(): continue
 		var side := _leaf_side[i]
 		if side == 0.0: continue
-		var pivot := Vector3(1.3 * side,0.0,0.0)
+		var pivot := Vector3(1.55 * side,0.0,0.0)
 		var rotation := Basis(Vector3.UP,-_swing * side)
 		var transform := _base[i]
 		transform.origin = pivot + rotation * (transform.origin - pivot)
