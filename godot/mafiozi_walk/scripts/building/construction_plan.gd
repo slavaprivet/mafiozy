@@ -57,7 +57,7 @@ const BUILDING_CATALOG := [
 	},
 	{
 		"id":"forge", "title":"КУЗНЯ",
-		"description":"Каменная кузница с горном и наковальней\nПо E — ковать оружие из железа\nСтоит 100 камня · 55 железа · 20 дерева",
+		"description":"Каменная кузница с горном\nПо E — ковать оружие из железа\n100 камня · 55 железа · 20 дерева",
 		"resource":"stone", "cost":100, "costs":{"stone":100,"iron":55,"wood":20}, "fixed_material":true,
 		"preview":"forge", "ready":true, "footprint":Vector3(4.2,4.6,4.2)
 	},
@@ -725,17 +725,20 @@ func _build_selector() -> void:
 	_carousel_preview.add_theme_stylebox_override("panel",preview_style); card.add_child(_carousel_preview)
 	var info:=VBoxContainer.new(); info.size_flags_horizontal=Control.SIZE_EXPAND_FILL; info.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(info)
 	_carousel_name=Label.new(); _carousel_name.add_theme_font_size_override("font_size",21); _carousel_name.add_theme_color_override("font_color",Color("3a2c1c")); info.add_child(_carousel_name)
-	_carousel_description=Label.new(); _carousel_description.add_theme_font_size_override("font_size",14); _carousel_description.add_theme_color_override("font_color",Color("5e4a2f")); info.add_child(_carousel_description)
-	_cost_label=Label.new(); _cost_label.text="СТОИМОСТЬ  ·  15 ДРЕВЕСИНЫ"; _cost_label.add_theme_font_size_override("font_size",14); _cost_label.add_theme_color_override("font_color",Color("8a5a1f")); info.add_child(_cost_label)
+	_carousel_description=Label.new(); _carousel_description.add_theme_font_size_override("font_size",14); _carousel_description.add_theme_color_override("font_color",Color("5e4a2f")); _carousel_description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; _carousel_description.custom_minimum_size=Vector2(278,0); _carousel_description.size_flags_horizontal=Control.SIZE_EXPAND_FILL; info.add_child(_carousel_description)
+	_cost_label=Label.new(); _cost_label.text="СТОИМОСТЬ  ·  15 ДРЕВЕСИНЫ"; _cost_label.add_theme_font_size_override("font_size",14); _cost_label.add_theme_color_override("font_color",Color("8a5a1f")); _cost_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; _cost_label.custom_minimum_size=Vector2(278,0); _cost_label.size_flags_horizontal=Control.SIZE_EXPAND_FILL; info.add_child(_cost_label)
 	# Выбор материала каруселью: стрелки листают дерево/камень (и будущие ресурсы).
 	var material_row:=HBoxContainer.new(); material_row.add_theme_constant_override("separation",6); info.add_child(material_row)
 	_material_row=material_row
-	var material_caption:=Label.new(); material_caption.text="СТРОИТЬ ИЗ:"; material_caption.add_theme_font_size_override("font_size",11); material_caption.add_theme_color_override("font_color",Color("7a6446")); material_row.add_child(material_caption)
-	_material_previous=Button.new(); _material_previous.text="‹"; _material_previous.custom_minimum_size=Vector2(30,26); _material_previous.add_theme_font_size_override("font_size",15)
+	var material_caption:=Label.new(); material_caption.text="СТРОИТЬ ИЗ:"; material_caption.add_theme_font_size_override("font_size",11); material_caption.add_theme_color_override("font_color",Color("7a6446")); material_caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; material_caption.size_flags_vertical=Control.SIZE_SHRINK_CENTER; material_row.add_child(material_caption)
+	_material_previous=Button.new(); _material_previous.text="◀"; _material_previous.custom_minimum_size=Vector2(34,28); _material_previous.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	_material_previous.add_theme_font_size_override("font_size",11); _material_previous.alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_style_menu_button(_material_previous); _material_previous.pressed.connect(_cycle_material.bind(-1)); material_row.add_child(_material_previous)
-	_material_label=Label.new(); _material_label.custom_minimum_size=Vector2(132,26); _material_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _material_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	_material_label=Label.new(); _material_label.custom_minimum_size=Vector2(126,28); _material_label.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	_material_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _material_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	_material_label.add_theme_font_size_override("font_size",13); _material_label.add_theme_color_override("font_color",Color("3a2c1c")); material_row.add_child(_material_label)
-	_material_next=Button.new(); _material_next.text="›"; _material_next.custom_minimum_size=Vector2(30,26); _material_next.add_theme_font_size_override("font_size",15)
+	_material_next=Button.new(); _material_next.text="▶"; _material_next.custom_minimum_size=Vector2(34,28); _material_next.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	_material_next.add_theme_font_size_override("font_size",11); _material_next.alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_style_menu_button(_material_next); _material_next.pressed.connect(_cycle_material.bind(1)); material_row.add_child(_material_next)
 	_carousel_counter=Label.new(); _carousel_counter.name="CarouselCounter"; _carousel_counter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _carousel_counter.add_theme_font_size_override("font_size",12); _carousel_counter.add_theme_color_override("font_color",Color("7a6446")); column.add_child(_carousel_counter)
 	var resource_row:=PanelContainer.new(); resource_row.custom_minimum_size=Vector2(0,45); var row_style:=StyleBoxFlat.new(); row_style.bg_color=Color("ddc9a1"); row_style.set_corner_radius_all(6); row_style.content_margin_left=12; row_style.content_margin_right=12; resource_row.add_theme_stylebox_override("panel",row_style); column.add_child(resource_row)
@@ -804,16 +807,24 @@ func _refresh_selector()->void:
 	if not is_instance_valid(inventory): return
 	var item:=_current_building(); var cost:=int(item.get("cost",HUT_COST)); var resource:=_build_material
 	var ready:=bool(item.get("ready",false))
-	var have:=int(inventory.call("count",resource)); var missing:=maxi(0,cost-have); var affordable:=missing==0
+	var costs:=_active_costs(item)
+	var affordable:=_can_afford(costs)
 	if is_instance_valid(_owned_label):
-		_owned_label.text="%s В НАЛИЧИИ  ·  %d"%[str(RESOURCE_TITLES.get(resource,"РЕСУРС")),have]
+		if item.has("costs"):
+			var stock: Array[String] = []
+			for id: String in costs:
+				stock.append("%s · %d" % [str(RESOURCE_TITLES.get(id,"РЕСУРС")),int(inventory.call("count",id))])
+			_owned_label.text = "  ·  ".join(stock)
+		else:
+			var have:=int(inventory.call("count",resource))
+			_owned_label.text="%s В НАЛИЧИИ  ·  %d"%[str(RESOURCE_TITLES.get(resource,"РЕСУРС")),have]
 		_owned_label.add_theme_color_override("font_color",Color("2f6b3a") if affordable else Color("8a5a1f"))
 	if is_instance_valid(_status):
 		if not ready:
 			_status.text="●  СЛОТ СВОБОДЕН  ·  СКОРО"
 			_status.add_theme_color_override("font_color",Color("7a6446"))
 		else:
-			_status.text="●  ДОСТУПНО ДЛЯ СТРОИТЕЛЬСТВА" if affordable else "●  НЕ ХВАТАЕТ %d %s"%[missing,str(RESOURCE_GENITIVE.get(resource,"РЕСУРСА"))]
+			_status.text="●  ДОСТУПНО ДЛЯ СТРОИТЕЛЬСТВА" if affordable else "●  НЕ ХВАТАЕТ %s"%_missing_text(costs)
 			_status.add_theme_color_override("font_color",Color("2f6b3a") if affordable else Color("9c3a22"))
 	if is_instance_valid(_action_label):
 		_action_label.text="ЛКМ  ·  ВЫБРАТЬ МЕСТО ДЛЯ ПОСТРОЙКИ" if ready else "СКОРО  ·  МОДЕЛЬ И ФОТО ПОЗЖЕ"
