@@ -6,6 +6,7 @@ signal drop_requested(resource_id: String, amount: int)
 signal return_requested(resource_id: String)
 
 const ResourceIcon := preload("res://scripts/inventory/resource_item_icon.gd")
+const TITLES := {"wood":"Древесина", "stone":"Камень", "iron":"Железо"}
 
 var resource_id := "wood"
 var required := 2
@@ -45,6 +46,7 @@ func set_stored(value: int) -> void:
 func _refresh() -> void:
 	if is_instance_valid(_count): _count.text = "%d / %d" % [stored,required]
 	if is_instance_valid(_icon): _icon.modulate = Color(1,1,1,1) if stored > 0 else Color(1,1,1,0.35)
+	tooltip_text = "%s · нужно %d\nсейчас: %d\nперетащи сюда или нажми, чтобы вернуть" % [str(TITLES.get(resource_id,"Ресурс")),required,stored]
 
 
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:

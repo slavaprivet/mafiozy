@@ -3,6 +3,7 @@ extends Panel
 ## перетаскивание в ячейку стола.
 
 const ResourceIcon := preload("res://scripts/inventory/resource_item_icon.gd")
+const TITLES := {"wood":"Древесина · Брёвна", "stone":"Камень · Блоки", "iron":"Железо · Слитки"}
 
 var inventory: Node
 var resource_id := "wood"
@@ -15,6 +16,8 @@ func configure(inv: Node, id: String) -> void:
 	resource_id = id
 	custom_minimum_size = Vector2(116,86)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	# Подпись при наведении: что это за ресурс и сколько его.
+	tooltip_text = str(TITLES.get(id,"Ресурс"))
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("f3e6c8"); style.border_color = Color("b99a6c")
 	style.set_border_width_all(1); style.set_corner_radius_all(7)
@@ -33,6 +36,7 @@ func refresh() -> void:
 	var amount := int(inventory.call("count",resource_id)) if is_instance_valid(inventory) else 0
 	if is_instance_valid(_count): _count.text = "× %d" % amount
 	if is_instance_valid(_icon): _icon.modulate = Color(1,1,1,1) if amount > 0 else Color(1,1,1,0.35)
+	tooltip_text = "%s\nв наличии: %d\nперетащи в ячейку" % [str(TITLES.get(resource_id,"Ресурс")),amount]
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
