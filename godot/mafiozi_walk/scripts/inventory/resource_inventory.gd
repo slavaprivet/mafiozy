@@ -40,6 +40,16 @@ var _discard_amount_label: Label
 var _discard_resource := ""
 var _ready_for_play := false
 
+
+func _ready() -> void:
+	# Отладочный стартовый запас для проверки построек: --start-wood=100.
+	# Без флага игра начинается с нуля, как и раньше.
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--start-wood="):
+			_counts["wood"] = maxi(0,int(argument.get_slice("=",1)))
+			print("DSH_START_WOOD ", _counts["wood"])
+
+
 func install(player: CharacterBody3D = null, weapon_host: Node = null) -> Dictionary:
 	if _ready_for_play: return snapshot()
 	_player=player; _weapon_host=weapon_host; layer=28
