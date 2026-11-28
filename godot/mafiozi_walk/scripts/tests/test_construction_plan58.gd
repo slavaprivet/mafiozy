@@ -21,6 +21,7 @@ func run()->void:
 	check(inventory.spend_resource("wood",15),"exact spend")
 	check(inventory.count("wood")==0,"exact spend committed")
 	var specs:=Hut.specification()
+	check(Hut.target_transform(specs[0]) is Transform3D,"shared production transform available to 3D catalogue preview")
 	check(specs.size()>=60,"detailed authored timber count")
 	var door_gap:=true
 	for piece:Dictionary in specs:

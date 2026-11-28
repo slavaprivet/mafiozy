@@ -30,6 +30,11 @@ func run()->void:
 	check(str(plan._placement_reason(Transform3D(Basis.IDENTITY,water_point)))=="На воде строить нельзя","water placement explicitly denied")
 	plan._choose_hut(); await process_frame
 	check(bool(scene.get("_player").get("_free_mouse_look")),"placement recaptures gameplay mouse")
+	var player:Node=scene.get("_player"); var zoom_before:float=float(player.camera_distance); var rotation_before:float=plan._rotation_offset
+	var wheel:=InputEventMouseButton.new(); wheel.pressed=true; wheel.button_index=MOUSE_BUTTON_WHEEL_UP; wheel.factor=1.0
+	player._unhandled_input(wheel)
+	check(not is_equal_approx(plan._rotation_offset,rotation_before),"placement wheel rotates hut")
+	check(is_equal_approx(float(player.camera_distance),zoom_before),"placement wheel does not zoom camera")
 	var no_resource_candidate:=Transform3D(Basis.IDENTITY,Vector3(0.0,0.05,720.0))
 	check(str(plan._placement_reason(no_resource_candidate)).is_empty(),"resource failure fixture is buildable")
 	plan._candidate=no_resource_candidate; plan.placing=true; plan._confirm()
@@ -41,6 +46,9 @@ func run()->void:
 	await process_frame
 	check(Input.mouse_mode==Input.MOUSE_MODE_VISIBLE,"Q arsenal exposes a clickable cursor after placement")
 	weapons.set_menu(false)
+	var zoom_after_placement:float=float(player.camera_distance); player._unhandled_input(wheel)
+	check(not is_equal_approx(float(player.camera_distance),zoom_after_placement),"wheel zoom returns after placement closes")
+	check(is_instance_valid(plan._selector.find_child("ExactHut3DPreview",true,false)),"selector contains exact 3D hut preview")
 	check(str(plan._placement_reason(Transform3D(Basis.IDENTITY,Vector3(0.0,0.05,1035.0))))!="Место занято","terrain chunks do not count as obstacles")
 	var meadow_samples:=0; var meadow_buildable:=0
 	for z in range(1000,1081,10):

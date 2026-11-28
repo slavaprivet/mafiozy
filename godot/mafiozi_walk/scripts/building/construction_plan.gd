@@ -1,6 +1,6 @@
 extends Node
 const WoodHut = preload("res://scripts/building/player_wood_hut.gd")
-const BuildingPlanIcon = preload("res://scripts/building/building_plan_icon.gd")
+const WoodHutPreview3D = preload("res://scripts/building/wood_hut_preview_3d.gd")
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
 const CASTLE_MARGIN := 20.0
@@ -210,24 +210,28 @@ func _build_held_model() -> void:
 
 func _build_selector() -> void:
 	_layer=CanvasLayer.new(); _layer.layer=29; add_child(_layer)
-	_selector=PanelContainer.new(); _selector.visible=false; _selector.position=Vector2(38,180); _selector.custom_minimum_size=Vector2(450,360); _layer.add_child(_selector)
+	_selector=PanelContainer.new(); _selector.visible=false; _selector.position=Vector2(42,176); _selector.custom_minimum_size=Vector2(555,430); _layer.add_child(_selector)
 	var style:=StyleBoxFlat.new(); style.bg_color=Color("111718f5"); style.border_color=Color("c79a4c"); style.set_border_width_all(2); style.set_corner_radius_all(12); style.content_margin_left=18; style.content_margin_right=18; style.content_margin_top=16; style.content_margin_bottom=16; _selector.add_theme_stylebox_override("panel",style)
 	var column:=VBoxContainer.new(); column.add_theme_constant_override("separation",10); _selector.add_child(column)
 	var title:=Label.new(); title.text="ПЛАН ПОСТРОЙКИ"; title.add_theme_font_size_override("font_size",26); title.add_theme_color_override("font_color",Color("f1d282")); column.add_child(title)
 	var subtitle:=Label.new(); subtitle.text="ДЕРЕВЯННЫЕ ПОСТРОЙКИ"; subtitle.add_theme_font_size_override("font_size",12); subtitle.add_theme_color_override("font_color",Color("879792")); column.add_child(subtitle)
 	column.add_child(HSeparator.new())
-	_build_button=Button.new(); _build_button.custom_minimum_size=Vector2(410,145); _build_button.pressed.connect(_choose_hut); column.add_child(_build_button)
+	_build_button=Button.new(); _build_button.custom_minimum_size=Vector2(515,205); _build_button.pressed.connect(_choose_hut); column.add_child(_build_button)
 	var card_style:=StyleBoxFlat.new(); card_style.bg_color=Color("202829"); card_style.border_color=Color("56625e"); card_style.set_border_width_all(1); card_style.set_corner_radius_all(9); _build_button.add_theme_stylebox_override("normal",card_style)
 	var hover:=card_style.duplicate(); hover.bg_color=Color("283332"); hover.border_color=Color("dfb45f"); hover.set_border_width_all(2); _build_button.add_theme_stylebox_override("hover",hover); _build_button.add_theme_stylebox_override("focus",hover)
 	var card:=HBoxContainer.new(); card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); card.offset_left=15; card.offset_right=-15; card.offset_top=13; card.offset_bottom=-13; card.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_theme_constant_override("separation",15); _build_button.add_child(card)
-	var icon:=BuildingPlanIcon.new(); icon.custom_minimum_size=Vector2(112,104); icon.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(icon)
+	var preview_frame:=PanelContainer.new(); preview_frame.custom_minimum_size=Vector2(205,158); preview_frame.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var preview_style:=StyleBoxFlat.new(); preview_style.bg_color=Color("182021"); preview_style.border_color=Color("8f7243"); preview_style.set_border_width_all(1); preview_style.set_corner_radius_all(7); preview_style.content_margin_left=7; preview_style.content_margin_right=7; preview_style.content_margin_top=7; preview_style.content_margin_bottom=7; preview_frame.add_theme_stylebox_override("panel",preview_style); card.add_child(preview_frame)
+	var preview:=WoodHutPreview3D.new(); preview.name="ExactHut3DPreview"; preview_frame.add_child(preview)
 	var info:=VBoxContainer.new(); info.size_flags_horizontal=Control.SIZE_EXPAND_FILL; info.mouse_filter=Control.MOUSE_FILTER_IGNORE; card.add_child(info)
 	var name:=Label.new(); name.text="КИБИТКА"; name.add_theme_font_size_override("font_size",21); name.add_theme_color_override("font_color",Color("f0d28a")); info.add_child(name)
-	var description:=Label.new(); description.text="Малый бревенчатый дом\nДверной проём · 2 окна"; description.add_theme_font_size_override("font_size",14); description.add_theme_color_override("font_color",Color("bdc7c3")); info.add_child(description)
+	var description:=Label.new(); description.text="Готовая кибитка в 3D\nБревенчатые стены\nДверной проём · 2 окна"; description.add_theme_font_size_override("font_size",14); description.add_theme_color_override("font_color",Color("bdc7c3")); info.add_child(description)
 	_cost_label=Label.new(); _cost_label.text="СТОИМОСТЬ  ·  15 ДРЕВЕСИНЫ"; _cost_label.add_theme_font_size_override("font_size",14); _cost_label.add_theme_color_override("font_color",Color("d9b668")); info.add_child(_cost_label)
 	var resource_row:=PanelContainer.new(); resource_row.custom_minimum_size=Vector2(0,45); var row_style:=StyleBoxFlat.new(); row_style.bg_color=Color("1b2324"); row_style.set_corner_radius_all(7); row_style.content_margin_left=12; row_style.content_margin_right=12; resource_row.add_theme_stylebox_override("panel",row_style); column.add_child(resource_row)
 	_owned_label=Label.new(); _owned_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; _owned_label.add_theme_font_size_override("font_size",14); resource_row.add_child(_owned_label)
 	_status=Label.new(); _status.add_theme_font_size_override("font_size",15); column.add_child(_status)
+	var action_center:=CenterContainer.new(); action_center.custom_minimum_size=Vector2(0,30); column.add_child(action_center)
+	var action:=Label.new(); action.name="BuildActionText"; action.text="ЛКМ  ·  ВЫБРАТЬ МЕСТО ДЛЯ ПОСТРОЙКИ"; action.add_theme_font_size_override("font_size",14); action.add_theme_color_override("font_color",Color("e7cf9b")); action_center.add_child(action)
 	var hint:=Label.new(); hint.text="ЛКМ · выбрать    Q · оружие    Esc · закрыть"; hint.add_theme_font_size_override("font_size",13); hint.add_theme_color_override("font_color",Color("889692")); column.add_child(hint)
 	_refresh_selector()
 	_placement_panel=PanelContainer.new(); _placement_panel.visible=false; _placement_panel.set_anchors_preset(Control.PRESET_CENTER_TOP); _placement_panel.position=Vector2(-235,24); _placement_panel.custom_minimum_size=Vector2(470,42); _layer.add_child(_placement_panel)

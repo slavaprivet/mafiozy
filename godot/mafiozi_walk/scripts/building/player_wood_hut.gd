@@ -96,13 +96,16 @@ func _create_multimesh(kind:String,mesh:Mesh)->void:
 	var visual:=MultiMeshInstance3D.new(); visual.name=kind.capitalize()+"Batch"; visual.multimesh=mm
 	_multimeshes[kind]=mm; add_child(visual)
 
-func _target_transform(piece:Dictionary)->Transform3D:
+static func target_transform(piece:Dictionary)->Transform3D:
 	if str(piece.get("kind","log")) in ["plank","roof"]:
 		return Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)).scaled_local(piece.s),piece.p)
 	var axis:=str(piece.get("axis","x")); var rotation:=Vector3.ZERO; var scale:Vector3=piece.s
 	if axis=="x": rotation.z=PI*0.5; scale=Vector3(piece.s.y,piece.s.x,piece.s.z)
 	elif axis=="z": rotation.x=PI*0.5; scale=Vector3(piece.s.x,piece.s.z,piece.s.y)
 	return Transform3D(Basis.from_euler(rotation).scaled_local(scale),piece.p)
+
+func _target_transform(piece:Dictionary)->Transform3D:
+	return target_transform(piece)
 
 func _shape_transform(piece:Dictionary)->Transform3D:
 	return Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),piece.p)

@@ -1410,6 +1410,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if button.pressed and button.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] \
 				and not _text_control_focused() \
 				and (not is_instance_valid(_weapon_host) or not _weapon_host.controls_blocked()):
+			# Placement owns the wheel before the camera does. Both systems receive
+			# _input independently, so handling it only inside ConstructionPlan was
+			# too late: this earlier branch zoomed the spring arm as well.
+			if is_instance_valid(_weapon_host) and _weapon_host.input_event(event):
+				get_viewport().set_input_as_handled()
+				return
 			# Wheel zoom is available both while the mouse is captured and while
 			# it is merely visible, so releasing the cursor cannot disable it.
 			var steps := button.factor if button.factor > 0.0 else 1.0
