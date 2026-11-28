@@ -3,6 +3,7 @@ extends Node3D
 ## выковать оружие из дерева и железа.
 
 const BUILD_SECONDS := 4.0
+const CRAFT_SECONDS := 5.0
 const MAX_HP := 220.0
 const COSTS := {"stone":100,"iron":55,"wood":20}
 const WeaponIcon := preload("res://scripts/building/weapon_icon.gd")
@@ -69,6 +70,13 @@ var _resource_cards: Dictionary = {}
 var _tab_buttons: Dictionary = {}
 var _active_category := "weapon"
 var _armor_pieces: Array[String] = []
+var _crafting_id := ""
+var _craft_elapsed := 0.0
+var _craft_parts: Array[MeshInstance3D] = []
+var _hammer: Node3D
+var _progress: Node3D
+var _progress_fill: MeshInstance3D
+var _progress_text: Label3D
 
 
 static func specification() -> Array[Dictionary]:
@@ -338,6 +346,7 @@ func _collapse(world_point: Vector3) -> void:
 
 func action() -> Dictionary:
 	if not _complete or _destroyed: return {}
+	if _crafting_id != "": return {"owner":"forge","key":"","label":"Ковка · %d с"%ceili(CRAFT_SECONDS-_craft_elapsed),"world":to_global(Vector3(1.9,2.0,0.9))}
 	if _table_weapon != "":
 		return {"owner":"forge","key":"E","label":"Взять %s"%str(CRAFT_RECIPES[_table_weapon].title),
 			"world":to_global(Vector3(1.9,1.95,0.9))}
@@ -357,7 +366,7 @@ func open_crafting() -> bool:
 func close_crafting() -> void:
 	_refund_pending()
 	if is_instance_valid(_ui): _ui.visible = false
-	set_process(false)
+	set_process(_crafting_id != "")
 	if is_instance_valid(_player) and _player.has_method("set_mouse_captured"): _player.call("set_mouse_captured",true)
 
 
@@ -388,9 +397,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _crafting_id != "": _advance_craft(delta)
 	if not is_instance_valid(_ui) or not _ui.visible:
-		set_process(false); return
+		set_process(_crafting_id != ""); return
 	# Окно инвентаря (B) может быть открыто одновременно: из него тащат ресурсы.
 	if is_instance_valid(_weapons) and bool(_weapons.get("menu_open")):
 		close_crafting()
@@ -557,8 +567,8 @@ func _refresh_ui() -> void:
 	if is_instance_valid(_plus_label): _plus_label.visible = wood_needed
 	var ready := int(_pending.get("wood",0)) >= int(recipe.wood) and int(_pending.get("iron",0)) >= int(recipe.iron)
 	if is_instance_valid(_craft_button):
-		_craft_button.text = "ЗАБЕРИ СО СТОЛА" if _table_weapon != "" else "СОЗДАТЬ"
-		_craft_button.disabled = _table_weapon != "" or not ready
+		_craft_button.text = "КУЁТСЯ · %d С"%ceili(CRAFT_SECONDS-_craft_elapsed) if _crafting_id != "" else "ЗАБЕРИ СО СТОЛА" if _table_weapon != "" else "СОЗДАТЬ"
+		_craft_button.disabled = _crafting_id != "" or _table_weapon != "" or not ready
 
 
 func _craft_selected() -> void:
@@ -569,18 +579,57 @@ func _craft_selected() -> void:
 ## на стол и ждёт «Взять E». Каждая ковка оплачивается заново: без ячеек
 ## с ресурсами кнопка не сработает, поэтому «бесконечных мечей» не будет.
 func _craft(id: String) -> void:
-	if _table_weapon != "" or not CRAFT_RECIPES.has(id): return
+	if _table_weapon != "" or _crafting_id != "" or not CRAFT_RECIPES.has(id): return
 	var recipe: Dictionary = CRAFT_RECIPES[id]
 	if int(_pending.get("wood",0)) < int(recipe.wood) or int(_pending.get("iron",0)) < int(recipe.iron): return
 	_pending["wood"] = 0; _pending["iron"] = 0
-	if not _crafted.has(id): _crafted.append(id)
-	_table_weapon = id
 	_spawn_table_item(id)
-	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
-		_inventory.call("notify","%s выкован · лежит на столе · забери по E"%str(recipe.title),true)
+	_crafting_id=id; _craft_elapsed=0.0
+	_start_craft_visuals()
 	_refresh_ui()
-	# Окно закрывается: инструмент остаётся на столе, герой подходит и жмёт E.
 	close_crafting()
+	set_process(true)
+
+func _start_craft_visuals() -> void:
+	_craft_parts.clear()
+	for node:Node in _table_item.find_children("*","MeshInstance3D",true,false):
+		var part:=node as MeshInstance3D; part.visible=false; _craft_parts.append(part)
+	if is_instance_valid(_table_label): _table_label.visible=false
+	_progress=Node3D.new(); _progress.name="ForgeCraftProgress"; _progress.position=Vector3(1.9,2.15,0.9); add_child(_progress)
+	var back:=MeshInstance3D.new(); var back_mesh:=BoxMesh.new(); back_mesh.size=Vector3(1.14,0.12,0.025); back_mesh.material=_material(Color("182021"),1.0); back.mesh=back_mesh; _progress.add_child(back)
+	_progress_fill=MeshInstance3D.new(); var fill_mesh:=BoxMesh.new(); fill_mesh.size=Vector3(1.08,0.07,0.03); fill_mesh.material=_material(Color("c8843f"),0.75); _progress_fill.mesh=fill_mesh; _progress_fill.position.z=0.02; _progress.add_child(_progress_fill)
+	_progress_text=Label3D.new(); _progress_text.text="КОВКА · 5 С"; _progress_text.font_size=36; _progress_text.pixel_size=0.005; _progress_text.billboard=BaseMaterial3D.BILLBOARD_ENABLED; _progress_text.position.y=0.20; _progress_text.modulate=Color("ffe0a6"); _progress.add_child(_progress_text)
+	if is_instance_valid(_player):
+		var rig:=_player.get("_pose_skeleton") as Skeleton3D
+		if is_instance_valid(rig):
+			var hand:=rig.find_bone("hand_r")
+			if hand>=0:
+				var grip:=BoneAttachment3D.new(); grip.name="ForgeHammerGrip"; grip.bone_idx=hand; rig.add_child(grip)
+				_hammer=Node3D.new(); _hammer.name="ForgeHammer"; grip.add_child(_hammer); _hammer.position=Vector3(0,-0.12,0.05)
+				var shaft:=MeshInstance3D.new(); var cylinder:=CylinderMesh.new(); cylinder.height=0.48; cylinder.top_radius=0.022; cylinder.bottom_radius=0.028; cylinder.material=_material(Color("70452c"),0.9); shaft.mesh=cylinder; _hammer.add_child(shaft)
+				var head:=MeshInstance3D.new(); var box:=BoxMesh.new(); box.size=Vector3(0.25,0.10,0.12); box.material=_material(Color("777e85"),0.45,0.7); head.mesh=box; head.position.y=0.25; _hammer.add_child(head)
+
+func _advance_craft(delta:float)->void:
+	_craft_elapsed=minf(CRAFT_SECONDS,_craft_elapsed+delta)
+	var t:=_craft_elapsed/CRAFT_SECONDS
+	if is_instance_valid(_progress_fill): _progress_fill.scale.x=maxf(0.001,t); _progress_fill.position.x=-0.54*(1.0-t)
+	if is_instance_valid(_progress_text): _progress_text.text="КОВКА · %d С"%ceili(CRAFT_SECONDS-_craft_elapsed)
+	if is_instance_valid(_hammer): _hammer.rotation.z=-0.4+0.75*sin(_craft_elapsed*TAU*2.0)
+	for i in _craft_parts.size():
+		if is_instance_valid(_craft_parts[i]): _craft_parts[i].visible=t>=float(i+1)/float(_craft_parts.size())
+	if _craft_elapsed<CRAFT_SECONDS: return
+	var finished:=_crafting_id; _crafting_id=""; _table_weapon=finished
+	if not _crafted.has(finished): _crafted.append(finished)
+	for part in _craft_parts:
+		if is_instance_valid(part): part.visible=true
+	if is_instance_valid(_table_label): _table_label.visible=true
+	if is_instance_valid(_hammer): _hammer.get_parent().queue_free()
+	_hammer=null
+	if is_instance_valid(_progress): _progress.queue_free()
+	_progress=null
+	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
+		_inventory.call("notify","%s выкован · забери со стола по E"%str(CRAFT_RECIPES[finished].title),true)
+	set_process(is_instance_valid(_ui) and _ui.visible)
 
 
 func _spawn_table_item(id: String) -> void:
@@ -593,13 +642,18 @@ func _spawn_table_item(id: String) -> void:
 	else:
 		# Инструмент лежит плашмя на столешнице, не проваливаясь внутрь.
 		holder.position = Vector3(1.9,1.15,0.9); holder.rotation = Vector3(PI * 0.5,0.35,0.0)
-		var metal := StandardMaterial3D.new(); metal.albedo_color = Color("cfd4da"); metal.metallic = 0.7; metal.roughness = 0.35
-		var blade := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = Vector3(0.07,0.58,0.11); box.material = metal
-		blade.mesh = box; blade.rotation.z = -0.55; holder.add_child(blade)
-		var handle := MeshInstance3D.new(); var cylinder := CylinderMesh.new(); cylinder.height = 0.24
-		cylinder.top_radius = 0.035; cylinder.bottom_radius = 0.035
-		var wood := StandardMaterial3D.new(); wood.albedo_color = Color("6b4426"); cylinder.material = wood
-		handle.mesh = cylinder; handle.position = Vector3(0.12,-0.34,0.0); handle.rotation.z = -0.55; holder.add_child(handle)
+		var prototype:Node=get_tree().current_scene.get("preview_sword_prototype") if is_instance_valid(get_tree().current_scene) else null
+		if is_instance_valid(prototype) and prototype.has_method("_build_weapon_model"):
+			var actual:=prototype.call("_build_weapon_model",holder,id) as Node3D
+			if is_instance_valid(actual): actual.scale=Vector3.ONE*0.48
+		else:
+			var metal := StandardMaterial3D.new(); metal.albedo_color = Color("cfd4da"); metal.metallic = 0.7; metal.roughness = 0.35
+			var blade := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = Vector3(0.07,0.58,0.11); box.material = metal
+			blade.mesh = box; blade.rotation.z = -0.55; holder.add_child(blade)
+			var handle := MeshInstance3D.new(); var cylinder := CylinderMesh.new(); cylinder.height = 0.24
+			cylinder.top_radius = 0.035; cylinder.bottom_radius = 0.035
+			var wood := StandardMaterial3D.new(); wood.albedo_color = Color("6b4426"); cylinder.material = wood
+			handle.mesh = cylinder; handle.position = Vector3(0.12,-0.34,0.0); handle.rotation.z = -0.55; holder.add_child(handle)
 	# Подпись висит над столом и не крутится вместе с инструментом.
 	var label := Label3D.new(); label.text = "Взять E"
 	label.font_size = 40; label.pixel_size = 0.005; label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -652,6 +706,7 @@ func take_weapon() -> bool:
 
 
 func interact() -> bool:
+	if _crafting_id != "": return false
 	if _table_weapon != "": return take_weapon()
 	return open_crafting()
 
@@ -659,4 +714,5 @@ func interact() -> bool:
 func snapshot() -> Dictionary:
 	return {"complete":_complete,"pieces":_pieces.size(),"destroyed":_destroyed,"hp":_integrity,
 		"crafted":_crafted.duplicate(),"table":_table_weapon,"armor":_armor_pieces.duplicate(),
+		"crafting":_crafting_id,"craft_elapsed":_craft_elapsed,
 		"ui":is_instance_valid(_ui) and _ui.visible}
