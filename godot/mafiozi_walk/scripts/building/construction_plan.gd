@@ -316,12 +316,12 @@ func _snap_to_neighbour(point: Vector3, yaw: float) -> Dictionary:
 
 func _nearest_forge(player_position: Vector3) -> Node3D:
 	var nearest: Node3D = null
-	var best := 4.2
+	var best := 4.5
 	for node: Node in get_tree().get_nodes_in_group("player_forge"):
 		if not is_instance_valid(node): continue
-		# Считаем до стола у входа, а не до центра: подходить вплотную не нужно.
+		# Подойти можно с любой стороны: считаем и до стола, и до центра кузни.
 		var table_point: Vector3 = (node as Node3D).to_global(Vector3(1.9,1.0,0.9))
-		var distance: float = table_point.distance_to(player_position)
+		var distance: float = minf(table_point.distance_to(player_position),(node as Node3D).global_position.distance_to(player_position))
 		if distance < best: best = distance; nearest = node as Node3D
 	return nearest
 

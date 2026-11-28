@@ -124,14 +124,15 @@ static func specification() -> Array[Dictionary]:
 	result.append({"kind":"block","p":Vector3(-1.9,0.95,-1.75),"s":Vector3(1.7,1.7,1.1)})
 	result.append({"kind":"block","p":Vector3(-1.9,1.9,-1.75),"s":Vector3(1.9,0.26,1.2)})
 	result.append({"kind":"ember","p":Vector3(-1.9,1.02,-1.18),"s":Vector3(0.95,0.8,0.12)})
-	# Кузнечный стол справа: четыре ножки и столешница.
+	# Кузнечный стол справа: четыре ножки и столешница. Без коллизий, чтобы
+	# к столу можно было подойти с любой стороны, а не обходить его.
 	for sx: float in [-1.0,1.0]:
 		for sz: float in [-1.0,1.0]:
-			result.append({"kind":"roof","p":Vector3(1.9 + sx * 0.55,0.48,0.9 + sz * 0.38),"s":Vector3(0.12,1.0,0.12)})
-	result.append({"kind":"roof","p":Vector3(1.9,1.0,0.9),"s":Vector3(1.4,0.14,1.0)})
+			result.append({"kind":"roof","floor":true,"p":Vector3(1.9 + sx * 0.55,0.48,0.9 + sz * 0.38),"s":Vector3(0.12,1.0,0.12)})
+	result.append({"kind":"roof","floor":true,"p":Vector3(1.9,1.0,0.9),"s":Vector3(1.4,0.14,1.0)})
 	# Наковальня на пне, бочка, куча угля и точильный круг.
-	result.append({"kind":"block","p":Vector3(0.35,0.36,1.55),"s":Vector3(0.42,0.72,0.42)})
-	result.append({"kind":"iron","p":Vector3(0.35,0.82,1.55),"s":Vector3(0.66,0.28,0.3)})
+	result.append({"kind":"block","floor":true,"p":Vector3(0.35,0.36,1.55),"s":Vector3(0.42,0.72,0.42)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(0.35,0.82,1.55),"s":Vector3(0.66,0.28,0.3)})
 	result.append({"kind":"roof","p":Vector3(2.6,0.55,1.8),"s":Vector3(0.66,0.9,0.66)})
 	result.append({"kind":"iron","p":Vector3(2.6,1.02,1.8),"s":Vector3(0.7,0.06,0.7)})
 	result.append({"kind":"block","p":Vector3(-2.6,0.25,1.75),"s":Vector3(1.0,0.3,0.9)})
