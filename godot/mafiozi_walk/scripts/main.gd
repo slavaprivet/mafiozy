@@ -1457,7 +1457,7 @@ func _update_door_hint() -> void:
 	if _door_hint == null:
 		return
 	var action: Dictionary = _current_door_action()
-	if action.get("owner", "") in ["palazzo", "clone", "castle", "castle_chest", "castle_pickup", "tree_log", "barrel", "horse", "balloon", "ship", "powder", "tower", "gate"]:
+	if action.has("world"):
 		_door_hint_world = action.world
 	elif not _printshop_data.is_empty():
 		_door_hint_world = _v3(_printshop_data.doors.public.anchor) + Vector3.UP * 2.2

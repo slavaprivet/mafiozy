@@ -345,6 +345,10 @@ func run()->void:
 	var forge:Node=plan.huts[plan.huts.size()-1]
 	for i in 5: forge._physics_process(1.0)
 	check(bool(forge.snapshot().complete),"forge completes in bounded build")
+	player.global_position=forge.to_global(Vector3(1.9,0.0,2.2))
+	scene.call("_update_door_hint")
+	check(str(scene.get("_door_hint_owner"))=="forge","forge owns the E prompt near its workbench")
+	check((scene.get("_door_hint_world") as Vector3).distance_to(forge.to_global(Vector3(1.9,1.5,0.9)))<0.01,"E forge prompt stays above the workbench")
 	check(int(resources.count("stone"))==0 and int(resources.count("iron"))==0 and int(resources.count("wood"))==0,"forge spends stone, iron and wood")
 	check(bool(forge.call("open_crafting")),"forge opens the crafting menu")
 	forge.call("_select_recipe","axe")
