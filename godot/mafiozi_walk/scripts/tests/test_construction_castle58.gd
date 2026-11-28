@@ -54,15 +54,19 @@ func run()->void:
 	check(is_instance_valid(plan._selector.find_child("CarouselNext",true,false)),"carousel exposes next control")
 	check(str(plan._selector.find_child("CarouselCounter",true,false).text)=="1  /  %d"%plan._building_catalog.size(),"carousel reports selected card")
 	check(is_instance_valid(plan._selector.find_child("FutureConstructionSections",true,false)),"future categories have a stable insertion point")
-	# Каталог листается по кругу: кибитка, затем пустые слоты с ценой.
+	# Каталог листается по кругу: кибитка, забор, затем пустые слоты с ценой.
 	plan._move_carousel(1); await process_frame
 	check(str(plan._selector.find_child("CarouselCounter",true,false).text)=="2  /  %d"%plan._building_catalog.size(),"carousel advances to the next slot")
-	check(str(plan._carousel_name.text)=="АМБАР","second slot keeps its future name")
+	check(str(plan._carousel_name.text)=="ДЕРЕВЯННЫЙ ЗАБОР","second slot is the wooden fence")
+	check(bool(plan._current_building().get("ready",false)),"fence is buildable")
+	check(str(plan._cost_label.text).contains("5 ДРЕВЕСИНЫ"),"fence costs five wood")
+	check(is_instance_valid(plan._selector.find_child("ExactFence3DPreview",true,false)),"fence slot shows its own 3D preview")
+	plan._move_carousel(1); await process_frame
+	check(str(plan._carousel_name.text)=="АМБАР","third slot keeps a future name")
 	check(not bool(plan._current_building().get("ready",false)),"empty slot is not buildable")
-	check(str(plan._cost_label.text).contains("ДРЕВЕСИНЫ"),"empty slot still shows its resource cost")
 	plan._choose_current_building(); await process_frame
 	check(not plan.placing,"empty slot does not start placement")
-	plan._move_carousel(-1); await process_frame
+	plan._move_carousel(-1); plan._move_carousel(-1); await process_frame
 	check(plan._carousel_index==0 and str(plan._carousel_name.text)=="КИБИТКА","carousel returns to the hut")
 	plan._move_carousel(-1); await process_frame
 	check(plan._carousel_index==plan._building_catalog.size()-1,"left arrow wraps to the last slot")
@@ -108,5 +112,28 @@ func run()->void:
 	catapult._fly_velocity=Vector3(0.0,0.0,22.0)
 	catapult._impact({"position":hut.to_global(Vector3(0.0,1.2,-2.0)),"normal":Vector3.BACK,"collider":hut._body})
 	check(bool(catapult._last_impact.get("hut",false)) and bool(catapult._last_impact.get("ok",false)),"live catapult impact routes into built hut structure")
+	# Второй готовый слот — забор: своя цена, свой призрак, свои запреты.
+	plan._move_carousel(1); await process_frame
+	check(str(plan._carousel_name.text)=="ДЕРЕВЯННЫЙ ЗАБОР","catalogue is on the fence")
+	plan._choose_current_building(); await process_frame
+	check(plan.placing,"fence starts placement")
+	check(plan._placement_shape.size==Vector3(2.8,1.95,0.62),"fence uses its own placement volume")
+	check(plan._ghost_mm.instance_count>0,"fence ghost is rebuilt from its own parts")
+	check(str(plan._placement_reason(Transform3D(Basis.IDENTITY,castle.global_position)))=="Строительство у замка запрещено","castle denied for the fence")
+	check(str(plan._placement_reason(Transform3D(Basis.IDENTITY,water_point)))=="На воде строить нельзя","water denied for the fence")
+	var fence_at:=Transform3D.IDENTITY
+	for offset:Vector3 in [Vector3(-6.0,0.0,0.0),Vector3(6.0,0.0,0.0),Vector3(0.0,0.0,-6.0),Vector3(0.0,0.0,6.0),Vector3(-8.0,0.0,3.0)]:
+		var spot:=Transform3D(Basis.IDENTITY,chosen.origin+offset)
+		if str(plan._placement_reason(spot)).is_empty(): fence_at=spot; break
+	check(fence_at!=Transform3D.IDENTITY,"free spot for the fence found")
+	check(resources.add_resource("wood",5),"seed fence wood")
+	plan._candidate=fence_at; plan._confirm(); await process_frame
+	check(resources.count("wood")==0,"fence costs five wood once")
+	check(plan.huts.size()==2,"fence is appended to the build list")
+	var fence:Node=plan.huts[1]
+	for i in 3: fence._physics_process(1.0)
+	check(bool(fence.snapshot().complete),"fence completes in bounded build")
+	check(int(fence.snapshot().pieces)>20,"fence is a full palisade section")
+	check(fence.has_method("apply_explosion") and fence.has_method("apply_melee_hit"),"fence answers the same damage contract as the hut")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)
