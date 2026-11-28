@@ -38,17 +38,18 @@ static func specification() -> Array[Dictionary]:
 	for sx: float in [-1.0,1.0]:
 		for sz: float in [-1.0,1.0]:
 			result.append({"kind":"post","axis":"y","p":Vector3(sx * HALF,2.6,sz * HALF),"s":Vector3(0.32,5.2,0.32)})
-	# Сруб до 2.45 м: три стены глухие, в передней дверной проём 1.0 м.
-	for course in 6:
-		var y := 0.28 + course * 0.43
-		result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,-HALF),"s":Vector3(SHAFT + 0.25,0.24,0.24)})
+	# Сруб до 2.45 м: курсы бревна идут внахлёст, без щелей между венцами.
+	# Три стены глухие, в передней дверной проём 1.0 м.
+	for course in 8:
+		var y := 0.26 + course * 0.31
+		result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,-HALF),"s":Vector3(SHAFT + 0.25,0.34,0.34)})
 		for side: float in [-1.0,1.0]:
-			result.append({"kind":"log","axis":"z","p":Vector3(side * HALF,y,0.0),"s":Vector3(0.24,0.24,SHAFT + 0.25)})
-		if y < 2.05:
+			result.append({"kind":"log","axis":"z","p":Vector3(side * HALF,y,0.0),"s":Vector3(0.34,0.34,SHAFT + 0.25)})
+		if y < 2.0:
 			for side: float in [-1.0,1.0]:
-				result.append({"kind":"log","axis":"x","p":Vector3(side * 0.98,y,HALF),"s":Vector3(0.98,0.24,0.24)})
+				result.append({"kind":"log","axis":"x","p":Vector3(side * 0.98,y,HALF),"s":Vector3(0.98,0.34,0.34)})
 		else:
-			result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,HALF),"s":Vector3(SHAFT + 0.25,0.24,0.24)})
+			result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,HALF),"s":Vector3(SHAFT + 0.25,0.34,0.34)})
 	# Настил площадки.
 	for index in 6:
 		var z := -1.2 + index * 0.48
@@ -68,11 +69,12 @@ static func specification() -> Array[Dictionary]:
 			0: result.append({"kind":"plank","p":Vector3(0.0,RAIL_TOP,-1.30),"s":Vector3(SHAFT + 0.2,0.12,0.12)})
 			1: result.append({"kind":"plank","p":Vector3(0.0,RAIL_TOP,1.30),"s":Vector3(SHAFT + 0.2,0.12,0.12)})
 			_: result.append({"kind":"plank","p":Vector3(-1.30,RAIL_TOP,0.0),"s":Vector3(0.12,0.12,SHAFT + 0.2)})
-	# Лестница снаружи правой стены.
+	# Лестница снаружи правой стены: брёвна толще, поэтому стойки вынесены
+	# за плоскость стены, иначе лестница оказалась бы вмурована в сруб.
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"plank","p":Vector3(1.58,2.1,side * 0.34),"s":Vector3(0.09,4.2,0.09)})
+		result.append({"kind":"plank","p":Vector3(1.76,2.1,side * 0.34),"s":Vector3(0.09,4.2,0.09)})
 	for rung in 10:
-		result.append({"kind":"plank","p":Vector3(1.58,0.3 + rung * 0.4,0.0),"s":Vector3(0.07,0.07,0.72)})
+		result.append({"kind":"plank","p":Vector3(1.76,0.3 + rung * 0.4,0.0),"s":Vector3(0.07,0.07,0.72)})
 	return result
 
 
@@ -187,7 +189,7 @@ func climb_assist(actor: CharacterBody3D, delta: float) -> void:
 	if not _complete or _destroyed or not is_instance_valid(actor): return
 	if not is_finite(delta) or delta <= 0.0 or delta > 0.25: return
 	var local := to_local(actor.global_position)
-	var on_ladder := local.x > 1.5 and local.x < 2.15 and absf(local.z) < 0.55
+	var on_ladder := local.x > 1.68 and local.x < 2.35 and absf(local.z) < 0.55
 	var in_zone := local.y > -0.3 and local.y < PLATFORM_Y + 0.18 and on_ladder
 	if not in_zone:
 		_climbing = false
@@ -203,12 +205,12 @@ func climb_assist(actor: CharacterBody3D, delta: float) -> void:
 	var top := PLATFORM_Y
 	var next_y := clampf(local.y + CLIMB_SPEED * axis * delta,bottom,top)
 	var grab := minf(1.0,delta * 7.0)
-	var next_local := Vector3(lerpf(local.x,1.82,grab),next_y,lerpf(local.z,0.0,grab))
+	var next_local := Vector3(lerpf(local.x,1.92,grab),next_y,lerpf(local.z,0.0,grab))
 	if axis > 0.0 and next_y >= top - 0.001:
 		next_local = Vector3(1.15,PLATFORM_Y + 0.16,0.0)
 		_climbing = false
 	if axis < 0.0 and next_y <= bottom + 0.001:
-		next_local.x = 2.2
+		next_local.x = 2.4
 	actor.global_position = to_global(next_local)
 	actor.velocity = Vector3(0.0,CLIMB_SPEED * axis,0.0)
 
