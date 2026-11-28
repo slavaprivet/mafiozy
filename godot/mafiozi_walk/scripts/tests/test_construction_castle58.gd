@@ -22,6 +22,15 @@ func run()->void:
 	var plan:Node=weapons.construction_plan
 	var castle:Node3D=scene.get("preview_castle")
 	check(not str(plan._placement_reason(Transform3D(Basis.IDENTITY,castle.global_position))).is_empty(),"castle footprint denied")
+	var ship:Node=scene.get("preview_ship")
+	check(is_instance_valid(ship) and is_instance_valid(ship.get("basin")),"water basin available")
+	var basin:Node=ship.get("basin")
+	var water_point:=Vector3(115.0,float(basin.call("water_level")),975.0)
+	check(float(basin.call("depth_at",water_point.x,water_point.z))>0.08,"water sample is wet")
+	check(str(plan._placement_reason(Transform3D(Basis.IDENTITY,water_point)))=="На воде строить нельзя","water placement explicitly denied")
+	plan._choose_hut(); await process_frame
+	check(bool(scene.get("_player").get("_free_mouse_look")),"placement recaptures gameplay mouse")
+	plan.cancel(); await process_frame
 	check(resources.add_resource("wood",15),"seed construction wood")
 	var candidates:=[]
 	for z in range(995,1081,10):

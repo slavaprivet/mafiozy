@@ -47,7 +47,7 @@ func cancel() -> void:
 	if is_instance_valid(_selector): _selector.visible=false
 	if is_instance_valid(_ghost): _ghost.visible=false
 	if is_instance_valid(_placement_panel): _placement_panel.visible=false
-	if is_instance_valid(player) and selected: player.set_mouse_captured(true)
+	if is_instance_valid(player) and selected: call_deferred("_capture_cursor")
 
 func input_event(event: InputEvent) -> bool:
 	if not selected: return false
@@ -71,7 +71,12 @@ func _open_selector() -> void:
 func _choose_hut() -> void:
 	selector_open=false; _selector.visible=false; placing=true; _ghost.visible=true
 	_placement_panel.visible=true
-	player.set_mouse_captured(true); _update_candidate()
+	call_deferred("_capture_cursor"); _update_candidate()
+
+func _capture_cursor() -> void:
+	if not selected or selector_open or not is_instance_valid(player) or not player.is_inside_tree(): return
+	player.set_mouse_captured(true)
+	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func _process(delta: float) -> void:
 	if not selected or not placing: return
@@ -103,12 +108,22 @@ func _placement_reason(at: Transform3D) -> String:
 	if is_instance_valid(castle):
 		var local:=castle.to_local(at.origin); var half:=float(castle.call("wall_half")) if castle.has_method("wall_half") else 64.0
 		if absf(local.x)<half+CASTLE_MARGIN and absf(local.z)<half+CASTLE_MARGIN: return "Строительство у замка запрещено"
+	if _is_water_footprint(at): return "На воде строить нельзя"
 	var support_reason:=_support_reason(at)
 	if not support_reason.is_empty(): return support_reason
 	_placement_query.transform=at.translated_local(Vector3(0,1.8,0))
 	var hits:=player.get_world_3d().direct_space_state.intersect_shape(_placement_query,8)
 	if not hits.is_empty(): return "Место занято"
 	return ""
+
+func _is_water_footprint(at:Transform3D)->bool:
+	var ship:Variant=scene.get("preview_ship") if is_instance_valid(scene) else null
+	var basin:Variant=ship.get("basin") if is_instance_valid(ship) else null
+	if not is_instance_valid(basin) or not basin.has_method("depth_at"): return false
+	for offset:Vector3 in [Vector3.ZERO,Vector3(-2.1,0,-1.7),Vector3(2.1,0,-1.7),Vector3(-2.1,0,1.7),Vector3(2.1,0,1.7)]:
+		var point:Vector3=at*offset
+		if float(basin.call("depth_at",point.x,point.z))>0.08: return true
+	return false
 
 func _support_reason(at: Transform3D) -> String:
 	var samples:=[Vector3.ZERO,Vector3(-2.1,0,-1.7),Vector3(2.1,0,-1.7),Vector3(-2.1,0,1.7),Vector3(2.1,0,1.7)]
@@ -147,6 +162,7 @@ func _confirm() -> void:
 		hut.queue_free(); inventory.call("add_resource","wood",HUT_COST); _notice("Не удалось начать строительство",false); return
 	huts.append(hut); _notice("Строительство началось · −15 древесины",true)
 	placing=false; _ghost.visible=false; _placement_panel.visible=false
+	call_deferred("_capture_cursor")
 
 func _notice(value:String,positive:bool)->void:
 	if is_instance_valid(inventory) and inventory.has_method("notify"): inventory.call("notify",value,positive)
@@ -176,7 +192,7 @@ func _build_selector() -> void:
 	var style:=StyleBoxFlat.new(); style.bg_color=Color("151b1cf2"); style.border_color=Color("c39a50"); style.set_border_width_all(2); style.set_corner_radius_all(10); _selector.add_theme_stylebox_override("panel",style)
 	var column:=VBoxContainer.new(); column.add_theme_constant_override("separation",10); _selector.add_child(column)
 	var title:=Label.new(); title.text="ПЛАН ПОСТРОЙКИ"; title.add_theme_font_size_override("font_size",22); title.add_theme_color_override("font_color",Color("efd17f")); column.add_child(title)
-	var button:=Button.new(); button.text="КИБИТКА\nНебольшой дом · дверь и окно\n15 древесины"; button.custom_minimum_size=Vector2(300,110); button.pressed.connect(_choose_hut); column.add_child(button)
+	var button:=Button.new(); button.text="КИБИТКА\nБревенчатый дом · дверь и 2 окна\n15 древесины"; button.custom_minimum_size=Vector2(300,110); button.pressed.connect(_choose_hut); column.add_child(button)
 	_status=Label.new(); _status.text="ПКМ · выбрать постройку"; _status.add_theme_color_override("font_color",Color("c9c2ae")); column.add_child(_status)
 	_placement_panel=PanelContainer.new(); _placement_panel.visible=false; _placement_panel.set_anchors_preset(Control.PRESET_CENTER_TOP); _placement_panel.position=Vector2(-235,24); _placement_panel.custom_minimum_size=Vector2(470,42); _layer.add_child(_placement_panel)
 	var placement_style:=StyleBoxFlat.new(); placement_style.bg_color=Color("111719dc"); placement_style.border_color=Color("9b7a43"); placement_style.set_border_width_all(1); placement_style.set_corner_radius_all(7); _placement_panel.add_theme_stylebox_override("panel",placement_style)

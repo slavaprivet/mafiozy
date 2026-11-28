@@ -21,15 +21,22 @@ func run()->void:
 	check(inventory.spend_resource("wood",15),"exact spend")
 	check(inventory.count("wood")==0,"exact spend committed")
 	var specs:=Hut.specification()
-	check(specs.size()>=25,"authored log count")
+	check(specs.size()>=60,"detailed authored timber count")
 	var door_gap:=true
 	for piece:Dictionary in specs:
 		if float(piece.p.z)<-1.9 and float(piece.p.y)<2.0 and absf(float(piece.p.x))<0.61: door_gap=false
 	check(door_gap,"door opening remains clear")
+	var left_window_gap:=true; var right_window_gap:=true
+	for piece:Dictionary in specs:
+		if str(piece.get("kind","log"))=="log" and float(piece.p.y)>0.9 and float(piece.p.y)<1.8 and absf(float(piece.p.z))<0.55:
+			if float(piece.p.x)<-2.3 and float(piece.s.z)>0.5: left_window_gap=false
+			if float(piece.p.x)>2.3 and float(piece.s.z)>0.5: right_window_gap=false
+	check(left_window_gap and right_window_gap,"two side window openings remain clear")
 	var hut:=Hut.new(); root.add_child(hut)
 	var result:Dictionary=hut.install(Transform3D.IDENTITY)
 	check(bool(result.get("ok",false)),"hut install")
 	check(int(result.get("pieces",0))==specs.size(),"all pieces instanced")
+	check(int(hut.snapshot().draw_batches)==3,"hut remains three bounded visual draw batches")
 	for i in 6: hut._physics_process(1.0)
 	check(bool(hut.snapshot().complete),"five second build completes")
 	var before:int=hut.snapshot().alive
