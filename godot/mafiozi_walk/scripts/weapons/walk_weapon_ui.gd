@@ -226,7 +226,7 @@ func _toggle_armor(id: String) -> void:
 	_apply_armor_visual()
 
 
-## Надетый тяжёлый нагрудник появляется на герое металлической пластиной.
+## Надетые тяжёлые доспехи появляются на герое металлическими плитами.
 func _apply_armor_visual() -> void:
 	var scene: Node = host.scene
 	if not is_instance_valid(scene): return
@@ -234,14 +234,35 @@ func _apply_armor_visual() -> void:
 	if not is_instance_valid(hero): return
 	var visual: Node3D = hero.get("_visual") as Node3D
 	if not is_instance_valid(visual): return
-	var existing: Node = visual.get_node_or_null("ForgedArmorBody")
-	if _worn_armor.has("armor_body"):
+	var plate_material := StandardMaterial3D.new(); plate_material.albedo_color = Color("aeb6bf")
+	plate_material.metallic = 0.6; plate_material.roughness = 0.45
+	var dark_material := StandardMaterial3D.new(); dark_material.albedo_color = Color("767e88")
+	dark_material.metallic = 0.55; dark_material.roughness = 0.5
+	# Нагрудник
+	_place_plate(visual,"ForgedArmorBody",_worn_armor.has("armor_body"),Vector3(0.46,0.44,0.28),
+		Vector3(0.0,1.12,0.02),plate_material)
+	# Шлем
+	_place_plate(visual,"ForgedArmorHelm",_worn_armor.has("armor_helm"),Vector3(0.30,0.24,0.30),
+		Vector3(0.0,1.66,0.01),dark_material)
+	# Поняти
+	_place_plate(visual,"ForgedArmorPantsLeft",_worn_armor.has("armor_pants"),Vector3(0.16,0.34,0.20),
+		Vector3(-0.10,0.62,0.0),plate_material)
+	_place_plate(visual,"ForgedArmorPantsRight",_worn_armor.has("armor_pants"),Vector3(0.16,0.34,0.20),
+		Vector3(0.10,0.62,0.0),plate_material)
+	# Наголенники
+	_place_plate(visual,"ForgedArmorBootsLeft",_worn_armor.has("armor_boots"),Vector3(0.17,0.22,0.24),
+		Vector3(-0.10,0.20,0.02),dark_material)
+	_place_plate(visual,"ForgedArmorBootsRight",_worn_armor.has("armor_boots"),Vector3(0.17,0.22,0.24),
+		Vector3(0.10,0.20,0.02),dark_material)
+
+
+func _place_plate(visual: Node3D, node_name: String, worn: bool, size: Vector3, at: Vector3, material: Material) -> void:
+	var existing: Node = visual.get_node_or_null(node_name)
+	if worn:
 		if is_instance_valid(existing): return
-		var plate := MeshInstance3D.new(); plate.name = "ForgedArmorBody"
-		var box := BoxMesh.new(); box.size = Vector3(0.46,0.44,0.28)
-		var material := StandardMaterial3D.new(); material.albedo_color = Color("aeb6bf")
-		material.metallic = 0.6; material.roughness = 0.45; box.material = material
-		plate.mesh = box; plate.position = Vector3(0.0,1.12,0.02); visual.add_child(plate)
+		var piece := MeshInstance3D.new(); piece.name = node_name
+		var box := BoxMesh.new(); box.size = size; box.material = material
+		piece.mesh = box; piece.position = at; visual.add_child(piece)
 	elif is_instance_valid(existing):
 		existing.queue_free()
 
