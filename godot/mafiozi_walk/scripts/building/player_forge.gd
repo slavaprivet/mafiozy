@@ -73,6 +73,9 @@ var _active_category := "weapon"
 var _armor_pieces: Array[String] = []
 var _crafting_id := ""
 var _craft_elapsed := 0.0
+var _craft_costs := {"wood":0,"iron":0}
+var _craft_health_owner: Object
+var _craft_start_hp := INF
 var _craft_parts: Array[MeshInstance3D] = []
 var _armor_reveal: MeshInstance3D
 var _armor_full_mesh: Mesh
@@ -338,6 +341,7 @@ func apply_explosion(event: Dictionary) -> Dictionary:
 func _collapse(world_point: Vector3) -> void:
 	if _destroyed: return
 	_destroyed = true
+	if not _crafting_id.is_empty(): _cancel_craft()
 	for i in _pieces.size():
 		_hp[i] = 0.0
 		if is_instance_valid(_shapes[i]): _shapes[i].set_deferred("disabled",true)
@@ -596,6 +600,12 @@ func _craft(id: String) -> void:
 	if _table_weapon != "" or _crafting_id != "" or not CRAFT_RECIPES.has(id): return
 	var recipe: Dictionary = CRAFT_RECIPES[id]
 	if int(_pending.get("wood",0)) < int(recipe.wood) or int(_pending.get("iron",0)) < int(recipe.iron): return
+	_craft_costs={"wood":int(recipe.wood),"iron":int(recipe.iron)}
+	_craft_health_owner=null; _craft_start_hp=INF
+	var scene:Node=_weapons.get("scene") as Node if is_instance_valid(_weapons) else get_tree().current_scene
+	if is_instance_valid(scene):
+		_craft_health_owner=scene.get("hero_vitals") as Object
+		if is_instance_valid(_craft_health_owner): _craft_start_hp=float(_craft_health_owner.get("hp"))
 	_pending["wood"] = 0; _pending["iron"] = 0
 	_spawn_table_item(id)
 	_crafting_id=id; _craft_elapsed=0.0
@@ -660,6 +670,10 @@ func _start_craft_visuals() -> void:
 				var head:=MeshInstance3D.new(); var box:=BoxMesh.new(); box.size=Vector3(0.25,0.10,0.12); box.material=_material(Color("777e85"),0.45,0.7); head.mesh=box; head.position.y=0.25; _hammer.add_child(head)
 
 func _advance_craft(delta:float)->void:
+	if _crafting_id.is_empty(): return
+	if is_instance_valid(_craft_health_owner) and float(_craft_health_owner.get("hp"))<_craft_start_hp-0.0001:
+		_cancel_craft()
+		return
 	_craft_elapsed=minf(CRAFT_SECONDS,_craft_elapsed+delta)
 	var t:=_craft_elapsed/CRAFT_SECONDS
 	if is_instance_valid(_progress_fill): _progress_fill.scale.x=maxf(0.001,t); _progress_fill.position.x=-0.54*(1.0-t)
@@ -678,18 +692,39 @@ func _advance_craft(delta:float)->void:
 	if is_instance_valid(_armor_reveal): _armor_reveal.mesh=_armor_full_mesh; _armor_reveal.visible=true
 	_armor_stages.clear(); _armor_reveal=null; _armor_full_mesh=null
 	if is_instance_valid(_table_label): _table_label.visible=true
+	_clear_craft_visuals()
+	_craft_costs={"wood":0,"iron":0}; _craft_health_owner=null; _craft_start_hp=INF
+	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
+		_inventory.call("notify","%s выкован · забери со стола по E"%str(CRAFT_RECIPES[finished].title),true)
+	set_process(is_instance_valid(_ui) and _ui.visible)
+
+
+func _cancel_craft() -> void:
+	if _crafting_id.is_empty(): return
+	_crafting_id=""; _craft_elapsed=0.0
+	for resource_id:String in ["wood","iron"]:
+		var amount:=int(_craft_costs.get(resource_id,0))
+		if amount>0 and is_instance_valid(_inventory): _inventory.call("add_resource",resource_id,amount)
+	_craft_costs={"wood":0,"iron":0}; _craft_health_owner=null; _craft_start_hp=INF
+	if is_instance_valid(_table_item): _table_item.queue_free()
+	if is_instance_valid(_table_label): _table_label.queue_free()
+	_table_item=null; _table_label=null; _table_weapon=""
+	_craft_parts.clear(); _armor_stages.clear(); _armor_reveal=null; _armor_full_mesh=null
+	_clear_craft_visuals()
+	if is_instance_valid(_inventory): _inventory.call("notify","Ковка прервана · ресурсы возвращены",false)
+	set_process(is_instance_valid(_ui) and _ui.visible)
+
+
+func _clear_craft_visuals() -> void:
 	if is_instance_valid(_hammer): _hammer.get_parent().queue_free()
 	_hammer=null
 	if is_instance_valid(_hammer_pose): _hammer_pose.queue_free()
 	_hammer_pose=null
 	if is_instance_valid(_player): _player.call("set_station_hold",_previous_station_hold)
 	if is_instance_valid(_progress): _progress.queue_free()
-	_progress=null
+	_progress=null; _progress_fill=null; _progress_text=null
 	if is_instance_valid(_craft_sparks): _craft_sparks.queue_free()
 	_craft_sparks=null
-	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
-		_inventory.call("notify","%s выкован · забери со стола по E"%str(CRAFT_RECIPES[finished].title),true)
-	set_process(is_instance_valid(_ui) and _ui.visible)
 
 
 func _exit_tree() -> void:
