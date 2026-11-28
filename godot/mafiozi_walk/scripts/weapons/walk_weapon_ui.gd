@@ -132,6 +132,12 @@ void fragment() {
 		tab.custom_minimum_size = Vector2(150,30); tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tab.add_theme_font_size_override("font_size",12)
 		tab.add_theme_stylebox_override("normal",_normal); tab.add_theme_stylebox_override("hover",panel_style("fff1cb","d99027",7))
+		var tab_pressed := panel_style("f3e2bd","b07f36",7); tab_pressed.set_border_width_all(2)
+		tab.add_theme_stylebox_override("pressed",tab_pressed); tab.add_theme_stylebox_override("focus",tab_pressed)
+		tab.add_theme_stylebox_override("disabled",panel_style("d9c9aa","a59678",7))
+		for color_key: String in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+			tab.add_theme_color_override(color_key,Color("34281d"))
+		tab.add_theme_color_override("font_disabled_color",Color("8b8474"))
 		tab.pressed.connect(_show_tab.bind(tab_id)); tabs.add_child(tab); _tab_buttons[tab_id] = tab
 	scroll = ScrollContainer.new(); scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL; scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; column.add_child(scroll)
 	armor_scroll = ScrollContainer.new(); armor_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -203,6 +209,7 @@ func _refresh_armor() -> void:
 		card.add_theme_stylebox_override("normal",_normal)
 		var hover_style := panel_style("fff1cb","d99027",7); hover_style.set_border_width_all(2)
 		card.add_theme_stylebox_override("hover",hover_style)
+		card.add_theme_stylebox_override("pressed",hover_style); card.add_theme_stylebox_override("focus",hover_style)
 		card.pressed.connect(_toggle_armor.bind(id)); armor_grid.add_child(card)
 		var inner := margins(10); inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); card.add_child(inner)
 		var content := VBoxContainer.new(); content.mouse_filter = Control.MOUSE_FILTER_IGNORE; inner.add_child(content)
