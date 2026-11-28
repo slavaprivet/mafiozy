@@ -7,6 +7,7 @@ const MAX_HP := 220.0
 const COSTS := {"stone":100,"iron":55,"wood":20}
 const WeaponIcon := preload("res://scripts/building/weapon_icon.gd")
 const ForgeSlot := preload("res://scripts/building/forge_slot.gd")
+const ForgeResourceCard := preload("res://scripts/building/forge_resource_card.gd")
 const WEAPON_DESCRIPTIONS := {
 	"sword": "быстрые рубящие и колющие удары, лёгкий в руке.",
 	"mace": "тяжёлый дробящий удар, ломает щиты и броню.",
@@ -54,6 +55,7 @@ var _result_icon: Control
 var _pending := {"wood":0,"iron":0}
 var _table_weapon := ""
 var _table_item: Node3D
+var _resource_cards: Dictionary = {}
 
 
 static func specification() -> Array[Dictionary]:
@@ -196,17 +198,18 @@ func _spawn_fire() -> void:
 	fire_quad.material = fire_material
 	fire.process_material = fire_process; fire.draw_pass_1 = fire_quad; add_child(fire)
 	var smoke := GPUParticles3D.new(); smoke.name = "ForgeSmoke"
-	smoke.position = Vector3(-1.9,1.55,-1.08); smoke.amount = 14; smoke.lifetime = 2.6; smoke.emitting = true
+	# Дым выходит из трубы на крыше, а не внутрь помещения.
+	smoke.position = Vector3(-2.1,5.95,-1.9); smoke.amount = 18; smoke.lifetime = 3.2; smoke.emitting = true
 	var smoke_process := ParticleProcessMaterial.new()
-	smoke_process.direction = Vector3(0,1,0); smoke_process.spread = 22.0
-	smoke_process.initial_velocity_min = 0.25; smoke_process.initial_velocity_max = 0.7
-	smoke_process.gravity = Vector3(0.18,0.35,0); smoke_process.scale_min = 0.7; smoke_process.scale_max = 1.7
-	var smoke_quad := QuadMesh.new(); smoke_quad.size = Vector2(0.55,0.55)
+	smoke_process.direction = Vector3(0.3,1,0); smoke_process.spread = 26.0
+	smoke_process.initial_velocity_min = 0.4; smoke_process.initial_velocity_max = 0.9
+	smoke_process.gravity = Vector3(0.45,0.25,0); smoke_process.scale_min = 0.9; smoke_process.scale_max = 2.2
+	var smoke_quad := QuadMesh.new(); smoke_quad.size = Vector2(0.9,0.9)
 	var smoke_material := StandardMaterial3D.new()
 	smoke_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	smoke_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	smoke_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	smoke_material.albedo_color = Color(0.42,0.42,0.44,0.5)
+	smoke_material.albedo_color = Color(0.52,0.52,0.54,0.42)
 	smoke_quad.material = smoke_material
 	smoke.process_material = smoke_process; smoke.draw_pass_1 = smoke_quad; add_child(smoke)
 	# Тёплый свет от горна, чтобы внутри не было темно.
@@ -349,9 +352,8 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(_ui) or not _ui.visible:
 		set_process(false); return
+	# Окно инвентаря (B) может быть открыто одновременно: из него тащат ресурсы.
 	if is_instance_valid(_weapons) and bool(_weapons.get("menu_open")):
-		close_crafting(); return
-	if is_instance_valid(_inventory) and _inventory.has_method("is_open") and bool(_inventory.call("is_open")):
 		close_crafting()
 
 
@@ -367,15 +369,19 @@ func _refund_pending() -> void:
 func _build_ui() -> void:
 	if is_instance_valid(_ui): return
 	_ui = CanvasLayer.new(); _ui.layer = 31; _ui.visible = false; add_child(_ui)
-	var center := CenterContainer.new(); center.set_anchors_preset(Control.PRESET_FULL_RECT); _ui.add_child(center)
-	_panel = PanelContainer.new(); center.add_child(_panel)
+	var room := CenterContainer.new(); room.set_anchors_preset(Control.PRESET_FULL_RECT); _ui.add_child(room)
+	# Окно сдвинуто влево: справа остаётся место для окна инвентаря (B),
+	# из которого в ячейки перетаскивают ресурсы.
+	room.position = Vector2(-200,0); room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel = PanelContainer.new(); room.add_child(_panel)
+	var content := HBoxContainer.new(); content.add_theme_constant_override("separation",12); _panel.add_child(content)
 	var style := StyleBoxFlat.new(); style.bg_color = Color("e7d5ad"); style.border_color = Color("8a6a44")
 	style.set_border_width_all(2); style.set_corner_radius_all(8)
 	style.content_margin_left = 18; style.content_margin_right = 18; style.content_margin_top = 14; style.content_margin_bottom = 14
 	_panel.add_theme_stylebox_override("panel",style)
-	var column := VBoxContainer.new(); column.add_theme_constant_override("separation",8); _panel.add_child(column)
+	var column := VBoxContainer.new(); column.add_theme_constant_override("separation",8); column.size_flags_horizontal = Control.SIZE_EXPAND_FILL; content.add_child(column)
 	var title := Label.new(); title.text = "КУЗНЯ"; title.add_theme_font_size_override("font_size",20); title.add_theme_color_override("font_color",Color("3a2c1c")); column.add_child(title)
-	var hint := Label.new(); hint.text = "Выбери оружие, перетащи ресурсы из инвентаря (B) в ячейки и нажми СОЗДАТЬ · Esc — закрыть"
+	var hint := Label.new(); hint.text = "Выбери оружие и перетащи ресурсы из колонки справа в ячейки · Esc — закрыть"
 	hint.add_theme_font_size_override("font_size",11); hint.add_theme_color_override("font_color",Color("7a6446")); column.add_child(hint)
 	# Иконки оружия: наведение показывает описание, нажатие выбирает рецепт.
 	var weapons_row := HBoxContainer.new(); weapons_row.add_theme_constant_override("separation",6); column.add_child(weapons_row)
@@ -407,6 +413,25 @@ func _build_ui() -> void:
 	var close_button := Button.new(); close_button.text = "ВЫЙТИ"; close_button.custom_minimum_size = Vector2(430,30)
 	close_button.add_theme_font_size_override("font_size",12); _style_button(close_button)
 	close_button.pressed.connect(close_crafting); column.add_child(close_button)
+	# Справа у края экрана — маленькое окно с ресурсами: их перетаскивают в ячейки.
+	var resources_panel := PanelContainer.new(); resources_panel.name = "ForgeResources"
+	resources_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT); resources_panel.position = Vector2(-244,210)
+	resources_panel.custom_minimum_size = Vector2(224,0)
+	var res_style := StyleBoxFlat.new(); res_style.bg_color = Color("e7d5ad"); res_style.border_color = Color("8a6a44")
+	res_style.set_border_width_all(2); res_style.set_corner_radius_all(8)
+	res_style.content_margin_left = 12; res_style.content_margin_right = 12; res_style.content_margin_top = 10; res_style.content_margin_bottom = 10
+	resources_panel.add_theme_stylebox_override("panel",res_style); _ui.add_child(resources_panel)
+	var resources_column := VBoxContainer.new(); resources_column.add_theme_constant_override("separation",6)
+	resources_panel.add_child(resources_column)
+	var resources_title := Label.new(); resources_title.text = "РЕСУРСЫ"
+	resources_title.add_theme_font_size_override("font_size",13); resources_title.add_theme_color_override("font_color",Color("3a2c1c"))
+	resources_column.add_child(resources_title)
+	var resources_hint := Label.new(); resources_hint.text = "перетащи в ячейку"
+	resources_hint.add_theme_font_size_override("font_size",10); resources_hint.add_theme_color_override("font_color",Color("7a6446"))
+	resources_column.add_child(resources_hint)
+	for id: String in ["wood","stone","iron"]:
+		var card := ForgeResourceCard.new(); card.configure(_inventory,id)
+		resources_column.add_child(card); _resource_cards[id] = card
 
 
 func _style_button(button: Button) -> void:
@@ -463,6 +488,9 @@ func _refresh_ui() -> void:
 		var button: Button = _weapon_buttons[id]
 		button.modulate = Color(1,1,1,1) if id == _selected_recipe else Color(1,1,1,0.7)
 	if is_instance_valid(_result_icon): _result_icon.set_weapon(_selected_recipe)
+	for id: String in _resource_cards:
+		var card: ForgeResourceCard = _resource_cards[id]
+		card.refresh()
 	if is_instance_valid(_desc_label) and _desc_label.text.is_empty(): _show_description(_selected_recipe)
 	var ready := int(_pending.get("wood",0)) >= int(recipe.wood) and int(_pending.get("iron",0)) >= int(recipe.iron)
 	if is_instance_valid(_craft_button):

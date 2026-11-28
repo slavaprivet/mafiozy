@@ -1,0 +1,52 @@
+extends Panel
+## Компактная карточка ресурса в окне кузницы: иконка, количество и
+## перетаскивание в ячейку стола.
+
+const ResourceIcon := preload("res://scripts/inventory/resource_item_icon.gd")
+
+var inventory: Node
+var resource_id := "wood"
+var _icon: Control
+var _count: Label
+
+
+func configure(inv: Node, id: String) -> void:
+	inventory = inv
+	resource_id = id
+	custom_minimum_size = Vector2(116,86)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("f3e6c8"); style.border_color = Color("b99a6c")
+	style.set_border_width_all(1); style.set_corner_radius_all(7)
+	add_theme_stylebox_override("panel",style)
+	_icon = ResourceIcon.new(); _icon.set_kind(id)
+	_icon.position = Vector2(13,4); _icon.size = Vector2(90,58); _icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_icon)
+	_count = Label.new(); _count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_count.position = Vector2(0,62); _count.size = Vector2(116,20)
+	_count.add_theme_font_size_override("font_size",12); _count.add_theme_color_override("font_color",Color("3a2c1c"))
+	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(_count)
+	refresh()
+
+
+func refresh() -> void:
+	var amount := int(inventory.call("count",resource_id)) if is_instance_valid(inventory) else 0
+	if is_instance_valid(_count): _count.text = "× %d" % amount
+	if is_instance_valid(_icon): _icon.modulate = Color(1,1,1,1) if amount > 0 else Color(1,1,1,0.35)
+
+
+func _get_drag_data(_at_position: Vector2) -> Variant:
+	if not is_instance_valid(inventory): return null
+	var amount := int(inventory.call("count",resource_id))
+	if amount <= 0: return null
+	var preview := PanelContainer.new(); preview.custom_minimum_size = Vector2(84,64)
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new(); style.bg_color = Color("f3e6c8"); style.border_color = Color("b07f36")
+	style.set_border_width_all(2); style.set_corner_radius_all(8); preview.add_theme_stylebox_override("panel",style)
+	var icon := ResourceIcon.new(); icon.set_kind(resource_id); icon.custom_minimum_size = Vector2(80,60)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE; preview.add_child(icon)
+	var label := Label.new(); label.text = "× %d" % amount; label.position = Vector2(52,42)
+	label.add_theme_font_size_override("font_size",13); label.add_theme_color_override("font_color",Color("3a2c1c"))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE; preview.add_child(label)
+	set_drag_preview(preview)
+	return {"resource_id":resource_id,"amount":amount}
