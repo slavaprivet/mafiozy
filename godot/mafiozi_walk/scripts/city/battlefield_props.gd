@@ -48,6 +48,7 @@ var _resource_inventory: Node
 var _player_actor: CharacterBody3D
 var _falling_trees: Array[Dictionary] = []
 var _tree_logs: Array[WeakRef] = []
+var _stone_pickup_mesh: BoxMesh
 var _pending_tree_logs: Array[Dictionary] = []
 var _tree_hp_label: Label3D
 var _tree_hp_meter: Image
@@ -1312,11 +1313,35 @@ func _drain_pending_tree_logs() -> void:
 	while _tree_logs.size()<TREE_LOG_LIMIT and not _pending_tree_logs.is_empty():
 		_spawn_log_body(_pending_tree_logs.pop_front())
 
+func _stone_block_mesh() -> BoxMesh:
+	if is_instance_valid(_stone_pickup_mesh): return _stone_pickup_mesh
+	var material:=StandardMaterial3D.new(); material.albedo_color=Color("8d8d86"); material.roughness=0.96
+	var mesh:=BoxMesh.new(); mesh.size=Vector3(0.42,0.26,0.34); mesh.material=material
+	_stone_pickup_mesh=mesh; return mesh
+
+
 func _spawn_log_body(spec: Dictionary) -> RigidBody3D:
 	var units:=maxi(1,int(spec.get("units",1))); var stack:=bool(spec.get("stack",false))
 	var body:=RigidBody3D.new(); body.name="PickupLogStack" if stack else "PickupLog"; body.mass=0.72 if stack else 0.42; body.can_sleep=true; body.linear_damp=5.5; body.angular_damp=9.0; body.collision_layer=4; body.collision_mask=1
 	var physics:=PhysicsMaterial.new(); physics.friction=1.0; physics.bounce=0.0; body.physics_material_override=physics
+	var resource:=str(spec.get("resource","wood"))
 	body.set_meta("battlefield_log",true); body.set_meta("wood_units",units); body.set_meta("inventory_stack",stack)
+	body.set_meta("pickup_resource",resource)
+	if resource == "stone":
+		var blocks:=mini(4,units) if stack else 1
+		var pile:=MultiMesh.new(); pile.transform_format=MultiMesh.TRANSFORM_3D
+		pile.mesh=_stone_block_mesh(); pile.instance_count=blocks
+		for index in blocks:
+			var offset:=Vector3(-0.16+float(index%2)*0.32,0.14+float(index/2)*0.26,0.0)
+			pile.set_instance_transform(index,Transform3D(Basis.from_euler(Vector3(0.0,float(index)*0.6,0.0)),offset))
+		var pile_visual:=MultiMeshInstance3D.new(); pile_visual.multimesh=pile; body.add_child(pile_visual)
+		var stone_shape:=CollisionShape3D.new(); var stone_box:=BoxShape3D.new()
+		stone_box.size=Vector3(0.62,0.30+float(ceili(float(blocks)/2.0)-1.0)*0.26,0.42)
+		stone_shape.shape=stone_box; body.add_child(stone_shape)
+		body.position=spec.position; body.rotation.y=float(spec.get("rotation",0.0)); add_child(body)
+		var stone_impulse:Vector3=spec.get("impulse",Vector3.ZERO)
+		if not stone_impulse.is_zero_approx(): body.apply_central_impulse(stone_impulse)
+		_tree_logs.append(weakref(body)); return body
 	var visible_count:=mini(6,units) if stack else 1
 	if stack:
 		var multi := MultiMesh.new()
@@ -1342,15 +1367,20 @@ func _spawn_log_body(spec: Dictionary) -> RigidBody3D:
 	if not impulse.is_zero_approx(): body.apply_central_impulse(impulse)
 	_tree_logs.append(weakref(body)); return body
 
-## Снос постройки: дерево ложится на землю стопкой у её основания и
-## подбирается обычным E, как брёвна с деревьев.
-func drop_building_wood(world_position: Vector3, amount: int) -> Dictionary:
+## Снос постройки: материал падает на землю стопкой у основания и подбирается
+## обычным E — дерево даёт дерево, каменная кладка даёт камень.
+func drop_building_material(world_position: Vector3, amount: int, resource: String) -> Dictionary:
 	if amount <= 0: return {"ok":false,"accepted":0}
 	_cleanup_tree_logs()
 	if _tree_logs.size() >= TREE_LOG_LIMIT: return {"ok":false,"accepted":0,"reason":"physical_limit"}
 	var body := _spawn_log_body({"position":to_local(world_position + Vector3.UP * 0.45),
-		"rotation":0.0,"impulse":Vector3.UP * 0.12,"units":amount,"stack":amount > 1})
+		"rotation":0.0,"impulse":Vector3.UP * 0.12,"units":amount,"stack":amount > 1,
+		"resource":resource})
 	return {"ok":is_instance_valid(body),"accepted":amount if is_instance_valid(body) else 0}
+
+
+func drop_building_wood(world_position: Vector3, amount: int) -> Dictionary:
+	return drop_building_material(world_position,amount,"wood")
 
 
 func drop_inventory_resource(id: String,amount: int,player_world: Vector3,forward: Vector3) -> Dictionary:
@@ -1367,6 +1397,10 @@ func tree_log_action(player_world: Vector3) -> Dictionary:
 	var log:=_nearest_tree_log(player_world)
 	if not is_instance_valid(log): return {}
 	var units:=maxi(1,int(log.get_meta("wood_units",1)))
+	var resource:=str(log.get_meta("pickup_resource","wood"))
+	if resource == "stone":
+		return {"owner":"tree_log","key":"E","label":"Поднять камень ×%d"%units if bool(log.get_meta("inventory_stack",false)) else "Поднять камень",
+			"world":log.global_position+Vector3.UP*0.42}
 	return {"owner":"tree_log","key":"E","label":"Поднять древесину ×%d"%units if bool(log.get_meta("inventory_stack",false)) else "Поднять бревно",
 		"world":log.global_position+Vector3.UP*0.42}
 
@@ -1377,7 +1411,8 @@ func pickup_tree_log(player_world: Vector3) -> bool:
 	if bool(log.get_meta("pickup_claimed",false)): return false
 	log.set_meta("pickup_claimed",true)
 	var units:=maxi(1,int(log.get_meta("wood_units",1)))
-	if not bool(_resource_inventory.call("add_resource","wood",units)):
+	var resource:=str(log.get_meta("pickup_resource","wood"))
+	if not bool(_resource_inventory.call("add_resource",resource,units)):
 		log.set_meta("pickup_claimed",false); return false
 	log.queue_free(); _cleanup_tree_logs(); _drain_pending_tree_logs.call_deferred(); return true
 

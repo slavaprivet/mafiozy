@@ -409,7 +409,7 @@ func _refresh_menu_text() -> void:
 	_upgrade_title.text = _target_title(_upgrade_target)
 	_upgrade_button.text = "УЖЕ КАМЕННЫЙ" if stone_done else "КАМЕНЬ · %d (есть %d)" % [cost,have]
 	_upgrade_button.disabled = stone_done or have < cost
-	_demolish_button.text = "СНЕСТИ · %d ДЕРЕВА НА ЗЕМЛЮ" % cost
+	_demolish_button.text = "СНЕСТИ · %d %s НА ЗЕМЛЮ" % [cost,"КАМНЯ" if stone_done else "ДЕРЕВА"]
 
 
 func _position_upgrade_menu() -> void:
@@ -438,11 +438,13 @@ func _do_demolish() -> void:
 	var target := _upgrade_target
 	if not is_instance_valid(target): return
 	var cost := int(target.call("upgrade_cost"))
+	var material := "stone" if bool(target.call("is_upgraded")) else "wood"
+	var resource_name := "камня" if material == "stone" else "дерева"
 	var props: Variant = scene.get("preview_battlefield_props") if is_instance_valid(scene) else null
 	var dropped := false
-	if is_instance_valid(props) and props.has_method("drop_building_wood"):
-		dropped = bool(props.call("drop_building_wood",target.global_position,cost).get("ok",false))
-	if not dropped and is_instance_valid(inventory): inventory.call("add_resource","wood",cost)
+	if is_instance_valid(props) and props.has_method("drop_building_material"):
+		dropped = bool(props.call("drop_building_material",target.global_position,cost,material).get("ok",false))
+	if not dropped and is_instance_valid(inventory): inventory.call("add_resource",material,cost)
 	huts.erase(target)
 	target.queue_free()
 	_upgrade_target = null
@@ -451,7 +453,7 @@ func _do_demolish() -> void:
 	if is_instance_valid(_upgrade_menu): _upgrade_menu.visible = false
 	_hide_highlight()
 	call_deferred("_capture_cursor")
-	_notice("Постройка снесена · %d дерева на земле" % cost,true)
+	_notice("Постройка снесена · %d %s на земле" % [cost,resource_name],true)
 
 
 func _try_upgrade() -> void:

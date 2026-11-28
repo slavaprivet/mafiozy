@@ -299,5 +299,11 @@ func run()->void:
 	var props:Node=scene.get("preview_battlefield_props")
 	var log_prompt: Dictionary = props.call("tree_log_action",tower_position) if is_instance_valid(props) else {}
 	check(is_instance_valid(props) and not log_prompt.is_empty(),"demolished wood lies on the ground")
+	# Каменная постройка даёт при сносе камень, а не дерево.
+	var stone_position: Vector3 = stone_fence.global_position
+	plan.set("_upgrade_target",stone_fence)
+	plan.call("_do_demolish")
+	var stone_prompt: Dictionary = props.call("tree_log_action",stone_position) if is_instance_valid(props) else {}
+	check(str(stone_prompt.get("label","")).contains("камень"),"stone demolition drops stone")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)
