@@ -55,6 +55,7 @@ var _result_icon: Control
 var _pending := {"wood":0,"iron":0}
 var _table_weapon := ""
 var _table_item: Node3D
+var _table_label: Label3D
 var _resource_cards: Dictionary = {}
 
 
@@ -354,6 +355,11 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		close_crafting()
 		get_viewport().set_input_as_handled()
+	# E забирает выкованное прямо из открытого окна.
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E and _table_weapon != "":
+		take_weapon()
+		close_crafting()
+		get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:
@@ -520,14 +526,18 @@ func _craft(id: String) -> void:
 	_table_weapon = id
 	_spawn_table_item(id)
 	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
-		_inventory.call("notify","%s выкован · лежит на столе"%str(recipe.title),true)
+		_inventory.call("notify","%s выкован · лежит на столе · забери по E"%str(recipe.title),true)
 	_refresh_ui()
+	# Окно закрывается: инструмент остаётся на столе, герой подходит и жмёт E.
+	close_crafting()
 
 
 func _spawn_table_item(id: String) -> void:
 	if is_instance_valid(_table_item): _table_item.queue_free()
+	if is_instance_valid(_table_label): _table_label.queue_free()
 	var holder := Node3D.new(); holder.name = "ForgeTableItem"; add_child(holder)
-	holder.position = Vector3(1.9,1.28,0.9)
+	# Инструмент лежит плашмя на столешнице, не проваливаясь внутрь.
+	holder.position = Vector3(1.9,1.15,0.9); holder.rotation = Vector3(PI * 0.5,0.35,0.0)
 	var metal := StandardMaterial3D.new(); metal.albedo_color = Color("cfd4da"); metal.metallic = 0.7; metal.roughness = 0.35
 	var blade := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = Vector3(0.07,0.58,0.11); box.material = metal
 	blade.mesh = box; blade.rotation.z = -0.55; holder.add_child(blade)
@@ -535,10 +545,11 @@ func _spawn_table_item(id: String) -> void:
 	cylinder.top_radius = 0.035; cylinder.bottom_radius = 0.035
 	var wood := StandardMaterial3D.new(); wood.albedo_color = Color("6b4426"); cylinder.material = wood
 	handle.mesh = cylinder; handle.position = Vector3(0.12,-0.34,0.0); handle.rotation.z = -0.55; holder.add_child(handle)
+	# Подпись висит над столом и не крутится вместе с инструментом.
 	var label := Label3D.new(); label.text = "Взять E · %s" % str(CRAFT_RECIPES[id].title)
 	label.font_size = 52; label.pixel_size = 0.005; label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.position = Vector3(0.0,0.52,0.0); label.modulate = Color("ffe6a6"); holder.add_child(label)
-	_table_item = holder
+	label.position = Vector3(1.9,1.95,0.9); label.modulate = Color("ffe6a6"); add_child(label)
+	_table_item = holder; _table_label = label
 
 
 func take_weapon() -> bool:
@@ -546,6 +557,7 @@ func take_weapon() -> bool:
 	if id == "": return false
 	_table_weapon = ""
 	if is_instance_valid(_table_item): _table_item.queue_free(); _table_item = null
+	if is_instance_valid(_table_label): _table_label.queue_free(); _table_label = null
 	if is_instance_valid(_weapons) and _weapons.has_method("equip"): _weapons.call("equip",id)
 	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
 		_inventory.call("notify","%s в инвентаре"%str(CRAFT_RECIPES[id].title),true)
