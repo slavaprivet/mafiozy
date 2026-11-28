@@ -66,6 +66,13 @@ static func specification() -> Array[Dictionary]:
 	for cx in 2:
 		for cz in 2:
 			result.append({"kind":"block","floor":true,"p":Vector3(-1.55 + cx * 3.1,0.03,-1.3 + cz * 2.6),"s":Vector3(3.05,0.06,2.55)})
+	# Сплошная подложка за кладкой: через стыки видно тёмный раствор, а не улицу.
+	result.append({"kind":"block_alt","p":Vector3(0.0,1.9,-half_z + 0.26),"s":Vector3(half_x * 2.0 + 0.4,3.7,0.14)})
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"block_alt","p":Vector3(side * (half_x - 0.26),1.9,0.0),"s":Vector3(0.14,3.7,half_z * 2.0 + 0.4)})
+	# Угловые камни закрывают стык задней и боковых стен.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"block","p":Vector3(side * half_x,1.9,-half_z),"s":Vector3(0.42,3.75,0.42)})
 	# Задняя и боковые стены: кладка без щелей, блоки почти встык, углы перекрыты.
 	for course in 4:
 		var y := 0.5 + course * 0.86
