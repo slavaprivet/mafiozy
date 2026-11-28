@@ -11,6 +11,9 @@ const TallWall = preload("res://scripts/building/player_tall_wall.gd")
 const TallWallPreview3D = preload("res://scripts/building/tall_wall_preview_3d.gd")
 const Forge = preload("res://scripts/building/player_forge.gd")
 const ForgePreview3D = preload("res://scripts/building/forge_preview_3d.gd")
+const CozyHouse = preload("res://scripts/building/player_cozy_house.gd")
+const CozyHousePreview3D = preload("res://scripts/building/cozy_house_preview_3d.gd")
+const TallGate = preload("res://scripts/building/player_tall_gate.gd")
 const PlanIcon = preload("res://scripts/building/building_plan_icon.gd")
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
@@ -65,6 +68,18 @@ const BUILDING_CATALOG := [
 		"id":"house", "title":"ДОМ",
 		"description":"Слот свободен\nМодель и фото добавим позже",
 		"resource":"wood", "cost":40, "preview":"", "ready":false
+	},
+	{
+		"id":"cozy_house", "title":"УЮТНЫЙ ДОМ",
+		"description":"Большой дом с камином и факелами\nДерево или камень на выбор\n+ 20 железа на скобы и гвозди",
+		"resource":"wood", "cost":100, "iron_cost":20, "preview":"cozy_house", "ready":true,
+		"footprint":Vector3(9.7,6.3,7.9), "snap_width":9.0
+	},
+	{
+		"id":"tall_gate", "title":"ВЫСОКИЕ ВРАТА",
+		"description":"Ворота в высоту стены · 5.2 м\nДерево или камень на выбор\nПрилипают к стенам и заборам",
+		"resource":"wood", "cost":24, "preview":"", "ready":true,
+		"footprint":Vector3(3.0,6.0,0.7), "snap_width":2.6
 	}
 ]
 const RESOURCE_TITLES := {"wood":"ДРЕВЕСИНА", "stone":"КАМЕНЬ", "iron":"ЖЕЛЕЗО"}
@@ -640,6 +655,8 @@ func _make_building(id: String) -> Node3D:
 	if id=="wood_gate": return WoodGate.new() as Node3D
 	if id=="wood_tower": return WoodTower.new() as Node3D
 	if id=="forge": return Forge.new() as Node3D
+	if id=="cozy_house": return CozyHouse.new() as Node3D
+	if id=="tall_gate": return TallGate.new() as Node3D
 	return WoodHut.new() as Node3D
 
 func _notice(value:String,positive:bool)->void:
@@ -679,6 +696,8 @@ func _ghost_specs(item: Dictionary, material: String) -> Array:
 		"wood_gate": return WoodGate.ghost_specification()
 		"wood_tower": return WoodTower.ghost_specification()
 		"forge": return Forge.ghost_specification()
+		"cozy_house": return CozyHouse.ghost_specification()
+		"tall_gate": return TallGate.ghost_specification()
 	return WoodHut.specification()
 
 func _box_specs(specs: Array) -> Array:
@@ -773,6 +792,8 @@ func snapshot()->Dictionary:
 func _active_costs(item: Dictionary = {}) -> Dictionary:
 	if item.is_empty(): item = _active_item()
 	if item.has("costs"): return item["costs"]
+	if item.has("iron_cost"):
+		return {(_placing_material if placing else _build_material): int(item.get("cost",HUT_COST)), "iron": int(item.get("iron_cost",0))}
 	return {_placing_material if placing else _build_material: int(item.get("cost",HUT_COST))}
 
 
@@ -887,6 +908,8 @@ func _refresh_carousel_card()->void:
 		var wall_preview:=TallWallPreview3D.new(); wall_preview.name="ExactTallWall3DPreview"; _carousel_preview.add_child(wall_preview)
 	elif str(item.get("preview",""))=="forge":
 		var forge_preview:=ForgePreview3D.new(); forge_preview.name="ExactForge3DPreview"; _carousel_preview.add_child(forge_preview)
+	elif str(item.get("preview",""))=="cozy_house":
+		var cozy_preview:=CozyHousePreview3D.new(); cozy_preview.name="ExactCozyHouse3DPreview"; _carousel_preview.add_child(cozy_preview)
 	elif str(item.get("preview",""))=="wood_tower":
 		var tower_preview:=WoodTowerPreview3D.new(); tower_preview.name="ExactTower3DPreview"; _carousel_preview.add_child(tower_preview)
 	else:

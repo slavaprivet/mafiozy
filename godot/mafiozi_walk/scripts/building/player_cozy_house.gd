@@ -1,0 +1,318 @@
+extends Node3D
+## Уютный дом: большая постройка с камином, факелами и лавками внутри.
+## Стены и крыша строятся из дерева или камня (выбор материала в плане),
+## интерьер — камин с огнём и дымом, четыре факела со светом, лавки.
+
+const BUILD_SECONDS := 5.5
+const MAX_HP := 260.0
+const COST := 100
+const IRON_COST := 20
+const HALF_X := 4.5
+const HALF_Z := 3.6
+const WALL_H := 3.6
+
+var _pieces: Array[Dictionary] = []
+var _hp: PackedFloat32Array
+var _multimeshes: Dictionary = {}
+var _piece_slots: Array[Dictionary] = []
+var _body: StaticBody3D
+var _shapes: Array[CollisionShape3D] = []
+var _build_clock := 0.0
+var _complete := false
+var _integrity := MAX_HP
+var _destroyed := false
+var _upgraded := false
+var _wood_material: StandardMaterial3D
+var _plank_material: StandardMaterial3D
+var _roof_material: StandardMaterial3D
+var _stone_material: StandardMaterial3D
+var _stone_alt_material: StandardMaterial3D
+var _iron_material: StandardMaterial3D
+var _ember_material: StandardMaterial3D
+
+
+static func wood_specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	# Пол и потолок.
+	for cx in 3:
+		result.append({"kind":"plank","floor":true,"p":Vector3(-3.0 + cx * 3.0,0.05,0.0),"s":Vector3(2.96,0.1,6.9)})
+	# Стены из брёвен: 7 венцов, передняя с проёмом двери.
+	for course in 7:
+		var y := 0.3 + course * 0.48
+		for index in 11:
+			var x := -4.1 + index * 0.82
+			if absf(x) > HALF_X - 0.4: continue
+			result.append({"kind":"log","axis":"x","p":Vector3(x * 0.0,y,-HALF_Z),"s":Vector3(HALF_X * 2.0,0.44,0.34)})
+			result.append({"kind":"log","axis":"x","p":Vector3(x * 0.0,y,HALF_Z),"s":Vector3(HALF_X * 2.0,0.44,0.34)})
+		for side: float in [-1.0,1.0]:
+			result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,0.0),"s":Vector3(0.34,0.44,HALF_Z * 2.0)})
+	# Угловые столбы.
+	for sx: float in [-1.0,1.0]:
+		for sz: float in [-1.0,1.0]:
+			result.append({"kind":"log","axis":"y","p":Vector3(sx * HALF_X,1.9,sz * HALF_Z),"s":Vector3(0.42,WALL_H + 0.2,0.42)})
+	# Крыша двумя скатами.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"roof","p":Vector3(side * 2.4,4.45,0.0),"r":Vector3(0.0,0.0,-side * 0.32),"s":Vector3(5.4,0.24,7.6)})
+	result.append({"kind":"roof","p":Vector3(0.0,5.05,0.0),"s":Vector3(0.4,0.2,7.6)})
+	# Труба.
+	for index in 3:
+		result.append({"kind":"block","p":Vector3(-2.6,3.9 + index * 0.5,-2.4),"s":Vector3(0.7,0.48,0.7)})
+	# Интерьер: камин, лавки, факелы.
+	result.append({"kind":"block","p":Vector3(-3.3,1.0,-HALF_Z + 0.4),"s":Vector3(1.9,2.0,0.5)})
+	result.append({"kind":"block","p":Vector3(-3.3,2.1,-HALF_Z + 0.4),"s":Vector3(2.1,0.2,0.6)})
+	result.append({"kind":"ember","p":Vector3(-3.3,1.05,-HALF_Z + 0.62),"s":Vector3(1.1,0.9,0.12)})
+	for index in 3:
+		result.append({"kind":"plank","p":Vector3(-1.2 + index * 1.4,0.55,1.4),"s":Vector3(1.1,0.12,0.5)})
+	for index in 4:
+		var x := -2.0 + index * 1.4
+		result.append({"kind":"iron","p":Vector3(x,2.35,HALF_Z - 0.2),"s":Vector3(0.08,0.34,0.08)})
+		result.append({"kind":"ember","p":Vector3(x,2.55,HALF_Z - 0.2),"s":Vector3(0.16,0.24,0.16)})
+	return result
+
+
+## Каменная версия: та же планировка, но стены и крыша из кладки.
+static func stone_specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = wood_specification()
+	# Убираем брёвна и деревянную крышу, оставляя интерьер.
+	var keep: Array[Dictionary] = []
+	for piece: Dictionary in result:
+		var kind := str(piece.get("kind",""))
+		if kind == "log" or kind == "roof": continue
+		keep.append(piece)
+	# Стены: 4 ряда крупных блоков и угловые камни.
+	for course in 4:
+		var y := 0.55 + course * 0.86
+		var wide := course % 2 == 1
+		var kind := "block_alt" if wide else "block"
+		if wide:
+			for index in 4:
+				keep.append({"kind":kind,"p":Vector3(-2.22 + index * 1.48,y,-HALF_Z),"s":Vector3(1.44,0.8,0.4)})
+			for index in 3:
+				keep.append({"kind":kind,"p":Vector3(-2.1 + index * 2.1,y,HALF_Z),"s":Vector3(2.0,0.8,0.4)})
+		else:
+			for index in 5:
+				keep.append({"kind":kind,"p":Vector3(-2.56 + index * 1.28,y,-HALF_Z),"s":Vector3(1.26,0.8,0.4)})
+			for index in 4:
+				keep.append({"kind":kind,"p":Vector3(-2.4 + index * 1.6,y,HALF_Z),"s":Vector3(1.5,0.8,0.4)})
+		for side: float in [-1.0,1.0]:
+			for index in 5:
+				keep.append({"kind":kind,"p":Vector3(side * HALF_X,y,-2.6 + index * 1.3),"s":Vector3(0.4,0.8,1.26)})
+	for sx: float in [-1.0,1.0]:
+		for sz: float in [-1.0,1.0]:
+			keep.append({"kind":"block","p":Vector3(sx * HALF_X,1.95,sz * HALF_Z),"s":Vector3(0.46,3.9,0.46)})
+	# Каменная крыша.
+	for side: float in [-1.0,1.0]:
+		keep.append({"kind":"stone_roof","p":Vector3(side * 2.4,4.45,0.0),"r":Vector3(0.0,0.0,-side * 0.32),"s":Vector3(5.4,0.26,7.6)})
+	keep.append({"kind":"stone_roof","p":Vector3(0.0,5.05,0.0),"s":Vector3(0.4,0.22,7.6)})
+	return keep
+
+
+static func ghost_specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for piece in wood_specification():
+		result.append({"p":piece.p,"s":piece.s,"r":piece.get("r",Vector3.ZERO)})
+	return result
+
+
+static func footprint() -> Vector3:
+	return Vector3(HALF_X * 2.0 + 0.6,6.2,HALF_Z * 2.0 + 0.6)
+
+
+static func target_transform(piece: Dictionary) -> Transform3D:
+	return Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)).scaled_local(piece.s),piece.p)
+
+
+func install(at: Transform3D) -> Dictionary:
+	global_transform = at
+	_wood_material = _material(Color("8a5732"),0.9)
+	_plank_material = _material(Color("9a6034"),0.85)
+	_roof_material = _material(Color("6b4a32"),0.9)
+	_stone_material = _material(Color("8d8d86"),0.96)
+	_stone_alt_material = _material(Color("7f7f79"),0.96)
+	_iron_material = _material(Color("5a5f66"),0.55,0.35)
+	_ember_material = _material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
+	for kind: String in ["log","plank","roof","block","block_alt","stone_roof","iron","ember"]:
+		_create_multimesh(kind,_mesh_for(kind))
+	_body = StaticBody3D.new(); _body.collision_layer = 1; _body.collision_mask = 1
+	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
+	add_to_group("player_wood_hut_destructible")
+	add_to_group("player_build_snap")
+	add_to_group("player_build_upgradable")
+	set_meta("snap_width",HALF_X * 2.0)
+	_rebuild(wood_specification())
+	_spawn_atmosphere()
+	set_physics_process(true)
+	return {"ok":true,"pieces":_pieces.size(),"build_seconds":BUILD_SECONDS}
+
+
+func _rebuild(specs: Array) -> void:
+	for child: Node in get_children():
+		if child is MultiMeshInstance3D: child.queue_free()
+	for shape in _shapes: shape.queue_free()
+	_shapes.clear(); _piece_slots.clear(); _hp.clear(); _multimeshes.clear()
+	_pieces.clear()
+	for piece: Dictionary in specs: _pieces.append(piece)
+	_hp.resize(_pieces.size())
+	var counts := {}
+	for i in _pieces.size():
+		var piece := _pieces[i]; var kind := str(piece.get("kind","log")); var slot := int(counts.get(kind,0)); counts[kind] = slot + 1
+		if not _multimeshes.has(kind): _create_multimesh(kind,_mesh_for(kind))
+		_piece_slots.append({"kind":kind,"slot":slot}); _hp[i] = 40.0
+		if not bool(piece.get("floor",false)):
+			var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
+			shape.shape = box; shape.transform = Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),piece.p)
+			shape.disabled = true; _body.add_child(shape); _shapes.append(shape)
+	for kind: String in _multimeshes: (_multimeshes[kind] as MultiMesh).instance_count = int(counts.get(kind,0))
+	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
+
+
+func _material(color: Color, roughness: float, metallic: float = 0.0, emission: Color = Color.BLACK, energy: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new(); material.albedo_color = color; material.roughness = roughness; material.metallic = metallic
+	if energy > 0.0: material.emission_enabled = true; material.emission = emission; material.emission_energy_multiplier = energy
+	return material
+
+
+func _mesh_for(kind: String) -> Mesh:
+	if kind == "log":
+		var log := CylinderMesh.new(); log.height = 1.0; log.top_radius = 0.5; log.bottom_radius = 0.5
+		log.radial_segments = 8; log.material = _wood_material; return log
+	if kind == "plank":
+		var plank := BoxMesh.new(); plank.size = Vector3.ONE; plank.material = _plank_material; return plank
+	if kind == "roof":
+		var roof := BoxMesh.new(); roof.size = Vector3.ONE; roof.material = _roof_material; return roof
+	if kind == "stone_roof" or kind == "block_alt":
+		var stone_roof := BoxMesh.new(); stone_roof.size = Vector3.ONE; stone_roof.material = _stone_alt_material; return stone_roof
+	if kind == "iron":
+		var iron := BoxMesh.new(); iron.size = Vector3.ONE; iron.material = _iron_material; return iron
+	if kind == "ember":
+		var ember := BoxMesh.new(); ember.size = Vector3.ONE; ember.material = _ember_material; return ember
+	var block := BoxMesh.new(); block.size = Vector3.ONE; block.material = _stone_material; return block
+
+
+func _create_multimesh(kind: String, mesh: Mesh) -> void:
+	var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D; multimesh.mesh = mesh
+	var visual := MultiMeshInstance3D.new(); visual.name = kind.capitalize() + "Batch"; visual.multimesh = multimesh
+	_multimeshes[kind] = multimesh; add_child(visual)
+
+
+func _start_transform(index: int, piece: Dictionary) -> Transform3D:
+	var target := target_transform(piece)
+	target.origin += Vector3(0.0,-WALL_H - 1.6 - float(index % 5) * 0.35,0.0)
+	return target
+
+
+func _set_piece_transform(index: int, value: Transform3D) -> void:
+	var mapping: Dictionary = _piece_slots[index]
+	(_multimeshes[str(mapping.kind)] as MultiMesh).set_instance_transform(int(mapping.slot),value)
+
+
+func _physics_process(delta: float) -> void:
+	if _complete: return
+	_build_clock = minf(BUILD_SECONDS,_build_clock + delta)
+	for i in _pieces.size():
+		var delay := float(i) / maxf(1.0,float(_pieces.size())) * 2.2
+		var t := clampf((_build_clock - delay) / 1.6,0.0,1.0); t = t * t * (3.0 - 2.0 * t)
+		_set_piece_transform(i,_start_transform(i,_pieces[i]).interpolate_with(target_transform(_pieces[i]),t))
+	if _build_clock >= BUILD_SECONDS:
+		_complete = true
+		for i in _pieces.size(): _set_piece_transform(i,target_transform(_pieces[i]))
+		for shape in _shapes: shape.set_deferred("disabled",false)
+		set_physics_process(false)
+
+
+## Камин, факелы и дым из трубы.
+func _spawn_atmosphere() -> void:
+	var fire := GPUParticles3D.new(); fire.name = "HearthFire"
+	fire.position = Vector3(-3.3,1.0,-HALF_Z + 0.62); fire.amount = 22; fire.lifetime = 0.9; fire.emitting = true
+	var fire_process := ParticleProcessMaterial.new()
+	fire_process.direction = Vector3(0,1,0); fire_process.spread = 12.0
+	fire_process.initial_velocity_min = 0.35; fire_process.initial_velocity_max = 0.95
+	fire_process.gravity = Vector3(0,0.55,0)
+	var fire_quad := QuadMesh.new(); fire_quad.size = Vector2(0.4,0.55)
+	var fire_material := StandardMaterial3D.new(); fire_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fire_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; fire_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	fire_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; fire_material.albedo_color = Color(1.0,0.55,0.15,0.85)
+	fire_quad.material = fire_material
+	fire.process_material = fire_process; fire.draw_pass_1 = fire_quad; add_child(fire)
+	var hearth_light := OmniLight3D.new(); hearth_light.name = "HearthLight"
+	hearth_light.position = Vector3(-3.1,1.5,-HALF_Z + 1.2); hearth_light.light_color = Color(1.0,0.62,0.28)
+	hearth_light.light_energy = 2.1; hearth_light.omni_range = 8.0; hearth_light.shadow_enabled = false; add_child(hearth_light)
+	for index in 4:
+		var x := -2.0 + index * 1.4
+		var torch_light := OmniLight3D.new(); torch_light.name = "TorchLight%d" % index
+		torch_light.position = Vector3(x,2.7,HALF_Z - 0.5); torch_light.light_color = Color(1.0,0.7,0.35)
+		torch_light.light_energy = 1.1; torch_light.omni_range = 4.5; torch_light.shadow_enabled = false
+		add_child(torch_light)
+	var smoke := GPUParticles3D.new(); smoke.name = "HearthSmoke"
+	smoke.position = Vector3(-2.6,5.4,-2.4); smoke.amount = 16; smoke.lifetime = 3.0; smoke.emitting = true
+	var smoke_process := ParticleProcessMaterial.new()
+	smoke_process.direction = Vector3(0.3,1,0); smoke_process.spread = 24.0
+	smoke_process.initial_velocity_min = 0.35; smoke_process.initial_velocity_max = 0.85
+	smoke_process.gravity = Vector3(0.4,0.25,0); smoke_process.scale_min = 0.9; smoke_process.scale_max = 2.2
+	var smoke_quad := QuadMesh.new(); smoke_quad.size = Vector2(0.9,0.9)
+	var smoke_material := StandardMaterial3D.new(); smoke_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smoke_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; smoke_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	smoke_material.albedo_color = Color(0.52,0.52,0.54,0.42)
+	smoke_quad.material = smoke_material
+	smoke.process_material = smoke_process; smoke.draw_pass_1 = smoke_quad; add_child(smoke)
+
+
+func upgrade_cost() -> int: return COST
+func is_upgraded() -> bool: return _upgraded
+
+
+func upgrade_to(tier: String) -> bool:
+	if _upgraded or _destroyed or tier != "stone": return false
+	_upgraded = true
+	_rebuild(stone_specification())
+	_integrity = MAX_HP
+	_build_clock = 0.0; _complete = false
+	for shape in _shapes: shape.set_deferred("disabled",true)
+	set_physics_process(true)
+	return true
+
+
+func apply_melee_hit(_collider: Node, _point: Vector3, _speed: float, _impulse: Vector3, _weapon_id: String = "sword") -> Dictionary:
+	if not _complete or _destroyed: return {"ok":false,"reason":"building"}
+	if _upgraded: return {"ok":false,"reason":"stone"}
+	var damage := 2.0
+	_integrity = maxf(0.0,_integrity - damage)
+	if _integrity <= 0.0: _collapse(_point)
+	return {"ok":true,"damage":damage,"hp":_integrity,"destroyed":_destroyed}
+
+
+func apply_explosion(event: Dictionary) -> Dictionary:
+	if not _complete or _destroyed: return {"ok":false,"reason":"building","detached":0}
+	var point: Vector3 = event.get("position",global_position)
+	var power := maxf(0.0,float(event.get("power",0.0)))
+	if power < 12.0 and not _upgraded and _integrity > power * 4.0:
+		_integrity = maxf(0.0,_integrity - power * 4.0)
+		return {"ok":true,"detached":0,"hp":_integrity}
+	_collapse(point)
+	return {"ok":true,"detached":_pieces.size(),"queued":0,"event_id":str(event.get("event_id",""))}
+
+
+func _collapse(point: Vector3) -> void:
+	if _destroyed: return
+	_destroyed = true
+	for i in _pieces.size():
+		_hp[i] = 0.0
+		if i < _shapes.size() and is_instance_valid(_shapes[i]): _shapes[i].set_deferred("disabled",true)
+		_set_piece_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001),Vector3(0,-1000,0)))
+		var piece := _pieces[i]
+		var debris := RigidBody3D.new(); debris.mass = 4.0; debris.collision_layer = 1; debris.collision_mask = 1
+		var box := BoxShape3D.new(); box.size = piece.s
+		var collision := CollisionShape3D.new(); collision.shape = box; debris.add_child(collision)
+		var mesh_instance := MeshInstance3D.new(); mesh_instance.mesh = _mesh_for(str(piece.get("kind","log")))
+		mesh_instance.transform = Transform3D(target_transform(piece).basis,Vector3.ZERO); debris.add_child(mesh_instance)
+		get_parent().add_child(debris); debris.global_transform = Transform3D(Basis.IDENTITY,to_global(piece.p))
+		var away := debris.global_position - point
+		if away.length_squared() < 0.01: away = Vector3.UP
+		debris.apply_central_impulse(away.normalized() * 3.0 + Vector3.UP * 2.2)
+		get_tree().create_timer(10.0).timeout.connect(debris.queue_free)
+	set_physics_process(false)
+
+
+func snapshot() -> Dictionary:
+	return {"complete":_complete,"pieces":_pieces.size(),"hp":_integrity,"destroyed":_destroyed,
+		"upgraded":_upgraded,"draw_batches":_multimeshes.size()}
