@@ -28,27 +28,35 @@ var _swing := 0.0
 
 static func specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	# Толстые столбы со стрелами сверху, широкий брус и створки из брёвен.
+	# Столбы по краям.
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"post","axis":"y","p":Vector3(side * 1.55,2.55,0.0),"s":Vector3(0.5,5.1,0.5)})
-		result.append({"kind":"tip","p":Vector3(side * 1.55,5.32,0.0),"s":Vector3(0.52,0.54,0.52)})
-	result.append({"kind":"rail","p":Vector3(0.0,4.85,0.0),"s":Vector3(3.5,0.34,0.5)})
+		result.append({"kind":"post","axis":"y","p":Vector3(side * 1.62,2.6,0.0),"s":Vector3(0.44,5.2,0.44)})
+		result.append({"kind":"tip","p":Vector3(side * 1.62,5.4,0.0),"s":Vector3(0.46,0.5,0.46)})
+	result.append({"kind":"rail","p":Vector3(0.0,4.9,0.0),"s":Vector3(3.5,0.32,0.46)})
+	# Двери: створки как у замковых — доски, пояса, раскос и ручки.
 	for side: float in [-1.0,1.0]:
-		for index in 4:
-			result.append({"kind":"plank","p":Vector3(side * (0.38 + float(index) * 0.38),2.15,0.0),"s":Vector3(0.34,4.1,0.3)})
-		result.append({"kind":"rail","p":Vector3(side * 0.95,0.55,0.02),"s":Vector3(1.7,0.26,0.26)})
-		result.append({"kind":"rail","p":Vector3(side * 0.95,3.75,0.02),"s":Vector3(1.7,0.26,0.26)})
+		for index in 3:
+			result.append({"kind":"plank","p":Vector3(side * (0.26 + float(index) * 0.47),2.3,0.0),"s":Vector3(0.44,4.6,0.2)})
+		result.append({"kind":"rail","p":Vector3(side * 0.72,0.75,0.12),"s":Vector3(1.4,0.24,0.14)})
+		result.append({"kind":"rail","p":Vector3(side * 0.72,3.85,0.12),"s":Vector3(1.4,0.24,0.14)})
+		result.append({"kind":"rail","p":Vector3(side * 0.72,2.3,0.16),"r":Vector3(0.0,0.0,side * 1.0),"s":Vector3(1.75,0.2,0.1)})
+		# Ручка-кольцо: два бруска крест-накрест.
+		result.append({"kind":"rail","p":Vector3(side * 0.12,2.3,0.16),"s":Vector3(0.1,0.5,0.1)})
+		result.append({"kind":"rail","p":Vector3(side * 0.12,2.3,0.16),"r":Vector3(0.0,0.0,1.57),"s":Vector3(0.1,0.5,0.1)})
 	return result
 
 
 static func stone_specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"block","p":Vector3(side * 1.55,2.55,0.0),"s":Vector3(0.62,5.1,0.62)})
-		result.append({"kind":"block","p":Vector3(side * 1.55,5.22,0.0),"s":Vector3(0.74,0.26,0.74)})
-	result.append({"kind":"block","p":Vector3(0.0,4.92,0.0),"s":Vector3(3.3,0.36,0.6)})
+		result.append({"kind":"block","p":Vector3(side * 1.62,2.6,0.0),"s":Vector3(0.56,5.2,0.56)})
+		result.append({"kind":"block","p":Vector3(side * 1.62,5.28,0.0),"s":Vector3(0.68,0.24,0.68)})
+	result.append({"kind":"block","p":Vector3(0.0,4.98,0.0),"s":Vector3(3.3,0.34,0.5)})
+	# Створки — деревянные, как у замковых, даже у каменных врат.
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"block","p":Vector3(side * 0.78,2.25,0.0),"s":Vector3(1.5,4.35,0.34)})
+		for index in 3:
+			result.append({"kind":"plank","p":Vector3(side * (0.26 + float(index) * 0.47),2.3,0.0),"s":Vector3(0.44,4.5,0.2)})
+		result.append({"kind":"rail","p":Vector3(side * 0.72,2.3,0.16),"r":Vector3(0.0,0.0,side * 1.0),"s":Vector3(1.7,0.2,0.1)})
 	return result
 
 
