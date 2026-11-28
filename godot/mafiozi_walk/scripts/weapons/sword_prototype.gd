@@ -1543,12 +1543,15 @@ func _place_targets() -> Dictionary:
 	duelist_dir = duelist_dir.normalized()
 	var duelist_at := _grounded(base + duelist_dir * 4.6)
 	if not duelist_at.is_finite(): duelist_at = base + duelist_dir * 4.6
-	_build_duelist(duelist_at)
-	# The opponent is the game's own resident model, wearing plate, driven by the
-	# canonical walk gait; the simple figure stays only as a fallback.
-	if not bool(_world.get("castle_map")) and _spawn_resident_knight(duelist_at):
-		_duelist.visible = false
-		_duelist_hull.set_meta("sword_duelist", false)
+	# У замка спарринг-противник отключён: он мешал строить и ходить.
+	# В городе прежнее поведение сохранено.
+	if not bool(_world.get("castle_map")):
+		_build_duelist(duelist_at)
+		# The opponent is the game's own resident model, wearing plate, driven by the
+		# canonical walk gait; the simple figure stays only as a fallback.
+		if _spawn_resident_knight(duelist_at):
+			_duelist.visible = false
+			_duelist_hull.set_meta("sword_duelist", false)
 	print("DSH_SWORD_PROTO_PLACEMENT dummy=", dummy_at, " pole=", pole_at, " duelist=", duelist_at, " player=", base)
 	return {"dummy": true, "pole": true}
 
@@ -6472,7 +6475,8 @@ func _update_city_npc(delta: float) -> void:
 		# Spawning beforehand leaves the opponent behind the castle at the old
 		# player position, too far away to take part in the fight.
 		if not bool(_world.get("preview_ready")): return
-		if bool(_world.get("castle_map")) and not bool(_world.get("_catapult_at_castle")): return
+		# DSH_CASTLE_NO_KNIGHT: у замка противник больше не появляется.
+		if bool(_world.get("castle_map")): return
 		# The model loads asynchronously, so he is picked up as soon as it is ready.
 		_npc_bind_timer += delta
 		if _npc_bind_timer >= 0.5 and _npc_bind_attempts < 20:
