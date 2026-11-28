@@ -5,6 +5,15 @@ extends Node3D
 const BUILD_SECONDS := 4.0
 const MAX_HP := 220.0
 const COSTS := {"stone":100,"iron":55,"wood":20}
+const WeaponIcon := preload("res://scripts/building/weapon_icon.gd")
+const ForgeSlot := preload("res://scripts/building/forge_slot.gd")
+const WEAPON_DESCRIPTIONS := {
+	"sword": "быстрые рубящие и колющие удары, лёгкий в руке.",
+	"mace": "тяжёлый дробящий удар, ломает щиты и броню.",
+	"axe": "широкий замах двуручного топора, самый сильный урон.",
+	"sledge": "медленная, но пробивает любую защиту.",
+	"spear": "дальний укол, держит врага на расстоянии.",
+}
 const CRAFT_RECIPES := {
 	"sword": {"title":"МЕЧ","wood":2,"iron":3},
 	"mace": {"title":"БУЛАВА","wood":2,"iron":4},
@@ -38,6 +47,11 @@ var _crafted: Array[String] = []
 var _selected_recipe := "sword"
 var _cost_line: Label
 var _craft_button: Button
+var _slots: Dictionary = {}
+var _weapon_buttons: Dictionary = {}
+var _desc_label: Label
+var _result_icon: Control
+var _pending := {"wood":0,"iron":0}
 var _table_weapon := ""
 var _table_item: Node3D
 
@@ -266,8 +280,18 @@ func open_crafting() -> bool:
 
 
 func close_crafting() -> void:
+	_refund_pending()
 	if is_instance_valid(_ui): _ui.visible = false
 	if is_instance_valid(_player) and _player.has_method("set_mouse_captured"): _player.call("set_mouse_captured",true)
+
+
+## Закрытие или смена оружия возвращает всё из ячеек в инвентарь.
+func _refund_pending() -> void:
+	if is_instance_valid(_inventory):
+		for id: String in _pending:
+			var amount := int(_pending[id])
+			if amount > 0: _inventory.call("add_resource",id,amount)
+			_pending[id] = 0
 
 
 func _build_ui() -> void:
@@ -281,16 +305,34 @@ func _build_ui() -> void:
 	_panel.add_theme_stylebox_override("panel",style)
 	var column := VBoxContainer.new(); column.add_theme_constant_override("separation",8); _panel.add_child(column)
 	var title := Label.new(); title.text = "КУЗНЯ"; title.add_theme_font_size_override("font_size",20); title.add_theme_color_override("font_color",Color("3a2c1c")); column.add_child(title)
-	var hint := Label.new(); hint.text = "ПКМ по столу · все наши орудия · Esc — закрыть"; hint.add_theme_font_size_override("font_size",11); hint.add_theme_color_override("font_color",Color("7a6446")); column.add_child(hint)
+	var hint := Label.new(); hint.text = "Выбери оружие, перетащи ресурсы из инвентаря (B) в ячейки и нажми СОЗДАТЬ · Esc — закрыть"
+	hint.add_theme_font_size_override("font_size",11); hint.add_theme_color_override("font_color",Color("7a6446")); column.add_child(hint)
+	# Иконки оружия: наведение показывает описание, нажатие выбирает рецепт.
+	var weapons_row := HBoxContainer.new(); weapons_row.add_theme_constant_override("separation",6); column.add_child(weapons_row)
 	for id: String in CRAFT_RECIPES:
-		var recipe: Dictionary = CRAFT_RECIPES[id]
-		var button := Button.new(); button.text = str(recipe.title); button.custom_minimum_size = Vector2(300,30)
-		button.add_theme_font_size_override("font_size",13); _style_button(button)
-		button.pressed.connect(_select_recipe.bind(id)); column.add_child(button)
-		_labels[id] = button
-	_cost_line = Label.new(); _cost_line.add_theme_font_size_override("font_size",13); _cost_line.add_theme_color_override("font_color",Color("6a4a22")); column.add_child(_cost_line)
-	_craft_button = Button.new(); _craft_button.text = "СКОВАТЬ"; _craft_button.custom_minimum_size = Vector2(300,34)
-	_craft_button.add_theme_font_size_override("font_size",14); _style_button(_craft_button)
+		var button := Button.new(); button.custom_minimum_size = Vector2(64,64); _style_button(button)
+		var icon := WeaponIcon.new(); icon.set_weapon(id); icon.position = Vector2(5,5); icon.size = Vector2(54,54)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE; button.add_child(icon)
+		button.pressed.connect(_select_recipe.bind(id))
+		button.mouse_entered.connect(_show_description.bind(id))
+		weapons_row.add_child(button); _weapon_buttons[id] = button
+	_desc_label = Label.new(); _desc_label.custom_minimum_size = Vector2(430,34); _desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_desc_label.add_theme_font_size_override("font_size",12); _desc_label.add_theme_color_override("font_color",Color("5c452c")); column.add_child(_desc_label)
+	# Ячейки под ресурсы и итоговая иконка.
+	var craft_row := HBoxContainer.new(); craft_row.add_theme_constant_override("separation",8); column.add_child(craft_row)
+	var wood_slot := ForgeSlot.new(); wood_slot.configure("wood",2); wood_slot.drop_requested.connect(_on_drop)
+	wood_slot.return_requested.connect(_on_return); craft_row.add_child(wood_slot); _slots["wood"] = wood_slot
+	var plus := Label.new(); plus.text = "+"; plus.add_theme_font_size_override("font_size",20); plus.add_theme_color_override("font_color",Color("7a6446")); craft_row.add_child(plus)
+	var iron_slot := ForgeSlot.new(); iron_slot.configure("iron",3); iron_slot.drop_requested.connect(_on_drop)
+	iron_slot.return_requested.connect(_on_return); craft_row.add_child(iron_slot); _slots["iron"] = iron_slot
+	var arrow := Label.new(); arrow.text = "→"; arrow.add_theme_font_size_override("font_size",20); arrow.add_theme_color_override("font_color",Color("7a6446")); craft_row.add_child(arrow)
+	var result := Panel.new(); result.custom_minimum_size = Vector2(78,78)
+	var result_style := StyleBoxFlat.new(); result_style.bg_color = Color("f8edd6"); result_style.border_color = Color("b07f36")
+	result_style.set_border_width_all(2); result_style.set_corner_radius_all(8); result.add_theme_stylebox_override("panel",result_style)
+	craft_row.add_child(result)
+	_result_icon = WeaponIcon.new(); _result_icon.position = Vector2(7,5); _result_icon.size = Vector2(64,64); result.add_child(_result_icon)
+	_craft_button = Button.new(); _craft_button.text = "СОЗДАТЬ"; _craft_button.custom_minimum_size = Vector2(430,36)
+	_craft_button.add_theme_font_size_override("font_size",15); _style_button(_craft_button)
 	_craft_button.pressed.connect(_craft_selected); column.add_child(_craft_button)
 
 
@@ -305,46 +347,73 @@ func _style_button(button: Button) -> void:
 	button.add_theme_color_override("font_disabled_color",Color("8b8474"))
 
 
+func _show_description(id: String) -> void:
+	if not CRAFT_RECIPES.has(id) or not is_instance_valid(_desc_label): return
+	_desc_label.text = "%s — %s" % [str(CRAFT_RECIPES[id].title),str(WEAPON_DESCRIPTIONS.get(id,""))]
+
+
 func _select_recipe(id: String) -> void:
 	if not CRAFT_RECIPES.has(id): return
+	_refund_pending()
 	_selected_recipe = id
+	_show_description(id)
+	_refresh_ui()
+
+
+func _on_drop(resource_id: String, amount: int) -> void:
+	if not is_instance_valid(_inventory): return
+	var recipe: Dictionary = CRAFT_RECIPES[_selected_recipe]
+	var need := int(recipe.get(resource_id,0)) - int(_pending.get(resource_id,0))
+	if need <= 0: return
+	var take := mini(maxi(1,amount),need)
+	if not bool(_inventory.call("spend_resource",resource_id,take)): return
+	_pending[resource_id] = int(_pending.get(resource_id,0)) + take
+	_refresh_ui()
+
+
+func _on_return(resource_id: String) -> void:
+	if not is_instance_valid(_inventory): return
+	var amount := int(_pending.get(resource_id,0))
+	if amount <= 0: return
+	_inventory.call("add_resource",resource_id,amount)
+	_pending[resource_id] = 0
 	_refresh_ui()
 
 
 func _refresh_ui() -> void:
-	for id: String in _labels:
-		var button: Button = _labels[id]
-		button.text = ("✓ " if _crafted.has(id) else "") + str(CRAFT_RECIPES[id].title)
-		button.disabled = _crafted.has(id)
 	var recipe: Dictionary = CRAFT_RECIPES[_selected_recipe]
-	if is_instance_valid(_cost_line):
-		_cost_line.text = "%s · %d дерева + %d железа" % [recipe.title,int(recipe.wood),int(recipe.iron)]
+	for id: String in _slots:
+		var slot: ForgeSlot = _slots[id]
+		slot.set_required(int(recipe.get(id,0)))
+		slot.set_stored(int(_pending.get(id,0)))
+	for id: String in _weapon_buttons:
+		var button: Button = _weapon_buttons[id]
+		button.modulate = Color(1,1,1,1) if id == _selected_recipe else Color(1,1,1,0.7)
+	if is_instance_valid(_result_icon): _result_icon.set_weapon(_selected_recipe)
+	if is_instance_valid(_desc_label) and _desc_label.text.is_empty(): _show_description(_selected_recipe)
+	var ready := int(_pending.get("wood",0)) >= int(recipe.wood) and int(_pending.get("iron",0)) >= int(recipe.iron)
 	var forged := _crafted.has(_selected_recipe) or _table_weapon == _selected_recipe
 	if is_instance_valid(_craft_button):
-		_craft_button.text = "ГОТОВО" if forged else "СКОВАТЬ"
-		_craft_button.disabled = forged or _table_weapon != "" or not _can_craft(recipe)
-
-
-func _can_craft(recipe: Dictionary) -> bool:
-	if not is_instance_valid(_inventory): return false
-	return _inventory.call("count","wood") >= int(recipe.wood) and _inventory.call("count","iron") >= int(recipe.iron)
+		_craft_button.text = "ГОТОВО" if forged else "СОЗДАТЬ"
+		_craft_button.disabled = forged or _table_weapon != "" or not ready
 
 
 func _craft_selected() -> void:
 	_craft(_selected_recipe)
 
 
-## Ковка: ресурсы списываются, оружие ложится на стол и ждёт «Взять E».
+## Ковка из ячеек: ресурсы уже списаны при перетаскивании, оружие ложится
+## на стол и ждёт «Взять E».
 func _craft(id: String) -> void:
-	if _crafted.has(id) or _table_weapon != "" or not is_instance_valid(_inventory): return
+	if _crafted.has(id) or _table_weapon != "" or not CRAFT_RECIPES.has(id): return
 	var recipe: Dictionary = CRAFT_RECIPES[id]
-	if not _can_craft(recipe): return
-	_inventory.call("spend_resource","wood",int(recipe.wood))
-	_inventory.call("spend_resource","iron",int(recipe.iron))
+	if int(_pending.get("wood",0)) < int(recipe.wood) or int(_pending.get("iron",0)) < int(recipe.iron): return
+	_pending["wood"] = 0; _pending["iron"] = 0
 	_crafted.append(id)
 	_table_weapon = id
 	_spawn_table_item(id)
-	if _inventory.has_method("notify"): _inventory.call("notify","%s выкован · лежит на столе"%str(recipe.title),true)
+	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
+		_inventory.call("notify","%s выкован · лежит на столе"%str(recipe.title),true)
 	_refresh_ui()
 
 
