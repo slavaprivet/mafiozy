@@ -409,11 +409,7 @@ func interact() -> bool:
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo: return
 	var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
-	if code == KEY_U:
-		if _menu_open: _close_menu()
-		elif _usable(): _open_menu()
-		get_viewport().set_input_as_handled()
-	elif code == KEY_ESCAPE and _menu_open:
+	if code == KEY_ESCAPE and _menu_open:
 		_close_menu(); get_viewport().set_input_as_handled()
 	elif code == KEY_E:
 		if is_instance_valid(weapons) and is_instance_valid(weapons.scene) and weapons.scene.has_method("_current_door_action"):
@@ -430,7 +426,7 @@ func _process(delta: float) -> void:
 	if not _focus.is_empty() and is_instance_valid(weapons) and is_instance_valid(weapons.scene) and weapons.scene.has_method("_current_door_action"):
 		var primary: Dictionary = weapons.scene.call("_current_door_action")
 		if str(primary.get("key", "F")) == "E": _focus = ""
-	var next_text: String = "Доспех уже надет" if not _focus.is_empty() and not get_equipped_armor(_slot_for(_focus)).is_empty() else "E — надеть %s" % item_name(_focus) if not _focus.is_empty() else "U — снять броню" if not equipped_by_slot.is_empty() and _usable() else ""
+	var next_text: String = "Доспех уже надет" if not _focus.is_empty() and not get_equipped_armor(_slot_for(_focus)).is_empty() else "E — надеть %s" % item_name(_focus) if not _focus.is_empty() else ""
 	if _hint.text != next_text:
 		_hint.text = next_text
 		_hint.visible = not next_text.is_empty()

@@ -414,6 +414,11 @@ func run()->void:
 		check(str(equipment.visual.snapshot().equipped.get(str(entry.slot),""))==str(equipment.get_equipped_armor(str(entry.slot))),"rig visual matches "+str(entry.slot))
 	weapons.set_menu(false)
 	check(str(equipment.equip_ground("heavy_legs").get("reason",""))=="occupied_slot","display armor cannot stack over forged greaves")
+	equipment._focus=""; equipment._process(0.2)
+	check(not str(equipment._hint.text).contains("U") and not str(equipment._hint.text).contains("снять броню"),"obsolete U armor prompt is hidden")
+	var u_event:=InputEventKey.new(); u_event.pressed=true; u_event.physical_keycode=KEY_U
+	equipment._input(u_event)
+	check(not bool(equipment._menu_open),"U no longer opens armor removal menu")
 	weapons.set_menu(true)
 	armor_ui._toggle_armor("armor_pants")
 	check(str(equipment.get_equipped_armor("legs")).is_empty(),"Q removes forged leg armor")
