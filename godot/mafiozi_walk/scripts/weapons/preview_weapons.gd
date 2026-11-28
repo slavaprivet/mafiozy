@@ -495,6 +495,15 @@ func set_menu(open: bool) -> void:
 	if _owner_current() and (open or was_open):
 		player.set_mouse_captured(not open)
 	_menu_transition = false
+	if open:
+		# Windows can apply the captured mode again at the end of the same Q event
+		# when construction just yielded control. Reassert arsenal cursor ownership
+		# on the next idle turn, after all input handlers have completed.
+		call_deferred("_ensure_arsenal_cursor")
+
+func _ensure_arsenal_cursor() -> void:
+	if not menu_open or not _owner_current(): return
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 func cancel_inputs(reset_camera: bool = true) -> void:
 	if reset_camera and aim_camera!=null: aim_camera.reset()
 	_combat_active=false

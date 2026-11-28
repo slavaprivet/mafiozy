@@ -38,8 +38,16 @@ func run()->void:
 	check(bool(weapons.input_event(q_event)),"weapon host accepts Q from placement")
 	check(not plan.placing,"Q cancels active placement")
 	check(weapons.menu_open,"Q opens weapon menu after failed build")
+	await process_frame
+	check(Input.mouse_mode==Input.MOUSE_MODE_VISIBLE,"Q arsenal exposes a clickable cursor after placement")
 	weapons.set_menu(false)
 	check(str(plan._placement_reason(Transform3D(Basis.IDENTITY,Vector3(0.0,0.05,1035.0))))!="Место занято","terrain chunks do not count as obstacles")
+	var meadow_samples:=0; var meadow_buildable:=0
+	for z in range(1000,1081,10):
+		for x in range(-80,81,20):
+			meadow_samples+=1
+			if str(plan._placement_reason(Transform3D(Basis.IDENTITY,Vector3(x,0.05,z)))).is_empty(): meadow_buildable+=1
+	check(meadow_buildable*3>=meadow_samples,"ordinary meadow is broadly buildable")
 	check(resources.add_resource("wood",15),"seed construction wood")
 	var candidates:=[]
 	for z in range(995,1081,10):

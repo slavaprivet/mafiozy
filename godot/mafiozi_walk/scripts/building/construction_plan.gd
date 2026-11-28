@@ -122,7 +122,13 @@ func _placement_reason(at: Transform3D) -> String:
 	# half-height made heightfield chunks count as obstacles on ordinary ground.
 	_placement_query.transform=at.translated_local(Vector3(0,2.2,0))
 	var hits:=player.get_world_3d().direct_space_state.intersect_shape(_placement_query,8)
-	if not hits.is_empty(): return "Место занято"
+	for hit:Dictionary in hits:
+		var collider:Variant=hit.get("collider")
+		# The five support rays already validate the terrain under the whole hut.
+		# Rolling HeightMap chunks may protrude into the broad building box and are
+		# support, not an obstacle. Keep every real prop/body in this overlap path.
+		if is_instance_valid(collider) and str(collider.name).begins_with("TerrainCollision_"): continue
+		return "Место занято"
 	return ""
 
 func _is_water_footprint(at:Transform3D)->bool:
@@ -146,7 +152,9 @@ func _support_reason(at: Transform3D) -> String:
 		var y:=float(Vector3(hit.position).y)
 		if y < -0.2: return "На воде строить нельзя"
 		min_y=minf(min_y,y); max_y=maxf(max_y,y)
-	if max_y-min_y>0.45: return "Слишком неровная поверхность"
+	# A log hut can settle on the ordinary rolling meadow. Reject actual banks and
+	# ledges, but do not require an unnaturally billiard-flat 5 x 4 metre patch.
+	if max_y-min_y>0.85: return "Слишком неровная поверхность"
 	return ""
 
 func _set_valid(value: bool, reason: String) -> void:
