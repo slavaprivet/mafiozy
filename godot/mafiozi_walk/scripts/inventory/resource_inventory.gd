@@ -14,10 +14,15 @@ const CATALOG := {
 		"title":"Камень", "subtitle":"Блоки", "category":"МАТЕРИАЛ",
 		"description":"Тёсаные каменные блоки для усиления построек. Подойди к готовой постройке с планом в руках и нажми ПКМ, чтобы перестроить её в камень за то же количество блоков, сколько ушло брёвен.",
 		"icon":"stone"
+	},
+	"iron": {
+		"title":"Железо", "subtitle":"Слитки", "category":"МАТЕРИАЛ",
+		"description":"Кованые слитки для кузницы. Нужны, чтобы выковать топор, меч или кувалду: в кузнице нажми E и выбери оружие.",
+		"icon":"iron"
 	}
 }
 
-var _counts := {"wood":0,"stone":0}
+var _counts := {"wood":0,"stone":0,"iron":0}
 var _overlay: Control
 var _window: PanelContainer
 var _grid: GridContainer
@@ -54,8 +59,10 @@ func _ready() -> void:
 			_counts["wood"] = maxi(0,int(argument.get_slice("=",1)))
 		elif argument.begins_with("--start-stone="):
 			_counts["stone"] = maxi(0,int(argument.get_slice("=",1)))
-	if _counts["wood"] > 0 or _counts["stone"] > 0:
-		print("DSH_START_RESOURCES wood=", _counts["wood"], " stone=", _counts["stone"])
+		elif argument.begins_with("--start-iron="):
+			_counts["iron"] = maxi(0,int(argument.get_slice("=",1)))
+	if _counts["wood"] > 0 or _counts["stone"] > 0 or _counts["iron"] > 0:
+		print("DSH_START_RESOURCES wood=", _counts["wood"], " stone=", _counts["stone"], " iron=", _counts["iron"])
 
 
 func install(player: CharacterBody3D = null, weapon_host: Node = null) -> Dictionary:

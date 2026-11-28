@@ -1371,6 +1371,12 @@ func _current_door_action() -> Dictionary:
 	if is_instance_valid(player_gate):
 		var gate_action: Dictionary = player_gate.call("action")
 		if not gate_action.is_empty(): return gate_action
+	# DSH_FORGE: кузница предлагает ковать оружие по E.
+	if is_instance_valid(preview_weapons):
+		var plan_node: Variant = preview_weapons.get("construction_plan")
+		if is_instance_valid(plan_node):
+			var forge_action: Dictionary = plan_node.call("forge_action", _player.global_position)
+			if not forge_action.is_empty(): return forge_action
 	# DSH_SHIP61: while the player is on or near the ship, she owns the F prompt.
 	if is_instance_valid(preview_siege_tower):  # DSH_TOWER
 		var tower_action: Dictionary = preview_siege_tower.call("action")
@@ -1563,6 +1569,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		var gate: Node3D = _nearest_player_gate()
 		if is_instance_valid(gate) and bool(gate.call("toggle")):
 			get_viewport().set_input_as_handled()
+		_update_door_hint()
+		return
+	# DSH_FORGE: горн открывает окно ковки.
+	if str(action.get("owner", "")) == "forge":
+		if is_instance_valid(preview_weapons):
+			var forge_plan: Variant = preview_weapons.get("construction_plan")
+			if is_instance_valid(forge_plan) and bool(forge_plan.call("open_forge", _player.global_position)):
+				get_viewport().set_input_as_handled()
 		_update_door_hint()
 		return
 	# DSH_SHIP61: the ship's own interactions (helm, sails, guns, stores, repairs).

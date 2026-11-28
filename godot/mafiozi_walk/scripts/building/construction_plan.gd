@@ -9,6 +9,8 @@ const WoodTower = preload("res://scripts/building/player_wood_tower.gd")
 const WoodTowerPreview3D = preload("res://scripts/building/wood_tower_preview_3d.gd")
 const TallWall = preload("res://scripts/building/player_tall_wall.gd")
 const TallWallPreview3D = preload("res://scripts/building/tall_wall_preview_3d.gd")
+const Forge = preload("res://scripts/building/player_forge.gd")
+const ForgePreview3D = preload("res://scripts/building/forge_preview_3d.gd")
 const PlanIcon = preload("res://scripts/building/building_plan_icon.gd")
 const PLAN_ID := "building_plan"
 const HUT_COST := 15
@@ -55,8 +57,9 @@ const BUILDING_CATALOG := [
 	},
 	{
 		"id":"forge", "title":"КУЗНЯ",
-		"description":"Слот свободен\nМодель и фото добавим позже",
-		"resource":"wood", "cost":35, "preview":"", "ready":false
+		"description":"Каменная кузница с горном и наковальней\nПо E — ковать оружие из железа\nСтоит 100 камня · 55 железа · 20 дерева",
+		"resource":"stone", "cost":100, "costs":{"stone":100,"iron":55,"wood":20}, "fixed_material":true,
+		"preview":"forge", "ready":true, "footprint":Vector3(4.2,4.6,4.2)
 	},
 	{
 		"id":"house", "title":"ДОМ",
@@ -104,6 +107,7 @@ var _placing_material := "wood"
 var _material_previous: Button
 var _material_label: Label
 var _material_next: Button
+var _material_row: HBoxContainer
 var _snap_owner: Node3D
 var _upgrade_target: Node3D
 var _hover_building: Node3D
@@ -309,6 +313,29 @@ func _snap_to_neighbour(point: Vector3, yaw: float) -> Dictionary:
 			best=distance
 			result={"point":end + axis * half * side,"yaw":node_yaw,"owner":section}
 	return result
+
+func _nearest_forge(player_position: Vector3) -> Node3D:
+	var nearest: Node3D = null
+	var best := 3.4
+	for node: Node in get_tree().get_nodes_in_group("player_forge"):
+		if not is_instance_valid(node): continue
+		var distance: float = (node as Node3D).global_position.distance_to(player_position)
+		if distance < best: best = distance; nearest = node as Node3D
+	return nearest
+
+
+## Подсказка E у кузницы и открытие горна (крафт оружия).
+func forge_action(player_position: Vector3) -> Dictionary:
+	var forge := _nearest_forge(player_position)
+	if not is_instance_valid(forge) or not forge.has_method("action"): return {}
+	return forge.call("action")
+
+
+func open_forge(player_position: Vector3) -> bool:
+	var forge := _nearest_forge(player_position)
+	if not is_instance_valid(forge) or not forge.has_method("open_crafting"): return false
+	return bool(forge.call("open_crafting"))
+
 
 func _nearest_upgradable() -> Node3D:
 	if not is_instance_valid(player): return null
@@ -550,53 +577,48 @@ func _support_reason(at: Transform3D) -> String:
 
 func _set_valid(value: bool, reason: String) -> void:
 	_valid=value; _last_reason=reason
-	var cost:=int(_active_item().get("cost",HUT_COST))
-	var material:=_placing_material
-	var resource_name:=str(RESOURCE_GENITIVE.get(material,"ресурса"))
-	var have:=int(inventory.call("count",material)) if is_instance_valid(inventory) else 0
-	var affordable:=have>=cost
+	var costs:=_active_costs()
+	var affordable:=_can_afford(costs)
 	if is_instance_valid(_ghost_material):
 		_ghost_material.albedo_color=Color(0.18,0.88,0.32,0.34) if value and affordable else Color(0.95,0.64,0.12,0.4) if value else Color(0.95,0.16,0.12,0.38)
 	if is_instance_valid(_placement_label):
-		if value and affordable: _placement_label.text="ЛКМ · строить за %d %s   ПКМ · другая постройка   Колесо · повернуть"%[cost,resource_name]
-		elif value: _placement_label.text="Не хватает %d %s   Q · сменить предмет"%[cost-have,resource_name]
+		if value and affordable: _placement_label.text="ЛКМ · строить · %s   ПКМ · другая постройка   Колесо · повернуть"%_costs_text(costs)
+		elif value: _placement_label.text="Не хватает %s   Q · сменить предмет"%_missing_text(costs)
 		else: _placement_label.text=reason+"   ·   Q — оружие"
 		_placement_label.add_theme_color_override("font_color",Color("b9efb4") if value and affordable else Color("f2c46f") if value else Color("ffaaa0"))
 
 func _confirm() -> void:
 	var reason:=_placement_reason(_candidate)
 	if not reason.is_empty(): _set_valid(false,reason); _notice(reason,false); return
-	var item:=_active_item(); var cost:=int(item.get("cost",HUT_COST))
-	var material:=_placing_material
-	var resource_name:=str(RESOURCE_GENITIVE.get(material,"ресурса"))
-	var have:=int(inventory.call("count",material))
-	if have<cost:
-		_set_valid(true,""); _notice("Не хватает %d %s · Q — сменить предмет" % [cost-have,resource_name],false); return
-	if not bool(inventory.call("spend_resource",material,cost)):
-		_notice("Не хватает %s"%resource_name,false); return
+	var item:=_active_item()
+	var costs:=_active_costs(item)
+	if not _can_afford(costs):
+		_set_valid(true,""); _notice("Не хватает %s · Q — сменить предмет"%_missing_text(costs),false); return
+	for id: String in costs: inventory.call("spend_resource",id,int(costs[id]))
+	var listing_material:="stone" if item.has("costs") else _placing_material
 	var building:=_make_building(str(item.get("id","")))
 	if building.has_method("bind_player"): building.call("bind_player",player)
+	if building.has_method("bind_resources"): building.call("bind_resources",inventory,scene.get("preview_weapons"))
 	building.name="PlayerBuild_%d"%huts.size(); building.set_meta("build_id",str(item.get("id",""))); scene.add_child(building)
 	var result:Dictionary=building.install(_candidate)
 	if not bool(result.get("ok",false)):
-		building.queue_free(); inventory.call("add_resource",material,cost); _notice("Не удалось начать строительство",false); return
+		building.queue_free()
+		for id: String in costs: inventory.call("add_resource",id,int(costs[id]))
+		_notice("Не удалось начать строительство",false); return
 	# Сразу из камня: постройка ставится деревянной и тут же перестраивается
-	# в кладку, пока идёт анимация стройки.
-	if material == "stone" and building.has_method("upgrade_to"):
+	# в кладку, пока идёт анимация стройки. Кузня строится своей моделью.
+	if listing_material == "stone" and not item.get("fixed_material",false) and building.has_method("upgrade_to"):
 		building.set("_complete", true)
 		building.call("upgrade_to","stone")
 	huts.append(building)
-	# Цепочка: пока хватает материала ещё на одну такую постройку, из режима
-	# стройки не выходим — заборы и кибитки ставятся подряд одним заходом.
-	var remaining:=int(inventory.call("count",material)) if is_instance_valid(inventory) else 0
-	var chain:=selected and remaining>=cost
+	var chain:=selected and _can_afford(costs)
 	if chain:
 		placing=true; _ghost.visible=true; _placement_panel.visible=true
-		_notice("Строительство началось · −%d %s · можно ставить ещё"%[cost,resource_name],true)
+		_notice("Строительство началось · −%s · можно ставить ещё"%_costs_text(costs),true)
 		_update_candidate()
 	else:
 		placing=false; _placing_item={}; _ghost.visible=false; _placement_panel.visible=false
-		_notice("Строительство началось · −%d древесины"%cost,true)
+		_notice("Строительство началось · −%s"%_costs_text(costs),true)
 		call_deferred("_capture_cursor")
 	_refresh_selector()
 
@@ -605,6 +627,7 @@ func _make_building(id: String) -> Node3D:
 	if id=="tall_wall": return TallWall.new() as Node3D
 	if id=="wood_gate": return WoodGate.new() as Node3D
 	if id=="wood_tower": return WoodTower.new() as Node3D
+	if id=="forge": return Forge.new() as Node3D
 	return WoodHut.new() as Node3D
 
 func _notice(value:String,positive:bool)->void:
@@ -643,6 +666,7 @@ func _ghost_specs(item: Dictionary, material: String) -> Array:
 		"tall_wall": return TallWall.ghost_specification()
 		"wood_gate": return WoodGate.ghost_specification()
 		"wood_tower": return WoodTower.ghost_specification()
+		"forge": return Forge.ghost_specification()
 	return WoodHut.specification()
 
 func _box_specs(specs: Array) -> Array:
@@ -702,6 +726,7 @@ func _build_selector() -> void:
 	_cost_label=Label.new(); _cost_label.text="СТОИМОСТЬ  ·  15 ДРЕВЕСИНЫ"; _cost_label.add_theme_font_size_override("font_size",14); _cost_label.add_theme_color_override("font_color",Color("8a5a1f")); info.add_child(_cost_label)
 	# Выбор материала каруселью: стрелки листают дерево/камень (и будущие ресурсы).
 	var material_row:=HBoxContainer.new(); material_row.add_theme_constant_override("separation",6); info.add_child(material_row)
+	_material_row=material_row
 	var material_caption:=Label.new(); material_caption.text="СТРОИТЬ ИЗ:"; material_caption.add_theme_font_size_override("font_size",11); material_caption.add_theme_color_override("font_color",Color("7a6446")); material_row.add_child(material_caption)
 	_material_previous=Button.new(); _material_previous.text="‹"; _material_previous.custom_minimum_size=Vector2(30,26); _material_previous.add_theme_font_size_override("font_size",15)
 	_style_menu_button(_material_previous); _material_previous.pressed.connect(_cycle_material.bind(-1)); material_row.add_child(_material_previous)
@@ -727,6 +752,36 @@ func _build_selector() -> void:
 
 func snapshot()->Dictionary:
 	return {"selected":selected,"placing":placing,"selector_open":selector_open,"valid":_valid,"reason":_last_reason,"huts":huts.size(),"cost":HUT_COST,"wood":int(inventory.call("count","wood")) if is_instance_valid(inventory) else 0}
+
+## Цена постройки: либо один материал (wood/stone), либо фиксированный набор
+## ресурсов, как у кузницы (100 камня + 55 железа + 20 дерева).
+func _active_costs(item: Dictionary = {}) -> Dictionary:
+	if item.is_empty(): item = _active_item()
+	if item.has("costs"): return item["costs"]
+	return {_placing_material if placing else _build_material: int(item.get("cost",HUT_COST))}
+
+
+func _can_afford(costs: Dictionary) -> bool:
+	if not is_instance_valid(inventory): return false
+	for id: String in costs:
+		if int(inventory.call("count",id)) < int(costs[id]): return false
+	return true
+
+
+func _missing_text(costs: Dictionary) -> String:
+	var parts: Array[String] = []
+	for id: String in costs:
+		var lack := int(costs[id]) - int(inventory.call("count",id))
+		if lack > 0: parts.append("%d %s" % [lack,str(RESOURCE_GENITIVE.get(id,"РЕСУРСА"))])
+	return " и ".join(parts)
+
+
+func _costs_text(costs: Dictionary) -> String:
+	var parts: Array[String] = []
+	for id: String in costs:
+		parts.append("%d %s" % [int(costs[id]),str(RESOURCE_GENITIVE.get(id,"РЕСУРСА"))])
+	return " + ".join(parts)
+
 
 func _cycle_material(step: int) -> void:
 	var order: Array[String] = ["wood","stone"]
@@ -787,9 +842,11 @@ func _refresh_carousel_card()->void:
 	if not is_instance_valid(_carousel_preview): return
 	var item:=_current_building()
 	var cost:=int(item.get("cost",0))
+	var costs:=_active_costs(item)
 	_carousel_name.text=str(item.get("title","ПОСТРОЙКА"))
 	_carousel_description.text=str(item.get("description",""))
-	_cost_label.text="СТОИМОСТЬ  ·  %d %s"%[cost,str(RESOURCE_GENITIVE.get(_build_material,"РЕСУРСА"))]
+	_cost_label.text="СТОИМОСТЬ  ·  %s"%_costs_text(costs)
+	if is_instance_valid(_material_row): _material_row.visible=not item.has("costs")
 	if is_instance_valid(_material_label):
 		var have:=int(inventory.call("count",_build_material)) if is_instance_valid(inventory) else 0
 		_material_label.text="%s · %d"%["ДЕРЕВО" if _build_material=="wood" else "КАМЕНЬ",cost]
@@ -805,6 +862,8 @@ func _refresh_carousel_card()->void:
 		var gate_preview:=WoodGatePreview3D.new(); gate_preview.name="ExactGate3DPreview"; _carousel_preview.add_child(gate_preview)
 	elif str(item.get("preview",""))=="tall_wall":
 		var wall_preview:=TallWallPreview3D.new(); wall_preview.name="ExactTallWall3DPreview"; _carousel_preview.add_child(wall_preview)
+	elif str(item.get("preview",""))=="forge":
+		var forge_preview:=ForgePreview3D.new(); forge_preview.name="ExactForge3DPreview"; _carousel_preview.add_child(forge_preview)
 	elif str(item.get("preview",""))=="wood_tower":
 		var tower_preview:=WoodTowerPreview3D.new(); tower_preview.name="ExactTower3DPreview"; _carousel_preview.add_child(tower_preview)
 	else:

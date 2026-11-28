@@ -19,9 +19,27 @@ func _draw() -> void:
 	if icon_kind == "stone":
 		_draw_stone()
 		return
+	if icon_kind == "iron":
+		_draw_iron()
+		return
 	var center := size * 0.5
 	draw_circle(center, minf(size.x,size.y)*0.25,Color("77817e"))
 	draw_string(ThemeDB.fallback_font,center-Vector2(5,-5),"?",HORIZONTAL_ALIGNMENT_LEFT,-1,22,Color.WHITE)
+
+## Железо: три слитка со светлой гранью и бликом.
+func _draw_iron() -> void:
+	var scale := minf(size.x/128.0,size.y/96.0)
+	var origin := Vector2((size.x-128.0*scale)*0.5,(size.y-96.0*scale)*0.5)
+	for entry: Array in [[Vector2(20,52),Vector2(58,26),Color("5a5f66")],
+			[Vector2(56,58),Vector2(50,24),Color("4c5158")],
+			[Vector2(38,24),Vector2(52,26),Color("6b7178")]]:
+		var at: Vector2 = origin+(entry[0] as Vector2)*scale
+		var extent: Vector2 = (entry[1] as Vector2)*scale
+		var fill: Color = entry[2]
+		draw_rect(Rect2(at,extent),fill)
+		draw_rect(Rect2(at,Vector2(extent.x,extent.y*0.30)),fill.lightened(0.28))
+		draw_rect(Rect2(at,extent),fill.darkened(0.42),false,maxf(1.0,2.0*scale))
+		draw_line(at+Vector2(extent.x*0.16,extent.y*0.16),at+Vector2(extent.x*0.42,extent.y*0.16),fill.lightened(0.55),maxf(1.0,2.0*scale))
 
 func _draw_stone() -> void:
 	var scale := minf(size.x/128.0,size.y/96.0)

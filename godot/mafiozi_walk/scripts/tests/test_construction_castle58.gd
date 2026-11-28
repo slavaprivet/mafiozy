@@ -328,5 +328,28 @@ func run()->void:
 	check(not bool(tall_wall.call("apply_melee_hit",tall_wall.get("_body"),tall_wall.global_position+Vector3(0.0,2.0,0.0),12.0,Vector3.ZERO,"axe").get("ok",true)),"tall wall ignores melee weapons")
 	check(bool(tall_wall.call("apply_explosion",{"position":tall_wall.global_position+Vector3(0.0,2.0,0.0),"radius":4.0,"power":60.0,"direction":Vector3.UP,"event_id":"tall"}).get("ok",true)),"tall wall falls to a siege hit")
 	check(plan._placement_shape.size==Vector3(2.84,6.0,0.9),"tall wall keeps its tall placement volume")
+	# Кузня: 100 камня + 55 железа + 20 дерева, по E куёт оружие.
+	resources.add_resource("stone",100); resources.add_resource("iron",55); resources.add_resource("wood",20)
+	plan._carousel_index=6; plan._refresh_carousel_card(); plan._refresh_selector()
+	check(str(plan._cost_label.text).contains("100 КАМНЯ") and str(plan._cost_label.text).contains("55 ЖЕЛЕЗА") and str(plan._cost_label.text).contains("20 ДРЕВЕСИНЫ"),"forge costs three resources")
+	plan._choose_current_building(); await process_frame
+	check(plan.placing,"forge starts placement")
+	var forge_at:=Transform3D.IDENTITY
+	for offset:Vector3 in [Vector3(0.0,0.0,22.0),Vector3(22.0,0.0,0.0),Vector3(-22.0,0.0,0.0)]:
+		var forge_spot:=Transform3D(Basis.IDENTITY,chosen.origin+offset)
+		if str(plan._placement_reason(forge_spot)).is_empty(): forge_at=forge_spot; break
+	check(forge_at!=Transform3D.IDENTITY,"free spot for the forge")
+	plan._candidate=forge_at; plan._confirm(); await process_frame
+	var forge:Node=plan.huts[plan.huts.size()-1]
+	for i in 5: forge._physics_process(1.0)
+	check(bool(forge.snapshot().complete),"forge completes in bounded build")
+	check(int(resources.count("stone"))==0 and int(resources.count("iron"))==0 and int(resources.count("wood"))==0,"forge spends stone, iron and wood")
+	check(bool(forge.call("open_crafting")),"forge opens the crafting menu")
+	resources.add_resource("wood",2); resources.add_resource("iron",5)
+	forge.call("_craft","axe")
+	check(int(resources.count("iron"))==0,"axe craft spends five iron")
+	check(int(resources.count("wood"))==0,"axe craft spends two wood")
+	check(Array(forge.snapshot()["crafted"]).has("axe"),"axe is forged")
+	forge.call("close_crafting")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)

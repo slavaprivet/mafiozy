@@ -1,0 +1,288 @@
+extends Node3D
+## Кузница: каменная постройка с железом. По E открывает горн и позволяет
+## выковать оружие из дерева и железа.
+
+const BUILD_SECONDS := 4.0
+const MAX_HP := 220.0
+const COSTS := {"stone":100,"iron":55,"wood":20}
+const CRAFT_RECIPES := {
+	"axe": {"title":"ТОПОР","wood":2,"iron":5},
+	"sword": {"title":"МЕЧ","wood":2,"iron":3},
+	"sledge": {"title":"КУВАЛДА","wood":2,"iron":6},
+}
+
+var _pieces: Array[Dictionary] = []
+var _hp: PackedFloat32Array
+var _multimeshes: Dictionary = {}
+var _piece_slots: Array[Dictionary] = []
+var _body: StaticBody3D
+var _shapes: Array[CollisionShape3D] = []
+var _build_clock := 0.0
+var _complete := false
+var _integrity := MAX_HP
+var _destroyed := false
+var _upgraded := false
+var _stone_material: StandardMaterial3D
+var _iron_material: StandardMaterial3D
+var _ember_material: StandardMaterial3D
+var _inventory: Node
+var _weapons: Node
+var _player: Node3D
+var _ui: CanvasLayer
+var _panel: PanelContainer
+var _labels: Dictionary = {}
+var _crafted: Array[String] = []
+
+
+static func specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	# Плинтус и стены: крупная кладка, как у каменных построек.
+	for index in 3:
+		result.append({"kind":"block","p":Vector3(-1.2 + index * 1.2,0.12,0.0),"s":Vector3(1.16,0.24,3.5)})
+	for course in 3:
+		var y := 0.45 + course * 0.52
+		for side: float in [-1.0,1.0]:
+			result.append({"kind":"block","p":Vector3(side * 1.75,y,0.0),"s":Vector3(0.30,0.5,3.4)})
+		result.append({"kind":"block","p":Vector3(0.0,y,-1.62),"s":Vector3(3.6,0.5,0.30)})
+		# Передняя стена с проёмом двери.
+		for side: float in [-1.0,1.0]:
+			result.append({"kind":"block","p":Vector3(side * 1.15,y,1.60),"s":Vector3(1.30,0.5,0.30)})
+	result.append({"kind":"block","p":Vector3(0.0,2.02,-1.62),"s":Vector3(3.6,0.22,0.34)})
+	# Крыша: наклонные плиты.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"roof","p":Vector3(side * 0.95,2.62,0.0),"r":Vector3(0.0,0.0,-side * 0.34),"s":Vector3(2.4,0.20,3.7)})
+	# Труба с железным кожухом.
+	for index in 4:
+		result.append({"kind":"block","p":Vector3(-1.15,2.2 + index * 0.46,-1.1),"s":Vector3(0.52,0.42,0.52)})
+	result.append({"kind":"iron","p":Vector3(-1.15,3.86,-1.1),"s":Vector3(0.64,0.12,0.64)})
+	# Наковальня, верстак и угли в горне.
+	result.append({"kind":"iron","p":Vector3(0.85,0.72,0.72),"s":Vector3(0.62,0.34,0.30)})
+	result.append({"kind":"block","p":Vector3(0.85,0.42,0.72),"s":Vector3(0.44,0.44,0.34)})
+	result.append({"kind":"roof","p":Vector3(-0.75,1.02,0.95),"s":Vector3(1.5,0.12,0.62)})
+	result.append({"kind":"ember","p":Vector3(-0.75,0.62,0.95),"s":Vector3(1.0,0.16,0.42)})
+	return result
+
+
+static func ghost_specification() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for piece in specification():
+		result.append({"p":piece.p,"s":piece.s,"r":piece.get("r",Vector3.ZERO)})
+	return result
+
+
+static func footprint() -> Vector3:
+	return Vector3(4.2,4.6,4.2)
+
+
+static func target_transform(piece: Dictionary) -> Transform3D:
+	return Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)).scaled_local(piece.s),piece.p)
+
+
+func install(at: Transform3D) -> Dictionary:
+	global_transform = at
+	_pieces = specification(); _hp.resize(_pieces.size())
+	_stone_material = _material(Color("8d8d86"),0.96)
+	_iron_material = _material(Color("5a5f66"),0.55,0.35)
+	_ember_material = _material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
+	_create_multimesh("block",_box_mesh(_stone_material))
+	_create_multimesh("roof",_box_mesh(_stone_material))
+	_create_multimesh("iron",_box_mesh(_iron_material))
+	_create_multimesh("ember",_box_mesh(_ember_material))
+	_body = StaticBody3D.new(); _body.collision_layer = 1; _body.collision_mask = 1
+	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
+	add_to_group("player_wood_hut_destructible")
+	add_to_group("player_build_snap")
+	add_to_group("player_build_upgradable")
+	add_to_group("player_forge")
+	var counts := {"block":0,"roof":0,"iron":0,"ember":0}
+	for i in _pieces.size():
+		var piece := _pieces[i]; var kind := str(piece.get("kind","block")); var slot := int(counts[kind]); counts[kind] = slot + 1
+		_piece_slots.append({"kind":kind,"slot":slot}); _hp[i] = 24.0
+		var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
+		shape.shape = box; shape.transform = Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),piece.p); shape.disabled = true
+		_body.add_child(shape); _shapes.append(shape)
+	for kind: String in ["block","roof","iron","ember"]: (_multimeshes[kind] as MultiMesh).instance_count = int(counts[kind])
+	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
+	set_physics_process(true)
+	return {"ok":true,"pieces":_pieces.size(),"build_seconds":BUILD_SECONDS}
+
+
+func _material(color: Color, roughness: float, metallic: float = 0.0, emission: Color = Color.BLACK, energy: float = 0.0) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new(); material.albedo_color = color; material.roughness = roughness; material.metallic = metallic
+	if energy > 0.0: material.emission_enabled = true; material.emission = emission; material.emission_energy_multiplier = energy
+	return material
+
+
+func _box_mesh(material: Material) -> BoxMesh:
+	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh
+
+
+func _mesh_for(_kind: String) -> Mesh:
+	return _box_mesh(_stone_material)
+
+
+func _create_multimesh(kind: String, mesh: Mesh) -> void:
+	var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D; multimesh.mesh = mesh
+	var visual := MultiMeshInstance3D.new(); visual.name = kind.capitalize() + "Batch"; visual.multimesh = multimesh
+	_multimeshes[kind] = multimesh; add_child(visual)
+
+
+func _start_transform(index: int, piece: Dictionary) -> Transform3D:
+	var target := target_transform(piece)
+	target.origin += Vector3(0.0,-3.4 - float(index % 4) * 0.3,0.0)
+	return target
+
+
+func _set_piece_transform(index: int, value: Transform3D) -> void:
+	var mapping: Dictionary = _piece_slots[index]
+	(_multimeshes[str(mapping.kind)] as MultiMesh).set_instance_transform(int(mapping.slot),value)
+
+
+func _physics_process(delta: float) -> void:
+	if _complete: return
+	_build_clock = minf(BUILD_SECONDS,_build_clock + delta)
+	for i in _pieces.size():
+		var delay := float(i) / maxf(1.0,float(_pieces.size())) * 1.6
+		var t := clampf((_build_clock - delay) / 1.3,0.0,1.0); t = t * t * (3.0 - 2.0 * t)
+		_set_piece_transform(i,_start_transform(i,_pieces[i]).interpolate_with(target_transform(_pieces[i]),t))
+	if _build_clock >= BUILD_SECONDS:
+		_complete = true
+		for i in _pieces.size(): _set_piece_transform(i,target_transform(_pieces[i]))
+		for shape in _shapes: shape.set_deferred("disabled",false)
+		set_physics_process(false)
+
+
+func bind_player(value: Node3D) -> void: _player = value
+
+func bind_resources(inventory: Node, weapons: Node) -> void:
+	_inventory = inventory; _weapons = weapons
+
+
+func upgrade_cost() -> int: return 0
+func is_upgraded() -> bool: return true
+func upgrade_to(_tier: String) -> bool: return false
+
+
+func apply_melee_hit(_collider: Node, _point: Vector3, _speed: float, _impulse: Vector3, _weapon_id: String = "sword") -> Dictionary:
+	if not _complete or _destroyed: return {"ok":false,"reason":"building"}
+	return {"ok":false,"reason":"stone"}
+
+
+func apply_explosion(event: Dictionary) -> Dictionary:
+	if not _complete or _destroyed: return {"ok":false,"reason":"building","detached":0}
+	var world_point: Vector3 = event.get("position",global_position)
+	var power := maxf(0.0,float(event.get("power",0.0)))
+	if power < 12.0:
+		_integrity = maxf(0.0,_integrity - power * 5.0)
+		if _integrity > 0.0: return {"ok":true,"detached":0,"hp":_integrity}
+	_collapse(world_point)
+	return {"ok":true,"detached":_pieces.size(),"queued":0,"event_id":str(event.get("event_id",""))}
+
+
+func _collapse(world_point: Vector3) -> void:
+	if _destroyed: return
+	_destroyed = true
+	for i in _pieces.size():
+		_hp[i] = 0.0
+		_shapes[i].set_deferred("disabled",true)
+		_set_piece_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001),Vector3(0,-1000,0)))
+		var piece := _pieces[i]
+		var debris := RigidBody3D.new(); debris.mass = 4.0; debris.collision_layer = 1; debris.collision_mask = 1
+		var box := BoxShape3D.new(); box.size = piece.s
+		var collision := CollisionShape3D.new(); collision.shape = box; debris.add_child(collision)
+		var mesh_instance := MeshInstance3D.new(); mesh_instance.mesh = _mesh_for(str(piece.get("kind","block")))
+		mesh_instance.transform = Transform3D(target_transform(piece).basis,Vector3.ZERO); debris.add_child(mesh_instance)
+		get_parent().add_child(debris); debris.global_transform = Transform3D(Basis.IDENTITY,to_global(piece.p))
+		var away := debris.global_position - world_point
+		if away.length_squared() < 0.01: away = Vector3.UP
+		debris.apply_central_impulse(away.normalized() * 3.0 + Vector3.UP * 2.0)
+		get_tree().create_timer(10.0).timeout.connect(debris.queue_free)
+	set_physics_process(false)
+
+
+# --- горн и крафт ---------------------------------------------------------
+
+func action() -> Dictionary:
+	if not _complete or _destroyed: return {}
+	return {"owner":"forge","key":"E","label":"Кузня · ковать оружие","world":global_position + Vector3.UP * 1.8}
+
+
+func open_crafting() -> bool:
+	if not _complete or _destroyed: return false
+	_build_ui()
+	_ui.visible = true
+	_refresh_ui()
+	if is_instance_valid(_player) and _player.has_method("set_mouse_captured"): _player.call("set_mouse_captured",false)
+	return true
+
+
+func close_crafting() -> void:
+	if is_instance_valid(_ui): _ui.visible = false
+	if is_instance_valid(_player) and _player.has_method("set_mouse_captured"): _player.call("set_mouse_captured",true)
+
+
+func _build_ui() -> void:
+	if is_instance_valid(_ui): return
+	_ui = CanvasLayer.new(); _ui.layer = 31; _ui.visible = false; add_child(_ui)
+	var center := CenterContainer.new(); center.set_anchors_preset(Control.PRESET_FULL_RECT); _ui.add_child(center)
+	_panel = PanelContainer.new(); center.add_child(_panel)
+	var style := StyleBoxFlat.new(); style.bg_color = Color("e7d5ad"); style.border_color = Color("8a6a44")
+	style.set_border_width_all(2); style.set_corner_radius_all(8)
+	style.content_margin_left = 18; style.content_margin_right = 18; style.content_margin_top = 14; style.content_margin_bottom = 14
+	_panel.add_theme_stylebox_override("panel",style)
+	var column := VBoxContainer.new(); column.add_theme_constant_override("separation",8); _panel.add_child(column)
+	var title := Label.new(); title.text = "КУЗНЯ"; title.add_theme_font_size_override("font_size",20); title.add_theme_color_override("font_color",Color("3a2c1c")); column.add_child(title)
+	var hint := Label.new(); hint.text = "Ковка из дерева и железа · Esc — закрыть"; hint.add_theme_font_size_override("font_size",11); hint.add_theme_color_override("font_color",Color("7a6446")); column.add_child(hint)
+	for id: String in CRAFT_RECIPES:
+		var recipe: Dictionary = CRAFT_RECIPES[id]
+		var row := HBoxContainer.new(); row.add_theme_constant_override("separation",10); column.add_child(row)
+		var label := Label.new(); label.custom_minimum_size = Vector2(210,30); label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size",13); label.add_theme_color_override("font_color",Color("3a2c1c")); row.add_child(label)
+		var button := Button.new(); button.text = "СКОВАТЬ"; button.custom_minimum_size = Vector2(120,30)
+		button.add_theme_font_size_override("font_size",12); _style_button(button)
+		button.pressed.connect(_craft.bind(id)); row.add_child(button)
+		_labels[id] = {"label":label,"button":button}
+
+
+func _style_button(button: Button) -> void:
+	var normal := StyleBoxFlat.new(); normal.bg_color = Color("f6e9cb"); normal.border_color = Color("c2a273"); normal.set_border_width_all(1); normal.set_corner_radius_all(6)
+	var hover := normal.duplicate(); hover.bg_color = Color("fcf3dc"); hover.border_color = Color("b07f36"); hover.set_border_width_all(2)
+	var disabled := normal.duplicate(); disabled.bg_color = Color("ded0b2"); disabled.border_color = Color("b9a684")
+	button.add_theme_stylebox_override("normal",normal); button.add_theme_stylebox_override("hover",hover)
+	button.add_theme_stylebox_override("disabled",disabled)
+	for key: String in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+		button.add_theme_color_override(key,Color("3a2c1c"))
+	button.add_theme_color_override("font_disabled_color",Color("8b8474"))
+
+
+func _refresh_ui() -> void:
+	for id: String in _labels:
+		var recipe: Dictionary = CRAFT_RECIPES[id]
+		var entry: Dictionary = _labels[id]
+		var label: Label = entry.label; var button: Button = entry.button
+		var forged := _crafted.has(id)
+		label.text = "%s · %d дерева + %d железа" % [recipe.title,int(recipe.wood),int(recipe.iron)]
+		button.text = "ГОТОВО" if forged else "СКОВАТЬ"
+		button.disabled = forged or not _can_craft(recipe)
+
+
+func _can_craft(recipe: Dictionary) -> bool:
+	if not is_instance_valid(_inventory): return false
+	return _inventory.call("count","wood") >= int(recipe.wood) and _inventory.call("count","iron") >= int(recipe.iron)
+
+
+func _craft(id: String) -> void:
+	if _crafted.has(id) or not is_instance_valid(_inventory): return
+	var recipe: Dictionary = CRAFT_RECIPES[id]
+	if not _can_craft(recipe): return
+	_inventory.call("spend_resource","wood",int(recipe.wood))
+	_inventory.call("spend_resource","iron",int(recipe.iron))
+	_crafted.append(id)
+	if is_instance_valid(_weapons) and _weapons.has_method("equip"): _weapons.call("equip",id)
+	if _inventory.has_method("notify"): _inventory.call("notify","%s выкован · в руках" % str(recipe.title),true)
+	_refresh_ui()
+
+
+func snapshot() -> Dictionary:
+	return {"complete":_complete,"pieces":_pieces.size(),"destroyed":_destroyed,"hp":_integrity,
+		"crafted":_crafted.duplicate(),"ui":is_instance_valid(_ui) and _ui.visible}
