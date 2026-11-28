@@ -293,6 +293,11 @@ func _update_candidate() -> void:
 		if projected==null: _set_valid(false,"Наведите на землю"); return
 		point=projected
 	if point.distance_to(player.global_position)>18.0: point=player.global_position+(point-player.global_position).normalized()*18.0
+	# Большая постройка не должна появляться поверх игрока.
+	var half_record := _active_footprint() * 0.5
+	var record_offset := point - player.global_position
+	if absf(record_offset.x) < half_record.x + 1.0 and absf(record_offset.z) < half_record.z + 1.0:
+		point = player.global_position + Vector3(direction.x,0.0,direction.z).normalized() * (maxf(half_record.x,half_record.z) + 1.6)
 	var yaw:=atan2(direction.x,direction.z)+_rotation_offset
 	# Прилипание: рядом с торцом уже стоящей секции новая встаёт в линию.
 	var snapped:=_snap_to_neighbour(Vector3(point.x,point.y,point.z),yaw)
@@ -592,7 +597,8 @@ func _support_reason(at: Transform3D) -> String:
 		min_y=minf(min_y,y); max_y=maxf(max_y,y)
 	# A log hut can settle on the ordinary rolling meadow. Reject actual banks and
 	# ledges, but do not require an unnaturally billiard-flat 5 x 4 metre patch.
-	if max_y-min_y>0.85: return "Слишком неровная поверхность"
+	var tolerance := 0.85 * maxf(1.0,_active_footprint().x / 5.0)
+	if max_y-min_y > tolerance: return "Слишком неровная поверхность"
 	return ""
 
 func _set_valid(value: bool, reason: String) -> void:
