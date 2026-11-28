@@ -223,6 +223,27 @@ func _toggle_armor(id: String) -> void:
 	if _worn_armor.has(id): _worn_armor.erase(id)
 	else: _worn_armor.append(id)
 	_refresh_armor()
+	_apply_armor_visual()
+
+
+## Надетый тяжёлый нагрудник появляется на герое металлической пластиной.
+func _apply_armor_visual() -> void:
+	var scene: Node = host.scene
+	if not is_instance_valid(scene): return
+	var hero: Node = scene.get("_player")
+	if not is_instance_valid(hero): return
+	var visual: Node3D = hero.get("_visual") as Node3D
+	if not is_instance_valid(visual): return
+	var existing: Node = visual.get_node_or_null("ForgedArmorBody")
+	if _worn_armor.has("armor_body"):
+		if is_instance_valid(existing): return
+		var plate := MeshInstance3D.new(); plate.name = "ForgedArmorBody"
+		var box := BoxMesh.new(); box.size = Vector3(0.46,0.44,0.28)
+		var material := StandardMaterial3D.new(); material.albedo_color = Color("aeb6bf")
+		material.metallic = 0.6; material.roughness = 0.45; box.material = material
+		plate.mesh = box; plate.position = Vector3(0.0,1.12,0.02); visual.add_child(plate)
+	elif is_instance_valid(existing):
+		existing.queue_free()
 
 
 func _set_icon_hover(image: TextureRect, hovered: bool) -> void:
