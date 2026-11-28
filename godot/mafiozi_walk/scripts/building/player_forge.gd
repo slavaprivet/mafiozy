@@ -643,8 +643,6 @@ func take_weapon() -> bool:
 	if is_instance_valid(_table_label): _table_label.queue_free(); _table_label = null
 	if str(CRAFT_RECIPES[id].get("category","weapon")) == "armor":
 		if not _armor_pieces.has(id): _armor_pieces.append(id)
-		if is_instance_valid(_inventory) and _inventory.has_method("notify"):
-			_inventory.call("notify","%s в инвентаре"%str(CRAFT_RECIPES[id].title),true)
 	elif is_instance_valid(_weapons) and _weapons.has_method("equip"):
 		_weapons.call("equip",id)
 	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
