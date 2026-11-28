@@ -256,14 +256,15 @@ func upgrade_cost() -> int: return COST
 func is_upgraded() -> bool: return _upgraded
 
 ## Каменные ворота: столбы с шапками, перекладина и две створки-плиты.
+## Проём по высоте как у деревянных ворот.
 static func stone_specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"block","p":Vector3(side * 1.3,1.05,0.0),"s":Vector3(0.50,2.10,0.50)})
-		result.append({"kind":"block","p":Vector3(side * 1.3,2.16,0.0),"s":Vector3(0.62,0.14,0.58)})
-	result.append({"kind":"block","p":Vector3(0.0,1.98,0.0),"s":Vector3(2.70,0.34,0.44)})
+		result.append({"kind":"block","p":Vector3(side * 1.3,1.175,0.0),"s":Vector3(0.50,2.35,0.50)})
+		result.append({"kind":"block","p":Vector3(side * 1.3,2.42,0.0),"s":Vector3(0.62,0.14,0.58)})
+	result.append({"kind":"block","p":Vector3(0.0,2.18,0.0),"s":Vector3(2.70,0.34,0.44)})
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"block","p":Vector3(side * 0.64,0.98,0.0),"s":Vector3(1.18,1.78,0.16)})
+		result.append({"kind":"block","p":Vector3(side * 0.64,1.0,0.0),"s":Vector3(1.18,1.90,0.16)})
 	return result
 
 
