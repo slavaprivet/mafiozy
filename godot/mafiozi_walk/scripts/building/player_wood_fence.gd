@@ -57,8 +57,8 @@ static func ghost_specification() -> Array[Dictionary]:
 static func stone_specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"block","p":Vector3(side * 1.3,0.9,0.0),"s":Vector3(0.50,1.80,0.42)})
-		result.append({"kind":"block","p":Vector3(side * 1.3,1.87,0.0),"s":Vector3(0.62,0.14,0.52)})
+		result.append({"kind":"block","p":Vector3(side * 1.02,0.9,0.0),"s":Vector3(0.50,1.80,0.42)})
+		result.append({"kind":"block","p":Vector3(side * 1.02,1.87,0.0),"s":Vector3(0.60,0.14,0.52)})
 	for course in 4:
 		var y := 0.2 + course * 0.4
 		var shift := 0.25 if course % 2 == 1 else 0.0

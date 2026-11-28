@@ -33,9 +33,9 @@ var _rail_material: StandardMaterial3D
 
 static func specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var step := WIDTH / float(LOG_COUNT - 1)
+	var step := WIDTH / float(LOG_COUNT)
 	for i in LOG_COUNT:
-		var x := -WIDTH * 0.5 + step * i
+		var x := -WIDTH * 0.5 + step * (float(i) + 0.5)
 		# Ровные стволы с редкими высокими — как ручной палисад.
 		var height := 4.9 + (0.16 if i % 4 == 0 else 0.0)
 		result.append({"kind":"log","p":Vector3(x,height * 0.5,0.0),"s":Vector3(0.34,height,0.34)})
@@ -67,7 +67,7 @@ static func stone_specification() -> Array[Dictionary]:
 		for entry: Array in blocks:
 			result.append({"kind":"block","p":Vector3(float(entry[0]),y,0.0),"s":Vector3(float(entry[1]),0.68,0.56)})
 	for index in 3:
-		result.append({"kind":"block","p":Vector3(-0.9 + index * 0.9,4.78,0.0),"s":Vector3(0.94,0.22,0.66)})
+		result.append({"kind":"block","p":Vector3(-0.9 + index * 0.9,4.78,0.0),"s":Vector3(0.86,0.22,0.66)})
 	for index in 4:
 		result.append({"kind":"block","p":Vector3(-0.975 + index * 0.65,5.14,0.0),"s":Vector3(0.42,0.5,0.58)})
 	return result

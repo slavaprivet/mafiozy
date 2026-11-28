@@ -6,9 +6,11 @@ const BUILD_SECONDS := 4.0
 const MAX_HP := 220.0
 const COSTS := {"stone":100,"iron":55,"wood":20}
 const CRAFT_RECIPES := {
-	"axe": {"title":"ТОПОР","wood":2,"iron":5},
 	"sword": {"title":"МЕЧ","wood":2,"iron":3},
+	"mace": {"title":"БУЛАВА","wood":2,"iron":4},
+	"axe": {"title":"ТОПОР","wood":2,"iron":5},
 	"sledge": {"title":"КУВАЛДА","wood":2,"iron":6},
+	"spear": {"title":"КОПЬЁ","wood":2,"iron":4},
 }
 
 var _pieces: Array[Dictionary] = []
@@ -32,6 +34,11 @@ var _ui: CanvasLayer
 var _panel: PanelContainer
 var _labels: Dictionary = {}
 var _crafted: Array[String] = []
+var _selected_recipe := "sword"
+var _cost_line: Label
+var _craft_button: Button
+var _table_weapon := ""
+var _table_item: Node3D
 
 
 static func specification() -> Array[Dictionary]:
@@ -55,11 +62,18 @@ static func specification() -> Array[Dictionary]:
 	for index in 4:
 		result.append({"kind":"block","p":Vector3(-1.15,2.2 + index * 0.46,-1.1),"s":Vector3(0.52,0.42,0.52)})
 	result.append({"kind":"iron","p":Vector3(-1.15,3.86,-1.1),"s":Vector3(0.64,0.12,0.64)})
-	# Наковальня, верстак и угли в горне.
-	result.append({"kind":"iron","p":Vector3(0.85,0.72,0.72),"s":Vector3(0.62,0.34,0.30)})
-	result.append({"kind":"block","p":Vector3(0.85,0.42,0.72),"s":Vector3(0.44,0.44,0.34)})
-	result.append({"kind":"roof","p":Vector3(-0.75,1.02,0.95),"s":Vector3(1.5,0.12,0.62)})
-	result.append({"kind":"ember","p":Vector3(-0.75,0.62,0.95),"s":Vector3(1.0,0.16,0.42)})
+	# Пламенная печь: каменный корпус с устьем и огнём.
+	result.append({"kind":"block","p":Vector3(-1.02,0.95,-0.55),"s":Vector3(1.30,1.30,0.95)})
+	result.append({"kind":"block","p":Vector3(-1.02,1.72,-0.55),"s":Vector3(1.42,0.24,0.98)})
+	result.append({"kind":"ember","p":Vector3(-1.02,1.02,-0.05),"s":Vector3(0.72,0.64,0.12)})
+	# Кузнечный стол справа: четыре ножки и столешница.
+	for sx: float in [-1.0,1.0]:
+		for sz: float in [-1.0,1.0]:
+			result.append({"kind":"roof","p":Vector3(0.88 + sx * 0.32,0.40,0.55 + sz * 0.24),"s":Vector3(0.10,0.80,0.10)})
+	result.append({"kind":"roof","p":Vector3(0.88,0.86,0.55),"s":Vector3(0.86,0.12,0.64)})
+	# Наковальня перед горном.
+	result.append({"kind":"block","p":Vector3(-0.10,0.34,0.92),"s":Vector3(0.40,0.68,0.34)})
+	result.append({"kind":"iron","p":Vector3(-0.10,0.76,0.92),"s":Vector3(0.56,0.28,0.28)})
 	return result
 
 
@@ -204,6 +218,9 @@ func _collapse(world_point: Vector3) -> void:
 
 func action() -> Dictionary:
 	if not _complete or _destroyed: return {}
+	if _table_weapon != "":
+		return {"owner":"forge","key":"E","label":"Взять %s"%str(CRAFT_RECIPES[_table_weapon].title),
+			"world":to_global(Vector3(0.88,1.62,0.55))}
 	return {"owner":"forge","key":"E","label":"Кузня · ковать оружие","world":global_position + Vector3.UP * 1.8}
 
 
@@ -232,16 +249,17 @@ func _build_ui() -> void:
 	_panel.add_theme_stylebox_override("panel",style)
 	var column := VBoxContainer.new(); column.add_theme_constant_override("separation",8); _panel.add_child(column)
 	var title := Label.new(); title.text = "КУЗНЯ"; title.add_theme_font_size_override("font_size",20); title.add_theme_color_override("font_color",Color("3a2c1c")); column.add_child(title)
-	var hint := Label.new(); hint.text = "Ковка из дерева и железа · Esc — закрыть"; hint.add_theme_font_size_override("font_size",11); hint.add_theme_color_override("font_color",Color("7a6446")); column.add_child(hint)
+	var hint := Label.new(); hint.text = "ПКМ по столу · все наши орудия · Esc — закрыть"; hint.add_theme_font_size_override("font_size",11); hint.add_theme_color_override("font_color",Color("7a6446")); column.add_child(hint)
 	for id: String in CRAFT_RECIPES:
 		var recipe: Dictionary = CRAFT_RECIPES[id]
-		var row := HBoxContainer.new(); row.add_theme_constant_override("separation",10); column.add_child(row)
-		var label := Label.new(); label.custom_minimum_size = Vector2(210,30); label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size",13); label.add_theme_color_override("font_color",Color("3a2c1c")); row.add_child(label)
-		var button := Button.new(); button.text = "СКОВАТЬ"; button.custom_minimum_size = Vector2(120,30)
-		button.add_theme_font_size_override("font_size",12); _style_button(button)
-		button.pressed.connect(_craft.bind(id)); row.add_child(button)
-		_labels[id] = {"label":label,"button":button}
+		var button := Button.new(); button.text = str(recipe.title); button.custom_minimum_size = Vector2(300,30)
+		button.add_theme_font_size_override("font_size",13); _style_button(button)
+		button.pressed.connect(_select_recipe.bind(id)); column.add_child(button)
+		_labels[id] = button
+	_cost_line = Label.new(); _cost_line.add_theme_font_size_override("font_size",13); _cost_line.add_theme_color_override("font_color",Color("6a4a22")); column.add_child(_cost_line)
+	_craft_button = Button.new(); _craft_button.text = "СКОВАТЬ"; _craft_button.custom_minimum_size = Vector2(300,34)
+	_craft_button.add_theme_font_size_override("font_size",14); _style_button(_craft_button)
+	_craft_button.pressed.connect(_craft_selected); column.add_child(_craft_button)
 
 
 func _style_button(button: Button) -> void:
@@ -255,15 +273,24 @@ func _style_button(button: Button) -> void:
 	button.add_theme_color_override("font_disabled_color",Color("8b8474"))
 
 
+func _select_recipe(id: String) -> void:
+	if not CRAFT_RECIPES.has(id): return
+	_selected_recipe = id
+	_refresh_ui()
+
+
 func _refresh_ui() -> void:
 	for id: String in _labels:
-		var recipe: Dictionary = CRAFT_RECIPES[id]
-		var entry: Dictionary = _labels[id]
-		var label: Label = entry.label; var button: Button = entry.button
-		var forged := _crafted.has(id)
-		label.text = "%s · %d дерева + %d железа" % [recipe.title,int(recipe.wood),int(recipe.iron)]
-		button.text = "ГОТОВО" if forged else "СКОВАТЬ"
-		button.disabled = forged or not _can_craft(recipe)
+		var button: Button = _labels[id]
+		button.text = ("✓ " if _crafted.has(id) else "") + str(CRAFT_RECIPES[id].title)
+		button.disabled = _crafted.has(id)
+	var recipe: Dictionary = CRAFT_RECIPES[_selected_recipe]
+	if is_instance_valid(_cost_line):
+		_cost_line.text = "%s · %d дерева + %d железа" % [recipe.title,int(recipe.wood),int(recipe.iron)]
+	var forged := _crafted.has(_selected_recipe) or _table_weapon == _selected_recipe
+	if is_instance_valid(_craft_button):
+		_craft_button.text = "ГОТОВО" if forged else "СКОВАТЬ"
+		_craft_button.disabled = forged or _table_weapon != "" or not _can_craft(recipe)
 
 
 func _can_craft(recipe: Dictionary) -> bool:
@@ -271,18 +298,58 @@ func _can_craft(recipe: Dictionary) -> bool:
 	return _inventory.call("count","wood") >= int(recipe.wood) and _inventory.call("count","iron") >= int(recipe.iron)
 
 
+func _craft_selected() -> void:
+	_craft(_selected_recipe)
+
+
+## Ковка: ресурсы списываются, оружие ложится на стол и ждёт «Взять E».
 func _craft(id: String) -> void:
-	if _crafted.has(id) or not is_instance_valid(_inventory): return
+	if _crafted.has(id) or _table_weapon != "" or not is_instance_valid(_inventory): return
 	var recipe: Dictionary = CRAFT_RECIPES[id]
 	if not _can_craft(recipe): return
 	_inventory.call("spend_resource","wood",int(recipe.wood))
 	_inventory.call("spend_resource","iron",int(recipe.iron))
 	_crafted.append(id)
-	if is_instance_valid(_weapons) and _weapons.has_method("equip"): _weapons.call("equip",id)
-	if _inventory.has_method("notify"): _inventory.call("notify","%s выкован · в руках" % str(recipe.title),true)
+	_table_weapon = id
+	_spawn_table_item(id)
+	if _inventory.has_method("notify"): _inventory.call("notify","%s выкован · лежит на столе"%str(recipe.title),true)
 	_refresh_ui()
+
+
+func _spawn_table_item(id: String) -> void:
+	if is_instance_valid(_table_item): _table_item.queue_free()
+	var holder := Node3D.new(); holder.name = "ForgeTableItem"; add_child(holder)
+	holder.position = Vector3(0.88,1.14,0.55)
+	var metal := StandardMaterial3D.new(); metal.albedo_color = Color("cfd4da"); metal.metallic = 0.7; metal.roughness = 0.35
+	var blade := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = Vector3(0.07,0.58,0.11); box.material = metal
+	blade.mesh = box; blade.rotation.z = -0.55; holder.add_child(blade)
+	var handle := MeshInstance3D.new(); var cylinder := CylinderMesh.new(); cylinder.height = 0.24
+	cylinder.top_radius = 0.035; cylinder.bottom_radius = 0.035
+	var wood := StandardMaterial3D.new(); wood.albedo_color = Color("6b4426"); cylinder.material = wood
+	handle.mesh = cylinder; handle.position = Vector3(0.12,-0.34,0.0); handle.rotation.z = -0.55; holder.add_child(handle)
+	var label := Label3D.new(); label.text = "Взять E · %s" % str(CRAFT_RECIPES[id].title)
+	label.font_size = 52; label.pixel_size = 0.005; label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.position = Vector3(0.0,0.52,0.0); label.modulate = Color("ffe6a6"); holder.add_child(label)
+	_table_item = holder
+
+
+func take_weapon() -> bool:
+	var id := _table_weapon
+	if id == "": return false
+	_table_weapon = ""
+	if is_instance_valid(_table_item): _table_item.queue_free(); _table_item = null
+	if is_instance_valid(_weapons) and _weapons.has_method("equip"): _weapons.call("equip",id)
+	if is_instance_valid(_inventory) and _inventory.has_method("notify"):
+		_inventory.call("notify","%s в инвентаре"%str(CRAFT_RECIPES[id].title),true)
+	_refresh_ui()
+	return true
+
+
+func interact() -> bool:
+	if _table_weapon != "": return take_weapon()
+	return open_crafting()
 
 
 func snapshot() -> Dictionary:
 	return {"complete":_complete,"pieces":_pieces.size(),"destroyed":_destroyed,"hp":_integrity,
-		"crafted":_crafted.duplicate(),"ui":is_instance_valid(_ui) and _ui.visible}
+		"crafted":_crafted.duplicate(),"table":_table_weapon,"ui":is_instance_valid(_ui) and _ui.visible}

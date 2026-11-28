@@ -333,8 +333,8 @@ func forge_action(player_position: Vector3) -> Dictionary:
 
 func open_forge(player_position: Vector3) -> bool:
 	var forge := _nearest_forge(player_position)
-	if not is_instance_valid(forge) or not forge.has_method("open_crafting"): return false
-	return bool(forge.call("open_crafting"))
+	if not is_instance_valid(forge) or not forge.has_method("interact"): return false
+	return bool(forge.call("interact"))
 
 
 func _nearest_upgradable() -> Node3D:
@@ -436,6 +436,9 @@ func _style_menu_button(button: Button) -> void:
 func _open_upgrade_menu(target: Node3D = null) -> void:
 	if is_instance_valid(target): _upgrade_target = target
 	if not is_instance_valid(_upgrade_target): return
+	# Кузня по ПКМ открывает стол с оружием, а не апгрейд.
+	if _upgrade_target.has_method("open_crafting"):
+		if bool(_upgrade_target.call("open_crafting")): return
 	_menu_open = true
 	_refresh_menu_text()
 	_upgrade_menu.visible = true
