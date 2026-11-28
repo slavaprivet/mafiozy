@@ -25,6 +25,7 @@ var _integrity := MAX_HP
 var _destroyed := false
 var _upgraded := false
 var _stone_material: StandardMaterial3D
+var _stone_alt_material: StandardMaterial3D
 var _iron_material: StandardMaterial3D
 var _ember_material: StandardMaterial3D
 var _inventory: Node
@@ -43,37 +44,65 @@ var _table_item: Node3D
 
 static func specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	# Плинтус и стены: крупная кладка, как у каменных построек.
-	for index in 3:
-		result.append({"kind":"block","p":Vector3(-1.2 + index * 1.2,0.12,0.0),"s":Vector3(1.16,0.24,3.5)})
-	for course in 3:
-		var y := 0.45 + course * 0.52
+	var half_x := 3.1
+	var half_z := 2.6
+	# Пол: четыре плиты, вход свободен.
+	for cx in 2:
+		for cz in 2:
+			result.append({"kind":"block","p":Vector3(-1.55 + cx * 3.1,0.06,-1.3 + cz * 2.6),"s":Vector3(3.05,0.12,2.55)})
+	# Задняя и боковые стены: кладка без дыр, чётные и нечётные ряды чуть
+	# отличаются оттенком — так швы читаются даже без текстур.
+	for course in 4:
+		var y := 0.5 + course * 0.86
+		var wide := course % 2 == 1
+		var kind := "block_alt" if wide else "block"
+		# Задняя стена.
+		if wide:
+			for index in 4:
+				result.append({"kind":kind,"p":Vector3(-2.325 + index * 1.55,y,-half_z),"s":Vector3(1.46,0.8,0.38)})
+		else:
+			for index in 5:
+				result.append({"kind":kind,"p":Vector3(-2.6 + index * 1.3,y,-half_z),"s":Vector3(1.2,0.8,0.38)})
+		# Боковые стены.
 		for side: float in [-1.0,1.0]:
-			result.append({"kind":"block","p":Vector3(side * 1.75,y,0.0),"s":Vector3(0.30,0.5,3.4)})
-		result.append({"kind":"block","p":Vector3(0.0,y,-1.62),"s":Vector3(3.6,0.5,0.30)})
-		# Передняя стена с проёмом двери.
-		for side: float in [-1.0,1.0]:
-			result.append({"kind":"block","p":Vector3(side * 1.15,y,1.60),"s":Vector3(1.30,0.5,0.30)})
-	result.append({"kind":"block","p":Vector3(0.0,2.02,-1.62),"s":Vector3(3.6,0.22,0.34)})
-	# Крыша: наклонные плиты.
+			if wide:
+				for index in 3:
+					result.append({"kind":kind,"p":Vector3(side * half_x,y,-1.7 + index * 1.7),"s":Vector3(0.38,0.8,1.56)})
+			else:
+				for index in 4:
+					result.append({"kind":kind,"p":Vector3(side * half_x,y,-1.95 + index * 1.3),"s":Vector3(0.38,0.8,1.2)})
+	# Пояс под крышей: закрывает щель между кладкой и скатами.
+	for index in 5:
+		result.append({"kind":"block","p":Vector3(-2.6 + index * 1.3,3.66,-half_z),"s":Vector3(1.24,0.26,0.42)})
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"roof","p":Vector3(side * 0.95,2.62,0.0),"r":Vector3(0.0,0.0,-side * 0.34),"s":Vector3(2.4,0.20,3.7)})
-	# Труба с железным кожухом.
-	for index in 4:
-		result.append({"kind":"block","p":Vector3(-1.15,2.2 + index * 0.46,-1.1),"s":Vector3(0.52,0.42,0.52)})
-	result.append({"kind":"iron","p":Vector3(-1.15,3.86,-1.1),"s":Vector3(0.64,0.12,0.64)})
-	# Пламенная печь: каменный корпус с устьем и огнём.
-	result.append({"kind":"block","p":Vector3(-1.02,0.95,-0.55),"s":Vector3(1.30,1.30,0.95)})
-	result.append({"kind":"block","p":Vector3(-1.02,1.72,-0.55),"s":Vector3(1.42,0.24,0.98)})
-	result.append({"kind":"ember","p":Vector3(-1.02,1.02,-0.05),"s":Vector3(0.72,0.64,0.12)})
+		for index in 4:
+			result.append({"kind":"block","p":Vector3(side * half_x,3.66,-1.95 + index * 1.3),"s":Vector3(0.42,0.26,1.24)})
+	# Передок открыт: два угловых столба и каменная перекладина над входом.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"block","p":Vector3(side * 2.75,1.9,2.45),"s":Vector3(0.55,3.9,0.55)})
+	result.append({"kind":"block","p":Vector3(0.0,3.98,2.45),"s":Vector3(6.2,0.46,0.6)})
+	# Крыша из двух плит, скаты лежат на поясе кладки.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"roof","p":Vector3(side * 1.55,4.3,0.0),"r":Vector3(0.0,0.0,-side * 0.30),"s":Vector3(3.6,0.22,5.8)})
+	# Труба с железным кожухом, выходит над скатом.
+	for index in 3:
+		result.append({"kind":"block","p":Vector3(-2.1,4.4 + index * 0.5,-1.9),"s":Vector3(0.62,0.46,0.62)})
+	result.append({"kind":"iron","p":Vector3(-2.1,5.66,-1.9),"s":Vector3(0.76,0.12,0.76)})
+	# Пламенная печь у задней стены: корпус, козырёк и устье.
+	result.append({"kind":"block","p":Vector3(-1.9,0.95,-1.75),"s":Vector3(1.7,1.7,1.1)})
+	result.append({"kind":"block","p":Vector3(-1.9,1.9,-1.75),"s":Vector3(1.9,0.26,1.2)})
+	result.append({"kind":"ember","p":Vector3(-1.9,1.02,-1.18),"s":Vector3(0.95,0.8,0.12)})
 	# Кузнечный стол справа: четыре ножки и столешница.
 	for sx: float in [-1.0,1.0]:
 		for sz: float in [-1.0,1.0]:
-			result.append({"kind":"roof","p":Vector3(0.88 + sx * 0.32,0.40,0.55 + sz * 0.24),"s":Vector3(0.10,0.80,0.10)})
-	result.append({"kind":"roof","p":Vector3(0.88,0.86,0.55),"s":Vector3(0.86,0.12,0.64)})
-	# Наковальня перед горном.
-	result.append({"kind":"block","p":Vector3(-0.10,0.34,0.92),"s":Vector3(0.40,0.68,0.34)})
-	result.append({"kind":"iron","p":Vector3(-0.10,0.76,0.92),"s":Vector3(0.56,0.28,0.28)})
+			result.append({"kind":"roof","p":Vector3(1.9 + sx * 0.55,0.48,0.9 + sz * 0.38),"s":Vector3(0.12,1.0,0.12)})
+	result.append({"kind":"roof","p":Vector3(1.9,1.0,0.9),"s":Vector3(1.4,0.14,1.0)})
+	# Наковальня на пне, бочка и куча угля.
+	result.append({"kind":"block","p":Vector3(0.35,0.36,1.55),"s":Vector3(0.42,0.72,0.42)})
+	result.append({"kind":"iron","p":Vector3(0.35,0.82,1.55),"s":Vector3(0.66,0.28,0.3)})
+	result.append({"kind":"roof","p":Vector3(2.6,0.55,1.8),"s":Vector3(0.66,0.9,0.66)})
+	result.append({"kind":"iron","p":Vector3(2.6,1.02,1.8),"s":Vector3(0.7,0.06,0.7)})
+	result.append({"kind":"block","p":Vector3(-2.6,0.25,1.75),"s":Vector3(1.0,0.3,0.9)})
 	return result
 
 
@@ -85,7 +114,7 @@ static func ghost_specification() -> Array[Dictionary]:
 
 
 static func footprint() -> Vector3:
-	return Vector3(4.2,4.6,4.2)
+	return Vector3(7.0,6.2,6.2)
 
 
 static func target_transform(piece: Dictionary) -> Transform3D:
@@ -96,9 +125,11 @@ func install(at: Transform3D) -> Dictionary:
 	global_transform = at
 	_pieces = specification(); _hp.resize(_pieces.size())
 	_stone_material = _material(Color("8d8d86"),0.96)
+	_stone_alt_material = _material(Color("7f7f79"),0.96)
 	_iron_material = _material(Color("5a5f66"),0.55,0.35)
 	_ember_material = _material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
 	_create_multimesh("block",_box_mesh(_stone_material))
+	_create_multimesh("block_alt",_box_mesh(_stone_alt_material))
 	_create_multimesh("roof",_box_mesh(_stone_material))
 	_create_multimesh("iron",_box_mesh(_iron_material))
 	_create_multimesh("ember",_box_mesh(_ember_material))
@@ -108,14 +139,15 @@ func install(at: Transform3D) -> Dictionary:
 	add_to_group("player_build_snap")
 	add_to_group("player_build_upgradable")
 	add_to_group("player_forge")
-	var counts := {"block":0,"roof":0,"iron":0,"ember":0}
+	set_meta("snap_width",6.6)
+	var counts := {"block":0,"block_alt":0,"roof":0,"iron":0,"ember":0}
 	for i in _pieces.size():
 		var piece := _pieces[i]; var kind := str(piece.get("kind","block")); var slot := int(counts[kind]); counts[kind] = slot + 1
 		_piece_slots.append({"kind":kind,"slot":slot}); _hp[i] = 24.0
 		var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
 		shape.shape = box; shape.transform = Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),piece.p); shape.disabled = true
 		_body.add_child(shape); _shapes.append(shape)
-	for kind: String in ["block","roof","iron","ember"]: (_multimeshes[kind] as MultiMesh).instance_count = int(counts[kind])
+	for kind: String in ["block","block_alt","roof","iron","ember"]: (_multimeshes[kind] as MultiMesh).instance_count = int(counts[kind])
 	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
 	set_physics_process(true)
 	return {"ok":true,"pieces":_pieces.size(),"build_seconds":BUILD_SECONDS}
@@ -220,7 +252,7 @@ func action() -> Dictionary:
 	if not _complete or _destroyed: return {}
 	if _table_weapon != "":
 		return {"owner":"forge","key":"E","label":"Взять %s"%str(CRAFT_RECIPES[_table_weapon].title),
-			"world":to_global(Vector3(0.88,1.62,0.55))}
+			"world":to_global(Vector3(1.9,1.95,0.9))}
 	return {"owner":"forge","key":"E","label":"Кузня · ковать оружие","world":global_position + Vector3.UP * 1.8}
 
 
@@ -319,7 +351,7 @@ func _craft(id: String) -> void:
 func _spawn_table_item(id: String) -> void:
 	if is_instance_valid(_table_item): _table_item.queue_free()
 	var holder := Node3D.new(); holder.name = "ForgeTableItem"; add_child(holder)
-	holder.position = Vector3(0.88,1.14,0.55)
+	holder.position = Vector3(1.9,1.28,0.9)
 	var metal := StandardMaterial3D.new(); metal.albedo_color = Color("cfd4da"); metal.metallic = 0.7; metal.roughness = 0.35
 	var blade := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = Vector3(0.07,0.58,0.11); box.material = metal
 	blade.mesh = box; blade.rotation.z = -0.55; holder.add_child(blade)

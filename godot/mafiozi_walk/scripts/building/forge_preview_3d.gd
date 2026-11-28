@@ -32,12 +32,14 @@ func _ready()->void:
 
 
 func _build_forge(parent:Node3D)->void:
-	var specs:Array[Dictionary]=Forge.specification(); var grouped:={"block":[],"roof":[],"iron":[],"ember":[]}
+	var specs:Array[Dictionary]=Forge.specification(); var grouped:={"block":[],"block_alt":[],"roof":[],"iron":[],"ember":[]}
 	for piece:Dictionary in specs: grouped[str(piece.get("kind","block"))].append(Forge.target_transform(piece))
-	var stone:=_material(Color("8d8d86"),0.96); var iron:=_material(Color("5a5f66"),0.55,0.35); var ember:=_material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
-	for kind:String in ["block","roof","iron","ember"]:
+	var stone:=_material(Color("8d8d86"),0.96); var stone_alt:=_material(Color("7f7f79"),0.96)
+	var iron:=_material(Color("5a5f66"),0.55,0.35); var ember:=_material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
+	for kind:String in ["block","block_alt","roof","iron","ember"]:
 		var material:StandardMaterial3D=stone
-		if kind=="iron": material=iron
+		if kind=="block_alt": material=stone_alt
+		elif kind=="iron": material=iron
 		elif kind=="ember": material=ember
 		var box:=BoxMesh.new(); box.size=Vector3.ONE; box.material=material
 		var transforms:Array=grouped[kind]; var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D; mm.mesh=box; mm.instance_count=transforms.size()
