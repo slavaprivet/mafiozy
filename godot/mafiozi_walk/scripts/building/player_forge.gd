@@ -368,8 +368,12 @@ func _input(event: InputEvent) -> void:
 		# Окно закрыто: E у самой кузницы открывает горн с любой стороны,
 		# не полагаясь на подсказки мира и поворот камеры.
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
-			if not _complete or _destroyed or not is_instance_valid(_player): return
-			if global_position.distance_to(_player.global_position) > 5.5: return
+			if not _complete or _destroyed: return
+			var hero: Node3D = _player
+			if not is_instance_valid(hero) and is_instance_valid(get_tree().current_scene):
+				hero = get_tree().current_scene.get("_player") as Node3D
+			if not is_instance_valid(hero): return
+			if global_position.distance_to(hero.global_position) > 6.5: return
 			if is_instance_valid(_weapons) and bool(_weapons.get("menu_open")): return
 			interact()
 			get_viewport().set_input_as_handled()
