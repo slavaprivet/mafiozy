@@ -15,8 +15,10 @@ const RpgEffects = preload("res://scripts/weapons/rpg_effects.gd")
 const Projectiles = preload("res://scripts/weapons/weapon_projectiles.gd")
 const SurfaceImpacts = preload("res://scripts/weapons/weapon_surface_impacts.gd")
 const Posture = preload("res://scripts/weapons/weapon_posture_base.gd")
+const ConstructionPlan = preload("res://scripts/building/construction_plan.gd")
 signal shot_emitted(shot: Dictionary, muzzle: Dictionary, camera_origin: Vector3, camera_direction: Vector3)
-const LABELS := {"hatchet":"Метательный топорик", "none":"Без оружия", "sword":"Тестовый меч (прототип)", "bow":"Тестовый лук (прототип)", "mace":"Булава (прототип)", "axe":"Двуручный топор (прототип)", "sledge":"Кувалда (прототип)", "spear":"Копьё (прототип)", "shield":"Щит (прототип)", "nagan":"Наган", "tt_pistol":"ТТ", "revolver":"Револьвер", "deagle":"Desert Eagle", "golden_colt":"Золотой Colt", "sawn_off":"Обрез", "shotgun":"Дробовик", "uzi":"Uzi", "golden_uzi":"Золотой Uzi", "ak74":"АК-74", "m16":"M16", "tommy_gun":"Томпсон", "sniper":"Снайперская винтовка", "rpg":"РПГ"}
+const LABELS := {"building_plan":"План постройки", "hatchet":"Метательный топорик", "none":"Без оружия", "sword":"Тестовый меч (прототип)", "bow":"Тестовый лук (прототип)", "mace":"Булава (прототип)", "axe":"Двуручный топор (прототип)", "sledge":"Кувалда (прототип)", "spear":"Копьё (прототип)", "shield":"Щит (прототип)", "nagan":"Наган", "tt_pistol":"ТТ", "revolver":"Револьвер", "deagle":"Desert Eagle", "golden_colt":"Золотой Colt", "sawn_off":"Обрез", "shotgun":"Дробовик", "uzi":"Uzi", "golden_uzi":"Золотой Uzi", "ak74":"АК-74", "m16":"M16", "tommy_gun":"Томпсон", "sniper":"Снайперская винтовка", "rpg":"РПГ"}
+const BUILDING_PLAN_ID := "building_plan"
 ## DSH_SWORD_PROTO: the prototype sword is a melee item, not a firearm. It is
 ## always available in the existing arsenal menu (no purchase, no ammo) and it
 ## only routes input to the prototype host while it is the equipped item.
@@ -41,6 +43,7 @@ var menu_open := false
 var cargo_menu_owner: Node
 var castle_storage_owner: Node
 var resource_inventory_owner: Node
+var construction_plan: Node
 var _ship_climb := false
 var _ship_saved_fire_state: Dictionary = {}
 var _ship_saved_shield := false
@@ -152,7 +155,7 @@ func _combat_allowed() -> bool:
 	return player._free_mouse_look or menu_open
 
 func armed() -> bool:
-	return ready_for_play and fire_state.get("weaponId", "none") != "none"
+	return ready_for_play and fire_state.get("weaponId", "none") not in ["none",BUILDING_PLAN_ID]
 
 func cargo_menu_active() -> bool:
 	return is_instance_valid(cargo_menu_owner) and cargo_menu_owner.window_open
@@ -160,11 +163,15 @@ func cargo_menu_active() -> bool:
 func controls_blocked() -> bool:
 	return menu_open or cargo_menu_active() \
 		or (is_instance_valid(castle_storage_owner) and castle_storage_owner.window_open) \
-		or (is_instance_valid(resource_inventory_owner) and resource_inventory_owner.is_open())
+		or (is_instance_valid(resource_inventory_owner) and resource_inventory_owner.is_open()) \
+		or (is_instance_valid(construction_plan) and bool(construction_plan.get("selector_open")))
 
 func bind_resource_inventory(owner: Node) -> bool:
 	if not is_instance_valid(owner) or not owner.has_method("window_input"): return false
 	resource_inventory_owner=owner
+	if not is_instance_valid(construction_plan):
+		construction_plan=ConstructionPlan.new(); construction_plan.name="ConstructionPlan"; add_child(construction_plan)
+		construction_plan.install(scene,player,owner)
 	return true
 
 ## Holding the one catapult stone borrows both hands. The castle inventory keeps
@@ -232,6 +239,8 @@ func equip(id: String) -> Dictionary:
 	# DSH_MELEE_SET / DSH_SWORD_PROTO: the whole melee set is always available and
 	# never consumes inventory ownership or ammunition. It disables the firearm
 	# presentation, and only one weapon host is ever selected at a time.
+	if id == BUILDING_PLAN_ID: return _equip_construction_plan()
+	_construction_selected(false)
 	if id == SHIELD_ID: return _equip_shield()
 	if id in MELEE_IDS: return _equip_melee(id)
 	if id == BOW_ID: return _equip_bow_prototype()
@@ -244,7 +253,7 @@ func equip(id: String) -> Dictionary:
 	if not prepared.get("ok", false): return prepared
 	# Medieval prototypes live outside firearm inventory. Passing their temporary
 	# fire_state to that inventory rejects stowing them (including chest deposits).
-	var inventory_state: Dictionary = inventory.get_fire_state() if str(fire_state.get("weaponId", "none")) in MELEE_IDS or str(fire_state.get("weaponId", "none")) == BOW_ID else fire_state
+	var inventory_state: Dictionary = inventory.get_fire_state() if str(fire_state.get("weaponId", "none")) in MELEE_IDS or str(fire_state.get("weaponId", "none")) in [BOW_ID,BUILDING_PLAN_ID] else fire_state
 	var result: Dictionary = inventory.equip(id, inventory_state)
 	if not result.get("ok", false):
 		presentation.equip(str(fire_state.weaponId)); return result
@@ -267,6 +276,19 @@ func equip(id: String) -> Dictionary:
 	set_menu(false)
 	_refresh_ui()
 	return result
+
+func _equip_construction_plan() -> Dictionary:
+	if not is_instance_valid(construction_plan): return {"ok":false,"reason":"construction_unavailable"}
+	cancel_inputs(); _sword_prototype_selected(false); _bow_prototype_selected(false)
+	presentation.equip("none")
+	fire_state=Fire.create_state("none"); fire_state.weaponId=BUILDING_PLAN_ID
+	_profile={}; _sandbox_choice29=BUILDING_PLAN_ID
+	construction_plan.set_selected(true)
+	set_menu(false); _refresh_ui()
+	return {"ok":true,"weaponId":BUILDING_PLAN_ID,"construction":true}
+
+func _construction_selected(value: bool) -> void:
+	if is_instance_valid(construction_plan): construction_plan.set_selected(value)
 
 ## DSH_MELEE_SET: hands the chosen melee weapon to the prototype host and takes the
 ## firearm presentation away. No inventory ownership and no ammo are involved.
@@ -460,6 +482,7 @@ func set_menu(open: bool) -> void:
 	if _menu_transition: return
 	if open and not _menu_allowed(): return
 	if open and cargo_menu_active(): cargo_menu_owner.close_window(false)
+	if open and is_instance_valid(construction_plan): construction_plan.cancel()
 	var was_open := menu_open
 	_menu_transition = true
 	# The arsenal OWNS the cursor while it is open: freeing it through the player's own
@@ -517,6 +540,7 @@ func input_event(event: InputEvent) -> bool:
 		return castle_storage_owner.window_input(event)
 	if cargo_menu_active(): return cargo_menu_owner.window_input(event)
 	if not _owner_current(): return false
+	if is_instance_valid(construction_plan) and construction_plan.input_event(event): return true
 	# DSH_MELEE_SET: THE CURSOR MAY LEGITIMATELY BE FREE - at the very start of a session,
 	# after Esc, after Alt-tab - and the arsenal's own keys must still work. Requiring a
 	# captured mouse here meant Q and the weapon keys were dead exactly when a player was
@@ -806,6 +830,7 @@ func _build_ui() -> void:
 	for id: String in LABELS:
 		var path := "res://assets/weapon_thumbnails/"+id+".png"
 		if ResourceLoader.exists(path): textures[id]=load(path)
+		elif ResourceLoader.exists("res://assets/weapon_thumbnails/"+id+".svg"): textures[id]=load("res://assets/weapon_thumbnails/"+id+".svg")
 	_walk_ui.configure(self,textures)
 	_menu=_walk_ui.menu; _crosshair=_walk_ui.crosshair; _hud=_walk_ui.title
 	for id: String in _walk_ui.choices: _buttons[id]=_walk_ui.choices[id].button
@@ -823,7 +848,7 @@ func set_cargo_reticle(requested: bool) -> void:
 	_refresh_ui()
 
 func snapshot() -> Dictionary:
-	return {"ready":ready_for_play,"equipped":fire_state.get("weaponId","none"),"fire_state":fire_state.duplicate(true),"menu_open":menu_open,"shots":shots_count,"inventory":inventory.snapshot() if inventory!=null else {},"muzzle":last_muzzle.duplicate(),"posture":_posture_view.duplicate(),"effects":effects.stats() if effects!=null else {},"rpg":rpg_effects.stats() if rpg_effects!=null else {},"cosmetic_impacts":cosmetic_impacts}
+	return {"ready":ready_for_play,"equipped":fire_state.get("weaponId","none"),"fire_state":fire_state.duplicate(true),"menu_open":menu_open,"construction":construction_plan.snapshot() if is_instance_valid(construction_plan) else {},"shots":shots_count,"inventory":inventory.snapshot() if inventory!=null else {},"muzzle":last_muzzle.duplicate(),"posture":_posture_view.duplicate(),"effects":effects.stats() if effects!=null else {},"rpg":rpg_effects.stats() if rpg_effects!=null else {},"cosmetic_impacts":cosmetic_impacts}
 
 func _exit_tree() -> void:
 	if aim_camera!=null: aim_camera.dispose()

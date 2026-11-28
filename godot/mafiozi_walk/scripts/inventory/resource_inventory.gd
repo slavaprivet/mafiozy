@@ -51,6 +51,19 @@ func add_resource(id: String,amount: int) -> bool:
 	if not _ready_for_play or not CATALOG.has(id) or amount<=0: return false
 	_counts[id]=int(_counts.get(id,0))+amount; _refresh(); _show_toast("+%d %s" % [amount, CATALOG[id].title],true); return true
 
+## One atomic mutation for crafting/building.  Callers must never read count() and
+## decrement later: two confirmations in the same frame could otherwise both pass.
+func spend_resource(id: String, amount: int) -> bool:
+	if not _ready_for_play or not CATALOG.has(id) or amount <= 0: return false
+	var available := int(_counts.get(id, 0))
+	if available < amount: return false
+	_counts[id] = available - amount
+	_refresh()
+	return true
+
+func notify(message: String, positive: bool = true) -> void:
+	if _ready_for_play and not message.is_empty(): _show_toast(message, positive)
+
 func bind_drop_handler(handler: Callable) -> bool:
 	if not handler.is_valid(): return false
 	_drop_handler=handler; return true

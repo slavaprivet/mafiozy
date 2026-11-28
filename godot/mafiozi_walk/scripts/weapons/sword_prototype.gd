@@ -4776,6 +4776,17 @@ func _resolve_contact(hit: Dictionary, points: PackedVector3Array, now: int, tou
 		return
 	var id_any: int = collider.get_instance_id() if is_instance_valid(collider) else -1
 	var fresh: bool = id_any < 0 or not _contact_prev.has(id_any)
+	# Player-built timber uses one collider per hut and resolves the struck log from
+	# the contact point. Keep this before the generic wall response.
+	if fresh and is_instance_valid(collider) and collider.get_meta("construction_hut",false) \
+			and _weapon_id in ["sword","axe","hatchet","mace","sledge"] \
+			and _swing_can_damage31() and speed>DAMAGE_SPEED_MIN:
+		var hut:Node=collider.get_parent()
+		if is_instance_valid(hut) and hut.has_method("apply_melee_hit"):
+			var build_result:Dictionary=hut.call("apply_melee_hit",collider,position,speed,hit.get("_velocity",Vector3.ZERO),_weapon_id)
+			if bool(build_result.get("ok",false)):
+				_hit_ms[id_any]=now; combat_audio_event30("wood",position,clampf(float(build_result.get("damage",8.0))/42.0,0.2,1.0),"building")
+			return
 	# Battlefield trees are already exact batched damage groups.  Route only this
 	# admitted fresh blade contact to the owning group; no forest-wide scan runs.
 	if fresh and is_instance_valid(collider) and collider.has_meta("battlefield_group") \

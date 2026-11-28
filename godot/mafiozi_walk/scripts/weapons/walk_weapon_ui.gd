@@ -23,7 +23,7 @@ var _hud_signature := ""
 var _menu_signature := ""
 var _inventory_revision := 0
 var _previous_id := ""
-const FAMILIES := {"hatchet":"ТОПОРИК · МЕТАНИЕ", "none":"УБРАТЬ ОРУЖИЕ","sword":"МЕЧ · БЛИЖНИЙ БОЙ","mace":"БУЛАВА · ОДНОРУЧНОЕ","axe":"ТОПОР · ДВУРУЧНОЕ","sledge":"КУВАЛДА · ДВУРУЧНОЕ","spear":"КОПЬЁ · КОЛЮЩЕЕ","bow":"ЛУК · ДАЛЬНИЙ БОЙ","shield":"ЩИТ · БЛОК (ПКМ)","nagan":"РЕВОЛЬВЕР","tt_pistol":"ПИСТОЛЕТ","revolver":"РЕВОЛЬВЕР","deagle":"ТЯЖЁЛЫЙ ПИСТОЛЕТ","golden_colt":"ПИСТОЛЕТ","sawn_off":"ДРОБОВИК","shotgun":"ДРОБОВИК","uzi":"ПИСТОЛЕТ-ПУЛЕМЁТ","golden_uzi":"ПИСТОЛЕТ-ПУЛЕМЁТ","ak74":"АВТОМАТ","m16":"АВТОМАТ","tommy_gun":"ПИСТОЛЕТ-ПУЛЕМЁТ","sniper":"ВИНТОВКА","rpg":"ГРАНАТОМЁТ"}
+const FAMILIES := {"building_plan":"СТРОИТЕЛЬСТВО · ПКМ", "hatchet":"ТОПОРИК · МЕТАНИЕ", "none":"УБРАТЬ ОРУЖИЕ","sword":"МЕЧ · БЛИЖНИЙ БОЙ","axe":"ТОПОР · ДВУРУЧНОЕ","mace":"БУЛАВА · ОДНОРУЧНОЕ","sledge":"КУВАЛДА · ДВУРУЧНОЕ","spear":"КОПЬЁ · КОЛЮЩЕЕ","bow":"ЛУК · ДАЛЬНИЙ БОЙ","shield":"ЩИТ · БЛОК (ПКМ)","nagan":"РЕВОЛЬВЕР","tt_pistol":"ПИСТОЛЕТ","revolver":"РЕВОЛЬВЕР","deagle":"ТЯЖЁЛЫЙ ПИСТОЛЕТ","golden_colt":"ПИСТОЛЕТ","sawn_off":"ДРОБОВИК","shotgun":"ДРОБОВИК","uzi":"ПИСТОЛЕТ-ПУЛЕМЁТ","golden_uzi":"ПИСТОЛЕТ-ПУЛЕМЁТ","ak74":"АВТОМАТ","m16":"АВТОМАТ","tommy_gun":"ПИСТОЛЕТ-ПУЛЕМЁТ","sniper":"ВИНТОВКА","rpg":"ГРАНАТОМЁТ"}
 ## DSH_SWORD_PROTO: the prototype sword is always available in the arsenal menu.
 const SWORD_ID := "sword"
 ## DSH_BOW_PROTO: the test bow, shown with its quiver count on the weapon card.
@@ -31,7 +31,8 @@ const BOW_ID := "bow"
 ## DSH_MELEE_SET: every melee weapon of the set, shown with its own category.
 const MELEE_IDS := {"hatchet":"ТОПОРИК · МЕТАНИЕ", "shield":"ЩИТ · БЛОК (ПКМ)", "sword":"МЕЧ · БЛИЖНИЙ БОЙ", "mace":"БУЛАВА · ОДНОРУЧНОЕ", "axe":"ТОПОР · ДВУРУЧНОЕ", "sledge":"КУВАЛДА · ДВУРУЧНОЕ", "spear":"КОПЬЁ · КОЛЮЩЕЕ"}
 const TWO_SLOT_IDS := ["axe", "sledge", "spear", "bow", "sawn_off", "shotgun", "ak74", "m16", "tommy_gun", "sniper", "rpg"]
-const CARD_NAMES := {"hatchet":"Метательный топорик", "none":"Свободные руки", "sword":"Меч", "mace":"Булава", "axe":"Двуручный топор", "sledge":"Кувалда", "spear":"Копьё", "bow":"Лук", "shield":"Щит"}
+const CARD_NAMES := {"building_plan":"План постройки", "hatchet":"Метательный топорик", "none":"Свободные руки", "sword":"Меч", "mace":"Булава", "axe":"Двуручный топор", "sledge":"Кувалда", "spear":"Копьё", "bow":"Лук", "shield":"Щит"}
+const CARD_ORDER := ["building_plan","hatchet","none","sword","axe","mace","sledge","spear","bow","shield","nagan","tt_pistol","revolver","deagle","golden_colt","sawn_off","shotgun","uzi","golden_uzi","ak74","m16","tommy_gun","sniper","rpg"]
 
 static func panel_style(background: String, border: String, radius: int = 6) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -113,8 +114,8 @@ void fragment() {
 	var close := Button.new(); close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; close.text = "×"; close.custom_minimum_size = Vector2(30,30); close.pressed.connect(func(): host.set_menu(false)); heading.add_child(close)
 	scroll = ScrollContainer.new(); scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL; scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; column.add_child(scroll)
 	grid = GridContainer.new(); grid.columns = 3; grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL; grid.add_theme_constant_override("h_separation",10); grid.add_theme_constant_override("v_separation",10); scroll.add_child(grid)
-	for id: String in FAMILIES:
-		var choice := Button.new(); choice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; choice.custom_minimum_size = Vector2(190,139); choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for id: String in CARD_ORDER:
+		var choice := Button.new(); choice.name=id; choice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; choice.custom_minimum_size = Vector2(190,139); choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		choice.add_theme_stylebox_override("normal",_normal)
 		var hover_style := panel_style("fff1cb","d99027",7)
 		hover_style.set_border_width_all(2)
@@ -191,6 +192,8 @@ func refresh() -> void:
 		if id != _previous_id:
 			_previous_id=id; title.text=host.LABELS.get(id,id); photo.texture=textures.get(id)
 		if id=="hatchet":ammo.text="ТОПОРИКИ %d / 3"%hatchet_count
+		elif id == "building_plan":
+			ammo.text = "ПКМ · ВЫБРАТЬ ПОСТРОЙКУ"
 		elif MELEE_IDS.has(id):
 			ammo.text = str(MELEE_IDS[id])
 		elif id == BOW_ID:
@@ -238,14 +241,14 @@ func refresh() -> void:
 		var choice: Dictionary = choices[key]; var selected := key == id
 		var medieval := MELEE_IDS.has(key) or key == BOW_ID
 		var on_rack: bool = is_instance_valid(castle_storage) and medieval and rack.has(key)
-		var available := key == "none" or ((carried.has(key) or on_rack) if is_instance_valid(castle_storage) and medieval else medieval or owned.has(key))
+		var available := key in ["none","building_plan"] or ((carried.has(key) or on_rack) if is_instance_valid(castle_storage) and medieval else medieval or owned.has(key))
 		# The three throwing hatchets belong to the melee host, not to a castle rack.
 		# The card is selectable while at least one physical hatchet remains.
 		if key == "hatchet": available = hatchet_count > 0
 		var shield_blocked := is_instance_valid(castle_storage) and key == "shield" and id != "sword"
 		if shield_blocked: available = false
 		# Rack cards select that real weapon immediately, replacing the active one.
-		var shown := (key == "none" or medieval) if is_instance_valid(castle_storage) else available
+		var shown := (key in ["none","building_plan"] or medieval) if is_instance_valid(castle_storage) else available
 		if choice.button.visible != shown: choice.button.visible = shown
 		if choice.button.disabled == available: choice.button.disabled = not available
 		if choice.selected != selected:
@@ -258,7 +261,9 @@ func refresh() -> void:
 			continue
 		var rounds: Variant = state if selected else host.inventory.get_fire_state(key)
 		var detail: String = ("РУКИ СВОБОДНЫ" if selected else "УБРАТЬ ОРУЖИЕ") if key=="none" else ("В РУКАХ" if selected else FAMILIES[key])
-		if medieval:
+		if key == "building_plan":
+			detail = "В РУКАХ · ПКМ ВЫБРАТЬ" if selected else "ВСЕГДА ДОСТУПЕН"
+		elif medieval:
 			var status := "В РУКАХ" if selected else "ЛКМ ВЗЯТЬ" if on_rack else "ПРИ СЕБЕ"
 			detail = status
 		elif key != "none" and rounds is Dictionary:

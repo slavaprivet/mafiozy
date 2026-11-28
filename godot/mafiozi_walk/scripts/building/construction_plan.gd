@@ -1,0 +1,186 @@
+extends Node
+const WoodHut = preload("res://scripts/building/player_wood_hut.gd")
+const PLAN_ID := "building_plan"
+const HUT_COST := 15
+const CASTLE_MARGIN := 20.0
+
+var player: CharacterBody3D
+var scene: Node3D
+var inventory: Node
+var castle: Node3D
+var selected := false
+var placing := false
+var selector_open := false
+var _held_root: Node3D
+var _ghost: MultiMeshInstance3D
+var _ghost_mm: MultiMesh
+var _ghost_material: StandardMaterial3D
+var _candidate := Transform3D.IDENTITY
+var _valid := false
+var _last_reason := ""
+var _placement_clock := 0.0
+var _placement_shape := BoxShape3D.new()
+var _placement_query := PhysicsShapeQueryParameters3D.new()
+var _layer: CanvasLayer
+var _selector: PanelContainer
+var _status: Label
+var _placement_panel: PanelContainer
+var _placement_label: Label
+var _rotation_offset := 0.0
+var huts: Array[Node3D] = []
+
+func install(world: Node3D, actor: CharacterBody3D, resource_inventory: Node) -> Dictionary:
+	scene=world; player=actor; inventory=resource_inventory; castle=world.get("preview_castle")
+	_placement_shape.size=Vector3(5.0,3.6,4.2); _placement_query.shape=_placement_shape
+	_placement_query.collision_mask=1; _placement_query.exclude=[player.get_rid()]; _placement_query.collide_with_areas=false
+	_build_held_model(); _build_selector(); _build_ghost(); set_process(false)
+	return {"ok":true,"id":PLAN_ID,"cost":HUT_COST}
+
+func set_selected(value: bool) -> void:
+	selected=value
+	if is_instance_valid(_held_root): _held_root.visible=value
+	if not value: cancel()
+	set_process(value or placing)
+
+func cancel() -> void:
+	placing=false; selector_open=false
+	if is_instance_valid(_selector): _selector.visible=false
+	if is_instance_valid(_ghost): _ghost.visible=false
+	if is_instance_valid(_placement_panel): _placement_panel.visible=false
+	if is_instance_valid(player) and selected: player.set_mouse_captured(true)
+
+func input_event(event: InputEvent) -> bool:
+	if not selected: return false
+	if event is InputEventKey and event.pressed and not event.echo:
+		var code:int=event.physical_keycode if event.physical_keycode!=0 else event.keycode
+		if code==KEY_ESCAPE and (placing or selector_open): cancel(); return true
+	if event is InputEventMouseButton:
+		var mouse:=event as InputEventMouseButton
+		if placing and mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			_rotation_offset += deg_to_rad(15.0) * (1.0 if mouse.button_index==MOUSE_BUTTON_WHEEL_UP else -1.0)
+			_update_candidate(); return true
+		if mouse.button_index==MOUSE_BUTTON_RIGHT and mouse.pressed and not placing:
+			_open_selector(); return true
+		if mouse.button_index==MOUSE_BUTTON_LEFT and mouse.pressed and placing:
+			_confirm(); return true
+	return selector_open or placing
+
+func _open_selector() -> void:
+	selector_open=true; _selector.visible=true; player.set_mouse_captured(false)
+
+func _choose_hut() -> void:
+	selector_open=false; _selector.visible=false; placing=true; _ghost.visible=true
+	_placement_panel.visible=true
+	player.set_mouse_captured(true); _update_candidate()
+
+func _process(delta: float) -> void:
+	if not selected or not placing: return
+	_placement_clock += delta
+	if _placement_clock >= 0.05:
+		_placement_clock=fmod(_placement_clock,0.05); _update_candidate()
+
+func _update_candidate() -> void:
+	var camera:=player.get_preview_camera() as Camera3D
+	if not is_instance_valid(camera): _set_valid(false,"Нет камеры"); return
+	var origin:=camera.global_position; var direction:=-camera.global_basis.z
+	var query:=PhysicsRayQueryParameters3D.create(origin,origin+direction*22.0,1,[player.get_rid()])
+	query.collide_with_areas=false
+	var hit:=player.get_world_3d().direct_space_state.intersect_ray(query)
+	var point:Vector3
+	if not hit.is_empty() and Vector3(hit.normal).y>0.45: point=hit.position
+	else:
+		var plane:=Plane(Vector3.UP,0.0); var projected:Variant=plane.intersects_ray(origin,direction)
+		if projected==null: _set_valid(false,"Наведите на землю"); return
+		point=projected
+	if point.distance_to(player.global_position)>18.0: point=player.global_position+(point-player.global_position).normalized()*18.0
+	var yaw:=atan2(direction.x,direction.z)+_rotation_offset
+	_candidate=Transform3D(Basis(Vector3.UP,yaw),Vector3(point.x,point.y,point.z))
+	_ghost.global_transform=_candidate
+	var reason:=_placement_reason(_candidate)
+	_set_valid(reason.is_empty(),reason)
+
+func _placement_reason(at: Transform3D) -> String:
+	if is_instance_valid(castle):
+		var local:=castle.to_local(at.origin); var half:=float(castle.call("wall_half")) if castle.has_method("wall_half") else 64.0
+		if absf(local.x)<half+CASTLE_MARGIN and absf(local.z)<half+CASTLE_MARGIN: return "Строительство у замка запрещено"
+	var support_reason:=_support_reason(at)
+	if not support_reason.is_empty(): return support_reason
+	_placement_query.transform=at.translated_local(Vector3(0,1.8,0))
+	var hits:=player.get_world_3d().direct_space_state.intersect_shape(_placement_query,8)
+	if not hits.is_empty(): return "Место занято"
+	return ""
+
+func _support_reason(at: Transform3D) -> String:
+	var samples:=[Vector3.ZERO,Vector3(-2.1,0,-1.7),Vector3(2.1,0,-1.7),Vector3(-2.1,0,1.7),Vector3(2.1,0,1.7)]
+	var min_y:=INF; var max_y:=-INF
+	for offset:Vector3 in samples:
+		var world:=at*offset
+		var ray:=PhysicsRayQueryParameters3D.create(world+Vector3.UP*2.0,world-Vector3.UP*3.0,1,[player.get_rid()])
+		ray.collide_with_areas=false
+		var hit:=player.get_world_3d().direct_space_state.intersect_ray(ray)
+		if hit.is_empty() or Vector3(hit.normal).y<0.58: return "Нужна ровная твёрдая земля"
+		var y:=float(Vector3(hit.position).y)
+		if y < -0.2: return "На воде строить нельзя"
+		min_y=minf(min_y,y); max_y=maxf(max_y,y)
+	if max_y-min_y>0.45: return "Слишком неровная поверхность"
+	return ""
+
+func _set_valid(value: bool, reason: String) -> void:
+	_valid=value; _last_reason=reason
+	if is_instance_valid(_ghost_material): _ghost_material.albedo_color=Color(0.18,0.88,0.32,0.34) if value else Color(0.95,0.16,0.12,0.38)
+	if is_instance_valid(_status): _status.text=("ЛКМ · построить за 15 древесины" if value else reason)
+	if is_instance_valid(_placement_label):
+		_placement_label.text=("ЛКМ · строить   Колесо · повернуть   Esc · отмена" if value else reason)
+		_placement_label.add_theme_color_override("font_color",Color("b9efb4") if value else Color("ffaaa0"))
+
+func _confirm() -> void:
+	var reason:=_placement_reason(_candidate)
+	if not reason.is_empty(): _set_valid(false,reason); _notice(reason,false); return
+	var have:=int(inventory.call("count","wood"))
+	if have<HUT_COST:
+		_notice("Не хватает %d древесины" % (HUT_COST-have),false); return
+	if not bool(inventory.call("spend_resource","wood",HUT_COST)):
+		_notice("Не хватает древесины",false); return
+	var hut:=WoodHut.new() as Node3D; hut.name="PlayerWoodHut_%d"%huts.size(); scene.add_child(hut)
+	var result:Dictionary=hut.install(_candidate)
+	if not bool(result.get("ok",false)):
+		hut.queue_free(); inventory.call("add_resource","wood",HUT_COST); _notice("Не удалось начать строительство",false); return
+	huts.append(hut); _notice("Строительство началось · −15 древесины",true)
+	placing=false; _ghost.visible=false; _placement_panel.visible=false
+
+func _notice(value:String,positive:bool)->void:
+	if is_instance_valid(inventory) and inventory.has_method("notify"): inventory.call("notify",value,positive)
+
+func _build_ghost() -> void:
+	_ghost_material=StandardMaterial3D.new(); _ghost_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ghost_material.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED; _ghost_material.no_depth_test=true
+	var mesh:=BoxMesh.new(); mesh.size=Vector3.ONE; mesh.material=_ghost_material
+	var specs:=WoodHut.specification(); _ghost_mm=MultiMesh.new(); _ghost_mm.transform_format=MultiMesh.TRANSFORM_3D
+	_ghost_mm.instance_count=specs.size(); _ghost_mm.mesh=mesh
+	for i in specs.size():
+		var p:Dictionary=specs[i]; _ghost_mm.set_instance_transform(i,Transform3D(Basis.from_euler(p.get("r",Vector3.ZERO)).scaled(p.s),p.p))
+	_ghost=MultiMeshInstance3D.new(); _ghost.name="KibitkaGhost"; _ghost.multimesh=_ghost_mm; _ghost.visible=false; scene.add_child(_ghost)
+
+func _build_held_model() -> void:
+	_held_root=Node3D.new(); _held_root.name="BuildingPlanHeld"; player._visual.add_child(_held_root)
+	_held_root.position=Vector3(0.26,1.08,0.42); _held_root.rotation=Vector3(0.0,0.0,-0.12); _held_root.visible=false
+	var paper:=MeshInstance3D.new(); var page:=BoxMesh.new(); page.size=Vector3(0.55,0.42,0.025)
+	var paper_mat:=StandardMaterial3D.new(); paper_mat.albedo_color=Color("d9c487"); page.material=paper_mat; paper.mesh=page; _held_root.add_child(paper)
+	for x in [-0.29,0.29]:
+		var roll:=MeshInstance3D.new(); var cylinder:=CylinderMesh.new(); cylinder.height=0.48; cylinder.top_radius=0.045; cylinder.bottom_radius=0.045
+		var wood:=StandardMaterial3D.new(); wood.albedo_color=Color("704127"); cylinder.material=wood; roll.mesh=cylinder; roll.position=Vector3(x,0,0); _held_root.add_child(roll)
+
+func _build_selector() -> void:
+	_layer=CanvasLayer.new(); _layer.layer=29; add_child(_layer)
+	_selector=PanelContainer.new(); _selector.visible=false; _selector.position=Vector2(36,190); _selector.custom_minimum_size=Vector2(330,235); _layer.add_child(_selector)
+	var style:=StyleBoxFlat.new(); style.bg_color=Color("151b1cf2"); style.border_color=Color("c39a50"); style.set_border_width_all(2); style.set_corner_radius_all(10); _selector.add_theme_stylebox_override("panel",style)
+	var column:=VBoxContainer.new(); column.add_theme_constant_override("separation",10); _selector.add_child(column)
+	var title:=Label.new(); title.text="ПЛАН ПОСТРОЙКИ"; title.add_theme_font_size_override("font_size",22); title.add_theme_color_override("font_color",Color("efd17f")); column.add_child(title)
+	var button:=Button.new(); button.text="КИБИТКА\nНебольшой дом · дверь и окно\n15 древесины"; button.custom_minimum_size=Vector2(300,110); button.pressed.connect(_choose_hut); column.add_child(button)
+	_status=Label.new(); _status.text="ПКМ · выбрать постройку"; _status.add_theme_color_override("font_color",Color("c9c2ae")); column.add_child(_status)
+	_placement_panel=PanelContainer.new(); _placement_panel.visible=false; _placement_panel.set_anchors_preset(Control.PRESET_CENTER_TOP); _placement_panel.position=Vector2(-235,24); _placement_panel.custom_minimum_size=Vector2(470,42); _layer.add_child(_placement_panel)
+	var placement_style:=StyleBoxFlat.new(); placement_style.bg_color=Color("111719dc"); placement_style.border_color=Color("9b7a43"); placement_style.set_border_width_all(1); placement_style.set_corner_radius_all(7); _placement_panel.add_theme_stylebox_override("panel",placement_style)
+	_placement_label=Label.new(); _placement_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _placement_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; _placement_label.add_theme_font_size_override("font_size",14); _placement_panel.add_child(_placement_label)
+
+func snapshot()->Dictionary:
+	return {"selected":selected,"placing":placing,"selector_open":selector_open,"valid":_valid,"reason":_last_reason,"huts":huts.size(),"cost":HUT_COST}
