@@ -149,6 +149,8 @@ func _box_mesh(material: Material) -> BoxMesh:
 
 
 func _mesh_for(kind: String) -> Mesh:
+	if kind == "block": return _block_mesh(_material(Color("8d8d86"),0.96))
+	if kind == "wood": return _block_mesh(_material(Color("9a6034"),0.86))
 	if kind == "post": return _cylinder_mesh(_post_material)
 	if kind == "plank": return _box_mesh(_plank_material)
 	return _cylinder_mesh(_log_material)
@@ -284,17 +286,43 @@ func is_upgraded() -> bool: return _upgraded
 func upgrade_to(tier: String) -> bool:
 	if _upgraded or _destroyed or tier != "stone": return false
 	_upgraded = true
-	var stone := _material(Color("8d8d86"),0.96)
-	var dark := _material(Color("76766f"),0.96)
-	_post_material = dark; _log_material = stone; _plank_material = stone
-	for kind: String in _multimeshes:
-		(_multimeshes[kind] as MultiMesh).mesh = _block_mesh(dark if kind == "post" else stone)
+	_apply_stone()
 	_integrity = MAX_HP * 2.5
 	_climbing = false
 	_build_clock = 0.0; _complete = false
 	for shape in _shapes: shape.set_deferred("disabled",true)
 	set_physics_process(true)
 	return true
+
+## Каменной становится только кладка сруба и столбы: настил, перила и лестница
+## остаются деревянными — так и логичнее, и залезать по дереву привычнее.
+func _apply_stone() -> void:
+	for child: Node in get_children():
+		if child is MultiMeshInstance3D: child.queue_free()
+	for shape in _shapes: shape.queue_free()
+	_shapes.clear(); _piece_slots.clear(); _multimeshes.clear(); _hp.clear()
+	_pieces = specification(); _hp.resize(_pieces.size())
+	var stone := _material(Color("8d8d86"),0.96)
+	var wood := _material(Color("9a6034"),0.86)
+	var counts := {"block":0,"wood":0}
+	for i in _pieces.size():
+		var piece := _pieces[i]
+		var kind := "block" if str(piece.get("kind","")) in ["post","log"] else "wood"
+		_piece_slots.append({"kind":kind,"slot":counts[kind]}); counts[kind] = int(counts[kind]) + 1
+		_hp[i] = MAX_HP
+		var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
+		shape.shape = box
+		# Блоки и доски прямоугольные: коллайдер выровнен по осям.
+		shape.transform = Transform3D(Basis.IDENTITY,piece.p)
+		shape.disabled = true
+		_body.add_child(shape); _shapes.append(shape)
+	for kind: String in ["block","wood"]:
+		var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = _block_mesh(stone if kind == "block" else wood)
+		multimesh.instance_count = int(counts[kind])
+		_multimeshes[kind] = multimesh
+		var visual := MultiMeshInstance3D.new(); visual.name = kind.capitalize() + "Batch"; visual.multimesh = multimesh; add_child(visual)
+	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
 
 func _block_mesh(material: Material) -> BoxMesh:
 	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh
