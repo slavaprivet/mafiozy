@@ -92,7 +92,9 @@ var _carousel_index := 0
 var _placing_item: Dictionary = {}
 var _build_material := "wood"
 var _placing_material := "wood"
-var _material_buttons: Dictionary = {}
+var _material_previous: Button
+var _material_label: Label
+var _material_next: Button
 var _snap_owner: Node3D
 var _upgrade_target: Node3D
 var _hover_building: Node3D
@@ -390,6 +392,9 @@ func _style_menu_button(button: Button) -> void:
 	button.add_theme_stylebox_override("normal",normal); button.add_theme_stylebox_override("hover",hover)
 	button.add_theme_stylebox_override("focus",hover); button.add_theme_stylebox_override("disabled",disabled)
 	button.add_theme_color_override("font_color",Color("3a2c1c")); button.add_theme_color_override("font_disabled_color",Color("8b8474"))
+	# При наведении текст должен оставаться тёмным, а не пропадать.
+	button.add_theme_color_override("font_hover_color",Color("3a2c1c")); button.add_theme_color_override("font_pressed_color",Color("3a2c1c"))
+	button.add_theme_color_override("font_focus_color",Color("3a2c1c"))
 
 
 func _open_upgrade_menu(target: Node3D = null) -> void:
@@ -683,13 +688,15 @@ func _build_selector() -> void:
 	_carousel_name=Label.new(); _carousel_name.add_theme_font_size_override("font_size",21); _carousel_name.add_theme_color_override("font_color",Color("3a2c1c")); info.add_child(_carousel_name)
 	_carousel_description=Label.new(); _carousel_description.add_theme_font_size_override("font_size",14); _carousel_description.add_theme_color_override("font_color",Color("5e4a2f")); info.add_child(_carousel_description)
 	_cost_label=Label.new(); _cost_label.text="СТОИМОСТЬ  ·  15 ДРЕВЕСИНЫ"; _cost_label.add_theme_font_size_override("font_size",14); _cost_label.add_theme_color_override("font_color",Color("8a5a1f")); info.add_child(_cost_label)
-	# Выбор материала ещё до стройки: дерево или камень (цена одинаковая).
+	# Выбор материала каруселью: стрелки листают дерево/камень (и будущие ресурсы).
 	var material_row:=HBoxContainer.new(); material_row.add_theme_constant_override("separation",6); info.add_child(material_row)
 	var material_caption:=Label.new(); material_caption.text="СТРОИТЬ ИЗ:"; material_caption.add_theme_font_size_override("font_size",11); material_caption.add_theme_color_override("font_color",Color("7a6446")); material_row.add_child(material_caption)
-	for material: String in ["wood","stone"]:
-		var button:=Button.new(); button.toggle_mode=true; button.custom_minimum_size=Vector2(96,26); button.add_theme_font_size_override("font_size",11)
-		_style_menu_button(button); button.pressed.connect(_select_material.bind(material))
-		material_row.add_child(button); _material_buttons[material]=button
+	_material_previous=Button.new(); _material_previous.text="‹"; _material_previous.custom_minimum_size=Vector2(30,26); _material_previous.add_theme_font_size_override("font_size",15)
+	_style_menu_button(_material_previous); _material_previous.pressed.connect(_cycle_material.bind(-1)); material_row.add_child(_material_previous)
+	_material_label=Label.new(); _material_label.custom_minimum_size=Vector2(132,26); _material_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _material_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	_material_label.add_theme_font_size_override("font_size",13); _material_label.add_theme_color_override("font_color",Color("3a2c1c")); material_row.add_child(_material_label)
+	_material_next=Button.new(); _material_next.text="›"; _material_next.custom_minimum_size=Vector2(30,26); _material_next.add_theme_font_size_override("font_size",15)
+	_style_menu_button(_material_next); _material_next.pressed.connect(_cycle_material.bind(1)); material_row.add_child(_material_next)
 	_carousel_counter=Label.new(); _carousel_counter.name="CarouselCounter"; _carousel_counter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _carousel_counter.add_theme_font_size_override("font_size",12); _carousel_counter.add_theme_color_override("font_color",Color("7a6446")); column.add_child(_carousel_counter)
 	var resource_row:=PanelContainer.new(); resource_row.custom_minimum_size=Vector2(0,45); var row_style:=StyleBoxFlat.new(); row_style.bg_color=Color("ddc9a1"); row_style.set_corner_radius_all(6); row_style.content_margin_left=12; row_style.content_margin_right=12; resource_row.add_theme_stylebox_override("panel",row_style); column.add_child(resource_row)
 	_owned_label=Label.new(); _owned_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; _owned_label.add_theme_font_size_override("font_size",14); resource_row.add_child(_owned_label)
@@ -708,6 +715,13 @@ func _build_selector() -> void:
 
 func snapshot()->Dictionary:
 	return {"selected":selected,"placing":placing,"selector_open":selector_open,"valid":_valid,"reason":_last_reason,"huts":huts.size(),"cost":HUT_COST,"wood":int(inventory.call("count","wood")) if is_instance_valid(inventory) else 0}
+
+func _cycle_material(step: int) -> void:
+	var order: Array[String] = ["wood","stone"]
+	var index := order.find(_build_material)
+	if index < 0: index = 0
+	_select_material(order[(index + step + order.size()) % order.size()])
+
 
 func _select_material(material: String) -> void:
 	if not material in ["wood","stone"]: return
@@ -764,12 +778,10 @@ func _refresh_carousel_card()->void:
 	_carousel_name.text=str(item.get("title","ПОСТРОЙКА"))
 	_carousel_description.text=str(item.get("description",""))
 	_cost_label.text="СТОИМОСТЬ  ·  %d %s"%[cost,str(RESOURCE_GENITIVE.get(_build_material,"РЕСУРСА"))]
-	for material: String in _material_buttons:
-		var button: Button = _material_buttons[material]
-		var have := int(inventory.call("count",material)) if is_instance_valid(inventory) else 0
-		button.text = "%s · %d" % ["ДЕРЕВО" if material == "wood" else "КАМЕНЬ",cost]
-		button.set_pressed_no_signal(material == _build_material)
-		button.disabled = have < cost
+	if is_instance_valid(_material_label):
+		var have:=int(inventory.call("count",_build_material)) if is_instance_valid(inventory) else 0
+		_material_label.text="%s · %d"%["ДЕРЕВО" if _build_material=="wood" else "КАМЕНЬ",cost]
+		_material_label.add_theme_color_override("font_color",Color("3a2c1c") if have>=cost else Color("a3543a"))
 	_carousel_counter.text="%d  /  %d"%[_carousel_index+1,_building_catalog.size()]
 	_carousel_previous.disabled=_building_catalog.size()<=1; _carousel_next.disabled=_building_catalog.size()<=1
 	for child in _carousel_preview.get_children(): child.queue_free()
