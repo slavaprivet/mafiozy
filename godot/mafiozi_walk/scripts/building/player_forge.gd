@@ -405,7 +405,10 @@ func _input(event: InputEvent) -> void:
 			if not is_instance_valid(hero) and is_instance_valid(get_tree().current_scene):
 				hero = get_tree().current_scene.get("_player") as Node3D
 			if not is_instance_valid(hero): return
-			if global_position.distance_to(hero.global_position) > 6.5: return
+			# E у кузни срабатывает только у самого стола: иначе он перебивал
+			# подбор оружия с земли рядом с постройкой.
+			var table_point := to_global(Vector3(1.9,1.0,0.9))
+			if table_point.distance_to(hero.global_position) > 3.2: return
 			if is_instance_valid(_weapons) and bool(_weapons.get("menu_open")): return
 			interact()
 			get_viewport().set_input_as_handled()
