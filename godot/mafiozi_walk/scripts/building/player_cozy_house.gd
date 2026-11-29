@@ -30,9 +30,30 @@ var _stone_alt_material: StandardMaterial3D
 var _iron_material: StandardMaterial3D
 var _ember_material: StandardMaterial3D
 var _caulk_material: StandardMaterial3D
+var _endgrain_material: StandardMaterial3D
+var _endgrain_inner_material: StandardMaterial3D
+var _door_material: StandardMaterial3D
+var _glass_material: StandardMaterial3D
+var _roof_detail_material: StandardMaterial3D
+var _hearth_dark_material: StandardMaterial3D
 var _openings: Array[Dictionary] = []
 var _open := false
 var _swing := 0.0
+
+static func _add_log(result: Array[Dictionary], axis: String, at: Vector3, size: Vector3) -> void:
+	result.append({"kind":"log","axis":axis,"p":at,"s":size})
+	if axis == "x":
+		for sign: float in [-1.0,1.0]:
+			result.append({"kind":"endgrain","axis":"x","p":at + Vector3(sign * size.x * 0.5,0,0),
+				"s":Vector3(0.026,size.y * 0.86,size.z * 0.86),"collide":false})
+			result.append({"kind":"endgrain_inner","axis":"x","p":at + Vector3(sign * (size.x * 0.5 + 0.016),0,0),
+				"s":Vector3(0.008,size.y * 0.54,size.z * 0.54),"collide":false})
+	elif axis == "z":
+		for sign: float in [-1.0,1.0]:
+			result.append({"kind":"endgrain","axis":"z","p":at + Vector3(0,0,sign * size.z * 0.5),
+				"s":Vector3(size.x * 0.86,size.y * 0.86,0.026),"collide":false})
+			result.append({"kind":"endgrain_inner","axis":"z","p":at + Vector3(0,0,sign * (size.z * 0.5 + 0.016)),
+				"s":Vector3(size.x * 0.54,size.y * 0.54,0.008),"collide":false})
 
 
 static func wood_specification() -> Array[Dictionary]:
@@ -47,33 +68,57 @@ static func wood_specification() -> Array[Dictionary]:
 		var crossed := course % 2 == 1
 		var x_length := HALF_X * 2.0 + (0.55 if crossed else 0.0)
 		var z_length := HALF_Z * 2.0 + (0.0 if crossed else 0.55)
-		result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,-HALF_Z),"s":Vector3(x_length,0.44,0.34)})
-		result.append({"kind":"log","axis":"x","p":Vector3(-2.65,y,HALF_Z),"s":Vector3(3.7 + (0.15 if crossed else 0.0),0.44,0.34)})
-		result.append({"kind":"log","axis":"x","p":Vector3(2.65,y,HALF_Z),"s":Vector3(3.7 + (0.15 if crossed else 0.0),0.44,0.34)})
+		_add_log(result,"x",Vector3(0.0,y,-HALF_Z),Vector3(x_length,0.44,0.44))
+		if y < 2.5:
+			_add_log(result,"x",Vector3(-2.65,y,HALF_Z),Vector3(3.7 + (0.15 if crossed else 0.0),0.44,0.44))
+			_add_log(result,"x",Vector3(2.65,y,HALF_Z),Vector3(3.7 + (0.15 if crossed else 0.0),0.44,0.44))
+		else:
+			_add_log(result,"x",Vector3(0.0,y,HALF_Z),Vector3(x_length,0.44,0.44))
 		# Конопатка: светлая полоса по верху венца.
 		result.append({"kind":"caulk","p":Vector3(0.0,y + 0.24,-HALF_Z),"s":Vector3(x_length - 0.3,0.05,0.36)})
 		for side: float in [-1.0,1.0]:
 			# Боковая стена: в поясе 0.8..2.3 м окно 1.4 м.
 			if y > 0.8 and y < 2.3:
-				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,-2.3),"s":Vector3(0.34,0.44,2.6 + (0.2 if not crossed else 0.0))})
-				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,2.3),"s":Vector3(0.34,0.44,2.6 + (0.2 if not crossed else 0.0))})
+				_add_log(result,"z",Vector3(side * HALF_X,y,-2.3),Vector3(0.44,0.44,2.6 + (0.2 if not crossed else 0.0)))
+				_add_log(result,"z",Vector3(side * HALF_X,y,2.3),Vector3(0.44,0.44,2.6 + (0.2 if not crossed else 0.0)))
 			else:
-				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,0.0),"s":Vector3(0.34,0.44,z_length)})
+				_add_log(result,"z",Vector3(side * HALF_X,y,0.0),Vector3(0.44,0.44,z_length))
 			result.append({"kind":"caulk","p":Vector3(side * HALF_X,y + 0.24,0.0),"s":Vector3(0.36,0.05,z_length - 0.3)})
-	# Дверь: две створки на петлях у косяков.
+	# Две полноценные створки: сплошное полотно, узкие доски, раскосы и железо.
 	for side: float in [-1.0,1.0]:
-		# Створка из трёх досок, двух поясов, раскоса и кованой ручки.
-		for index in 3:
-			result.append({"kind":"door","p":Vector3(side * (0.16 + float(index) * 0.28),1.2,HALF_Z),"s":Vector3(0.26,2.3,0.12)})
-		result.append({"kind":"door","p":Vector3(side * 0.44,0.5,HALF_Z + 0.08),"s":Vector3(0.82,0.18,0.08)})
-		result.append({"kind":"door","p":Vector3(side * 0.44,1.95,HALF_Z + 0.08),"s":Vector3(0.82,0.18,0.08)})
-		result.append({"kind":"door","p":Vector3(side * 0.44,1.2,HALF_Z + 0.09),"r":Vector3(0.0,0.0,side * 0.9),"s":Vector3(1.0,0.14,0.06)})
-		result.append({"kind":"door","p":Vector3(side * 0.1,1.15,HALF_Z + 0.12),"s":Vector3(0.09,0.44,0.09)})
-	# Окна: рама и две деревянные ставни на каждом.
+		result.append({"kind":"door","door_leaf":side,"p":Vector3(side * 0.43,1.18,HALF_Z + 0.07),"s":Vector3(0.82,2.24,0.13)})
+		for index in 4:
+			result.append({"kind":"door","door_leaf":side,"collide":false,
+				"p":Vector3(side * (0.13 + float(index) * 0.20),1.18,HALF_Z + 0.15),"s":Vector3(0.185,2.16,0.035)})
+		for y: float in [0.46,1.88]:
+			result.append({"kind":"iron","door_leaf":side,"collide":false,
+				"p":Vector3(side * 0.43,y,HALF_Z + 0.195),"s":Vector3(0.75,0.075,0.045)})
+			result.append({"kind":"iron","door_leaf":side,"collide":false,
+				"p":Vector3(side * 0.81,y,HALF_Z + 0.22),"s":Vector3(0.09,0.16,0.07)})
+		result.append({"kind":"trim","door_leaf":side,"collide":false,
+			"p":Vector3(side * 0.43,1.18,HALF_Z + 0.19),"r":Vector3(0,0,side * 0.7),"s":Vector3(0.88,0.08,0.045)})
+		result.append({"kind":"iron","door_leaf":side,"collide":false,
+			"p":Vector3(side * 0.12,1.15,HALF_Z + 0.24),"s":Vector3(0.07,0.34,0.07)})
+		result.append({"kind":"iron","door_leaf":side,"collide":false,
+			"p":Vector3(side * 0.12,1.15,HALF_Z + 0.29),"s":Vector3(0.16,0.055,0.09)})
+	# Косяки, притолока, порог и невысокая ступень без преграды для входа.
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"window","p":Vector3(side * HALF_X,1.55,0.0),"s":Vector3(0.12,1.3,1.4)})
+		result.append({"kind":"trim","p":Vector3(side * 0.91,1.25,HALF_Z + 0.25),"s":Vector3(0.16,2.48,0.18),"collide":false})
+	result.append({"kind":"trim","p":Vector3(0,2.49,HALF_Z + 0.25),"s":Vector3(2.0,0.18,0.2),"collide":false})
+	result.append({"kind":"trim","p":Vector3(0,0.09,HALF_Z + 0.43),"s":Vector3(2.0,0.16,0.62),"collide":false})
+	# Стекло и переплёты в боковых окнах; ставни вынесены по краям проёма.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"glass","p":Vector3(side * HALF_X,1.56,0.0),"s":Vector3(0.06,1.25,1.48)})
+		for z: float in [-0.78,0.78]:
+			result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.12),1.56,z),"s":Vector3(0.14,1.46,0.12),"collide":false})
+		for y: float in [0.83,2.29]:
+			result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.12),y,0),"s":Vector3(0.14,0.13,1.68),"collide":false})
+		result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.16),1.56,0),"s":Vector3(0.1,1.42,0.09),"collide":false})
+		result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.16),1.56,0),"s":Vector3(0.1,0.09,1.5),"collide":false})
 		for leaf: float in [-1.0,1.0]:
-			result.append({"kind":"shutter","p":Vector3(side * (HALF_X + 0.16),1.55,leaf * 0.36),"s":Vector3(0.1,1.22,0.64)})
+			result.append({"kind":"shutter","p":Vector3(side * (HALF_X + 0.16),1.56,leaf * 1.14),"s":Vector3(0.1,1.33,0.55),"collide":false})
+			for y: float in [1.08,2.04]:
+				result.append({"kind":"iron","p":Vector3(side * (HALF_X + 0.23),y,leaf * 1.14),"s":Vector3(0.055,0.065,0.5),"collide":false})
 	# Угловые столбы.
 	for sx: float in [-1.0,1.0]:
 		for sz: float in [-1.0,1.0]:
@@ -81,7 +126,20 @@ static func wood_specification() -> Array[Dictionary]:
 	# Крыша двумя скатами.
 	for side: float in [-1.0,1.0]:
 		result.append({"kind":"roof","p":Vector3(side * 2.4,4.45,0.0),"r":Vector3(0.0,0.0,-side * 0.32),"s":Vector3(5.4,0.24,7.6)})
-	result.append({"kind":"roof","p":Vector3(0.0,5.05,0.0),"s":Vector3(0.4,0.2,7.6)})
+		for row in 9:
+			var x := side * (0.4 + float(row) * 0.53)
+			var roof_y := 5.42 - (0.4 + float(row) * 0.53) * 0.33
+			for column in 8:
+				var z := -3.28 + float(column) * 0.94 + (0.2 if row % 2 == 1 else 0.0)
+				result.append({"kind":"roof_shingle","p":Vector3(x,roof_y,z),"r":Vector3(0,0,-side * 0.32),
+					"s":Vector3(0.57,0.055,0.90),"collide":false})
+		result.append({"kind":"roof_trim","p":Vector3(side * 4.82,3.69,0),"s":Vector3(0.22,0.18,8.0),"collide":false})
+	result.append({"kind":"roof_trim","p":Vector3(0.0,5.25,0.0),"s":Vector3(0.42,0.24,8.0),"collide":false})
+	# Закрытые торцы под скатами: короткие доски повторяют треугольный силуэт.
+	for end_z: float in [-HALF_Z,HALF_Z]:
+		for row in 4:
+			result.append({"kind":"trim","p":Vector3(0,3.63 + float(row) * 0.34,end_z),
+				"s":Vector3(7.9 - float(row) * 1.85,0.32,0.16),"collide":false})
 	# Труба.
 	for index in 3:
 		result.append({"kind":"block","p":Vector3(-2.6,3.9 + index * 0.5,-2.4),"s":Vector3(0.7,0.48,0.7)})
@@ -92,9 +150,23 @@ static func wood_specification() -> Array[Dictionary]:
 		result.append({"kind":"block","p":Vector3(-3.3 + stove_side * 0.8,1.05,-HALF_Z + 0.45),"s":Vector3(0.55,1.7,0.72)})
 	result.append({"kind":"block","p":Vector3(-3.3,2.05,-HALF_Z + 0.45),"s":Vector3(2.3,0.35,0.76)})
 	result.append({"kind":"block","p":Vector3(-3.3,2.32,-HALF_Z + 0.55),"s":Vector3(2.6,0.14,0.92)})
-	result.append({"kind":"ember","p":Vector3(-3.3,0.9,-HALF_Z + 0.66),"s":Vector3(1.0,1.65,0.1)})
+	result.append({"kind":"hearth_dark","p":Vector3(-3.3,1.12,-HALF_Z + 0.67),"s":Vector3(1.34,1.48,0.08),"collide":false})
+	for index in 3:
+		result.append({"kind":"ember","p":Vector3(-3.76 + float(index) * 0.46,0.53,-HALF_Z + 0.77),
+			"s":Vector3(0.32,0.10,0.14),"collide":false})
 	for index in 3:
 		result.append({"kind":"plank","p":Vector3(-1.2 + index * 1.4,0.55,1.4),"s":Vector3(1.1,0.12,0.5)})
+		for side: float in [-1.0,1.0]:
+			result.append({"kind":"trim","p":Vector3(-1.2 + index * 1.4 + side * 0.38,0.30,1.4),
+				"s":Vector3(0.12,0.44,0.38),"collide":false})
+	# Небольшой обеденный стол и открытые потолочные балки.
+	result.append({"kind":"plank","p":Vector3(1.45,0.92,-0.45),"s":Vector3(2.25,0.14,1.35)})
+	for sx: float in [-1.0,1.0]:
+		for sz: float in [-1.0,1.0]:
+			result.append({"kind":"trim","p":Vector3(1.45 + sx * 0.88,0.46,-0.45 + sz * 0.44),
+				"s":Vector3(0.13,0.83,0.13),"collide":false})
+	for z: float in [-2.1,0.0,2.1]:
+		result.append({"kind":"trim","p":Vector3(0,3.48,z),"s":Vector3(8.5,0.20,0.22),"collide":false})
 	for index in 4:
 		var x := -2.0 + index * 1.4
 		# Факелы на задней стене, а не в воздухе.
@@ -110,7 +182,12 @@ static func stone_specification() -> Array[Dictionary]:
 	var keep: Array[Dictionary] = []
 	for piece: Dictionary in result:
 		var kind := str(piece.get("kind",""))
-		if kind == "log" or kind == "roof": continue
+		if kind in ["log","endgrain","endgrain_inner","roof"]: continue
+		if kind in ["roof_shingle","roof_trim"]:
+			var stone_detail:Dictionary = piece.duplicate()
+			stone_detail.kind = "stone_roof"
+			keep.append(stone_detail)
+			continue
 		keep.append(piece)
 	# Стены: 4 ряда крупных блоков и угловые камни.
 	for course in 4:
@@ -120,16 +197,21 @@ static func stone_specification() -> Array[Dictionary]:
 		if wide:
 			for index in 4:
 				keep.append({"kind":kind,"p":Vector3(-2.22 + index * 1.48,y,-HALF_Z),"s":Vector3(1.44,0.8,0.4)})
-			for index in 3:
-				keep.append({"kind":kind,"p":Vector3(-2.1 + index * 2.1,y,HALF_Z),"s":Vector3(2.0,0.8,0.4)})
 		else:
 			for index in 5:
 				keep.append({"kind":kind,"p":Vector3(-2.56 + index * 1.28,y,-HALF_Z),"s":Vector3(1.26,0.8,0.4)})
-			for index in 4:
-				keep.append({"kind":kind,"p":Vector3(-2.4 + index * 1.6,y,HALF_Z),"s":Vector3(1.5,0.8,0.4)})
+		if course < 3:
+			for side: float in [-1.0,1.0]:
+				keep.append({"kind":kind,"p":Vector3(side * 2.68,y,HALF_Z),"s":Vector3(3.55,0.8,0.4)})
+		else:
+			keep.append({"kind":kind,"p":Vector3(0,y,HALF_Z),"s":Vector3(9.1,0.8,0.4)})
 		for side: float in [-1.0,1.0]:
-			for index in 5:
-				keep.append({"kind":kind,"p":Vector3(side * HALF_X,y,-2.6 + index * 1.3),"s":Vector3(0.4,0.8,1.26)})
+			if course in [1,2]:
+				for z: float in [-2.28,2.28]:
+					keep.append({"kind":kind,"p":Vector3(side * HALF_X,y,z),"s":Vector3(0.4,0.8,2.62)})
+			else:
+				for index in 5:
+					keep.append({"kind":kind,"p":Vector3(side * HALF_X,y,-2.6 + index * 1.3),"s":Vector3(0.4,0.8,1.26)})
 	for sx: float in [-1.0,1.0]:
 		for sz: float in [-1.0,1.0]:
 			keep.append({"kind":"block","p":Vector3(sx * HALF_X,1.95,sz * HALF_Z),"s":Vector3(0.46,3.9,0.46)})
@@ -152,6 +234,14 @@ static func footprint() -> Vector3:
 
 
 static func target_transform(piece: Dictionary) -> Transform3D:
+	if str(piece.get("kind","")) in ["log","endgrain","endgrain_inner"]:
+		var axis := str(piece.get("axis","y"))
+		var size: Vector3 = piece.s
+		var length := size.x if axis == "x" else size.z if axis == "z" else size.y
+		var diameter := size.y if axis == "x" else size.x
+		var rotation := Basis(Vector3.FORWARD,-PI * 0.5) if axis == "x" else \
+			Basis(Vector3.RIGHT,PI * 0.5) if axis == "z" else Basis.IDENTITY
+		return Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)) * rotation.scaled_local(Vector3(diameter,length,diameter)),piece.p)
 	return Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)).scaled_local(piece.s),piece.p)
 
 
@@ -165,7 +255,15 @@ func install(at: Transform3D) -> Dictionary:
 	_iron_material = _material(Color("5a5f66"),0.55,0.35)
 	_ember_material = _material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
 	_caulk_material = _material(Color("b9a887"),0.98)
-	for kind: String in ["log","plank","roof","block","block_alt","stone_roof","iron","ember"]:
+	_endgrain_material = _material(Color("90643c"),0.96)
+	_endgrain_inner_material = _material(Color("6a482f"),0.96)
+	_door_material = _material(Color("70452b"),0.86)
+	_glass_material = _material(Color("71989a",0.72),0.16,0.08)
+	_glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_glass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_roof_detail_material = _material(Color("5a3c2c"),0.94)
+	_hearth_dark_material = _material(Color("231b17"),0.99)
+	for kind: String in ["log","endgrain","endgrain_inner","plank","roof","roof_shingle","roof_trim","block","block_alt","stone_roof","iron","ember","hearth_dark","door","shutter","window","glass","trim"]:
 		_create_multimesh(kind,_mesh_for(kind))
 	_body = StaticBody3D.new(); _body.collision_layer = 1; _body.collision_mask = 1
 	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
@@ -195,15 +293,20 @@ func _rebuild(specs: Array) -> void:
 		var piece := _pieces[i]; var kind := str(piece.get("kind","log")); var slot := int(counts.get(kind,0)); counts[kind] = slot + 1
 		if not _multimeshes.has(kind): _create_multimesh(kind,_mesh_for(kind))
 		_piece_slots.append({"kind":kind,"slot":slot}); _hp[i] = 40.0
-		if not bool(piece.get("floor",false)):
+		if not bool(piece.get("floor",false)) and bool(piece.get("collide",true)):
 			var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
 			shape.shape = box; shape.transform = Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),piece.p)
 			shape.disabled = true; _body.add_child(shape); _shapes.append(shape)
+		else:
+			_shapes.append(null)
 	for kind: String in _multimeshes: (_multimeshes[kind] as MultiMesh).instance_count = int(counts.get(kind,0))
 	for i in _pieces.size():
 		var piece := _pieces[i]
-		if str(piece.get("kind","")) == "door" or str(piece.get("kind","")) == "shutter":
-			_openings.append({"index":i,"base":target_transform(piece),"kind":str(piece.get("kind","")),"side":-1.0 if float(piece.p.x) < 0.0 else 1.0})
+		if piece.has("door_leaf"):
+			_openings.append({"index":i,"base":target_transform(piece),"side":float(piece.door_leaf)})
+		var mapping: Dictionary = _piece_slots[i]
+		var tone := 0.90 + float((i * 37 + 13) % 9) * 0.019 if str(mapping.kind) in ["log","roof_shingle","door","shutter"] else 1.0
+		(_multimeshes[str(mapping.kind)] as MultiMesh).set_instance_color(int(mapping.slot),Color(tone,tone * 0.98,tone * 0.94,1.0))
 		_set_piece_transform(i,_start_transform(i,_pieces[i]))
 
 
@@ -214,28 +317,39 @@ func _material(color: Color, roughness: float, metallic: float = 0.0, emission: 
 
 
 func _mesh_for(kind: String) -> Mesh:
-	if kind == "log":
+	if kind in ["log","endgrain","endgrain_inner"]:
 		var log := CylinderMesh.new(); log.height = 1.0; log.top_radius = 0.5; log.bottom_radius = 0.5
-		log.radial_segments = 8; log.material = _wood_material; return log
+		log.radial_segments = 10
+		log.material = _endgrain_inner_material if kind == "endgrain_inner" else _endgrain_material if kind == "endgrain" else _wood_material
+		return log
 	if kind == "plank":
 		var plank := BoxMesh.new(); plank.size = Vector3.ONE; plank.material = _plank_material; return plank
 	if kind == "roof":
 		var roof := BoxMesh.new(); roof.size = Vector3.ONE; roof.material = _roof_material; return roof
+	if kind == "roof_shingle" or kind == "roof_trim":
+		var roof_detail := BoxMesh.new(); roof_detail.size = Vector3.ONE; roof_detail.material = _roof_detail_material; return roof_detail
 	if kind == "stone_roof" or kind == "block_alt":
 		var stone_roof := BoxMesh.new(); stone_roof.size = Vector3.ONE; stone_roof.material = _stone_alt_material; return stone_roof
 	if kind == "iron":
 		var iron := BoxMesh.new(); iron.size = Vector3.ONE; iron.material = _iron_material; return iron
 	if kind == "caulk":
 		var caulk := BoxMesh.new(); caulk.size = Vector3.ONE; caulk.material = _caulk_material; return caulk
-	if kind == "door" or kind == "shutter" or kind == "window":
-		var furniture := BoxMesh.new(); furniture.size = Vector3.ONE; furniture.material = _plank_material; return furniture
+	if kind in ["door","shutter"]:
+		var furniture := BoxMesh.new(); furniture.size = Vector3.ONE; furniture.material = _door_material; return furniture
+	if kind == "window" or kind == "glass":
+		var pane := BoxMesh.new(); pane.size = Vector3.ONE; pane.material = _glass_material; return pane
+	if kind == "trim":
+		var trim := BoxMesh.new(); trim.size = Vector3.ONE; trim.material = _plank_material; return trim
 	if kind == "ember":
 		var ember := BoxMesh.new(); ember.size = Vector3.ONE; ember.material = _ember_material; return ember
+	if kind == "hearth_dark":
+		var mouth := BoxMesh.new(); mouth.size = Vector3.ONE; mouth.material = _hearth_dark_material; return mouth
 	var block := BoxMesh.new(); block.size = Vector3.ONE; block.material = _stone_material; return block
 
 
 func _create_multimesh(kind: String, mesh: Mesh) -> void:
 	var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D; multimesh.mesh = mesh
+	multimesh.use_colors = true
 	var visual := MultiMeshInstance3D.new(); visual.name = kind.capitalize() + "Batch"; visual.multimesh = multimesh
 	_multimeshes[kind] = multimesh; add_child(visual)
 
@@ -249,6 +363,8 @@ func _start_transform(index: int, piece: Dictionary) -> Transform3D:
 func _set_piece_transform(index: int, value: Transform3D) -> void:
 	var mapping: Dictionary = _piece_slots[index]
 	(_multimeshes[str(mapping.kind)] as MultiMesh).set_instance_transform(int(mapping.slot),value)
+	if _complete and _pieces[index].has("door_leaf") and is_instance_valid(_shapes[index]):
+		_shapes[index].transform = Transform3D(value.basis.orthonormalized(),value.origin)
 
 
 func _physics_process(delta: float) -> void:
@@ -261,7 +377,8 @@ func _physics_process(delta: float) -> void:
 	if _build_clock >= BUILD_SECONDS:
 		_complete = true
 		for i in _pieces.size(): _set_piece_transform(i,target_transform(_pieces[i]))
-		for shape in _shapes: shape.set_deferred("disabled",false)
+		for shape in _shapes:
+			if is_instance_valid(shape): shape.set_deferred("disabled",false)
 		set_physics_process(false)
 
 
@@ -312,7 +429,8 @@ func upgrade_to(tier: String) -> bool:
 	_rebuild(stone_specification())
 	_integrity = MAX_HP
 	_build_clock = 0.0; _complete = false
-	for shape in _shapes: shape.set_deferred("disabled",true)
+	for shape in _shapes:
+		if is_instance_valid(shape): shape.set_deferred("disabled",true)
 	set_physics_process(true)
 	return true
 
@@ -342,9 +460,10 @@ func _collapse(point: Vector3) -> void:
 	_destroyed = true
 	for i in _pieces.size():
 		_hp[i] = 0.0
-		if i < _shapes.size() and is_instance_valid(_shapes[i]): _shapes[i].set_deferred("disabled",true)
+		if is_instance_valid(_shapes[i]): _shapes[i].set_deferred("disabled",true)
 		_set_piece_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.001),Vector3(0,-1000,0)))
 		var piece := _pieces[i]
+		if not bool(piece.get("collide",true)) or bool(piece.get("floor",false)): continue
 		var debris := RigidBody3D.new(); debris.mass = 4.0; debris.collision_layer = 1; debris.collision_mask = 1
 		var box := BoxShape3D.new(); box.size = piece.s
 		var collision := CollisionShape3D.new(); collision.shape = box; debris.add_child(collision)
@@ -386,9 +505,8 @@ func _process(delta: float) -> void:
 func _apply_openings() -> void:
 	for entry: Dictionary in _openings:
 		var index := int(entry["index"]); var base: Transform3D = entry["base"]; var side := float(entry["side"])
-		var is_door := str(entry["kind"]) == "door"
-		var pivot := Vector3(0.87 * side,0.0,HALF_Z) if is_door else Vector3(side * (HALF_X + 0.16),0.0,0.0)
-		var rotation := Basis(Vector3.UP,-_swing * side) if is_door else Basis(Vector3.UP,_swing * side)
+		var pivot := Vector3(0.84 * side,0.0,HALF_Z + 0.07)
+		var rotation := Basis(Vector3.UP,-_swing * side)
 		var transform := base
 		transform.origin = pivot + rotation * (transform.origin - pivot)
 		transform.basis = rotation * transform.basis

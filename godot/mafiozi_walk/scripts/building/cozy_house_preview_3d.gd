@@ -33,29 +33,47 @@ func _ready()->void:
 
 func _build_house(parent:Node3D)->void:
 	var specs:Array[Dictionary]=CozyHouse.wood_specification()
-	var grouped:={"log":[],"plank":[],"roof":[],"block":[],"block_alt":[],"stone_roof":[],"iron":[],"ember":[]}
+	var grouped:={"log":[],"endgrain":[],"endgrain_inner":[],"plank":[],"roof":[],"roof_shingle":[],"roof_trim":[],
+		"block":[],"block_alt":[],"stone_roof":[],"iron":[],"ember":[],"hearth_dark":[],"door":[],"shutter":[],"glass":[],"trim":[]}
 	for piece:Dictionary in specs:
 		var kind := str(piece.get("kind","log"))
+		if kind == "caulk": continue
 		if not grouped.has(kind): grouped[kind]=[]
 		grouped[kind].append(CozyHouse.target_transform(piece))
 	var wood:=_material(Color("8a5732"),0.9); var plank:=_material(Color("9a6034"),0.85); var roof:=_material(Color("6b4a32"),0.9)
+	var endgrain:=_material(Color("90643c"),0.96); var endgrain_inner:=_material(Color("6a482f"),0.96)
+	var door:=_material(Color("70452b"),0.86)
+	var glass:=_material(Color("71989a",0.72),0.16,0.08); glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.cull_mode=BaseMaterial3D.CULL_DISABLED
+	var roof_detail:=_material(Color("5a3c2c"),0.94)
 	var stone:=_material(Color("8d8d86"),0.96); var stone_alt:=_material(Color("7f7f79"),0.96)
 	var iron:=_material(Color("5a5f66"),0.55,0.35); var ember:=_material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
-	for kind:String in ["log","plank","roof","block","block_alt","stone_roof","iron","ember"]:
+	var hearth_dark:=_material(Color("231b17"),0.99)
+	for kind:String in grouped:
 		var material:StandardMaterial3D=wood
-		if kind=="plank": material=plank
+		if kind=="endgrain": material=endgrain
+		elif kind=="endgrain_inner": material=endgrain_inner
+		elif kind in ["plank","trim"]: material=plank
 		elif kind=="roof": material=roof
+		elif kind in ["roof_shingle","roof_trim"]: material=roof_detail
 		elif kind=="block": material=stone
 		elif kind=="block_alt" or kind=="stone_roof": material=stone_alt
 		elif kind=="iron": material=iron
 		elif kind=="ember": material=ember
+		elif kind=="hearth_dark": material=hearth_dark
+		elif kind in ["door","shutter"]: material=door
+		elif kind=="glass": material=glass
 		var mesh:Mesh
-		if kind=="log":
-			var log:=CylinderMesh.new(); log.height=1.0; log.top_radius=0.5; log.bottom_radius=0.5; log.radial_segments=8; log.material=material; mesh=log
+		if kind in ["log","endgrain","endgrain_inner"]:
+			var log:=CylinderMesh.new(); log.height=1.0; log.top_radius=0.5; log.bottom_radius=0.5; log.radial_segments=10; log.material=material; mesh=log
 		else:
 			var box:=BoxMesh.new(); box.size=Vector3.ONE; box.material=material; mesh=box
-		var transforms:Array=grouped[kind]; var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D; mm.mesh=mesh; mm.instance_count=transforms.size()
-		for i in transforms.size(): mm.set_instance_transform(i,transforms[i])
+		var transforms:Array=grouped[kind]; var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.use_colors=true; mm.mesh=mesh; mm.instance_count=transforms.size()
+		for i in transforms.size():
+			mm.set_instance_transform(i,transforms[i])
+			var tone:=0.90 + float((i * 37 + 13) % 9) * 0.019 if kind in ["log","roof_shingle","door","shutter"] else 1.0
+			mm.set_instance_color(i,Color(tone,tone * 0.98,tone * 0.94,1.0))
 		var batch:=MultiMeshInstance3D.new(); batch.name=kind.capitalize()+"Preview"; batch.multimesh=mm; parent.add_child(batch)
 
 
