@@ -38,7 +38,7 @@ static func wood_specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	# Пол и потолок.
 	for cx in 3:
-		result.append({"kind":"plank","floor":true,"p":Vector3(-3.0 + cx * 3.0,0.2,0.0),"s":Vector3(2.96,0.4,6.9)})
+		result.append({"kind":"plank","floor":true,"p":Vector3(-3.0 + cx * 3.0,0.06,0.0),"s":Vector3(2.96,0.12,6.9)})
 	# Стены из брёвен: 7 венцов, передняя с проёмом двери.
 	for course in 7:
 		var y := 0.3 + course * 0.48
@@ -56,6 +56,8 @@ static func wood_specification() -> Array[Dictionary]:
 	# Дверь: две створки на петлях у косяков.
 	for side: float in [-1.0,1.0]:
 		result.append({"kind":"door","p":Vector3(side * 0.44,1.2,HALF_Z),"s":Vector3(0.86,2.3,0.14)})
+		# Кованые ручки-скобы на створках.
+		result.append({"kind":"door","p":Vector3(side * 0.1,1.15,HALF_Z + 0.1),"s":Vector3(0.09,0.44,0.09)})
 	# Окна: рама и две деревянные ставни на каждом.
 	for side: float in [-1.0,1.0]:
 		result.append({"kind":"window","p":Vector3(side * HALF_X,1.55,0.0),"s":Vector3(0.12,1.3,1.4)})
@@ -80,8 +82,9 @@ static func wood_specification() -> Array[Dictionary]:
 		result.append({"kind":"plank","p":Vector3(-1.2 + index * 1.4,0.55,1.4),"s":Vector3(1.1,0.12,0.5)})
 	for index in 4:
 		var x := -2.0 + index * 1.4
-		result.append({"kind":"iron","p":Vector3(x,2.35,HALF_Z - 0.2),"s":Vector3(0.08,0.34,0.08)})
-		result.append({"kind":"ember","p":Vector3(x,2.55,HALF_Z - 0.2),"s":Vector3(0.16,0.24,0.16)})
+		# Факелы на задней стене, а не в воздухе.
+		result.append({"kind":"iron","p":Vector3(x,2.35,-HALF_Z + 0.22),"s":Vector3(0.08,0.34,0.08)})
+		result.append({"kind":"ember","p":Vector3(x,2.55,-HALF_Z + 0.22),"s":Vector3(0.16,0.24,0.16)})
 	return result
 
 
@@ -261,7 +264,7 @@ func _spawn_atmosphere() -> void:
 	for index in 4:
 		var x := -2.0 + index * 1.4
 		var torch_light := OmniLight3D.new(); torch_light.name = "TorchLight%d" % index
-		torch_light.position = Vector3(x,2.7,HALF_Z - 0.5); torch_light.light_color = Color(1.0,0.7,0.35)
+		torch_light.position = Vector3(x,2.7,-HALF_Z + 0.6); torch_light.light_color = Color(1.0,0.7,0.35)
 		torch_light.light_energy = 1.1; torch_light.omni_range = 4.5; torch_light.shadow_enabled = false
 		add_child(torch_light)
 	var smoke := GPUParticles3D.new(); smoke.name = "HearthSmoke"
