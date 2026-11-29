@@ -38,7 +38,7 @@ static func wood_specification() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	# Пол и потолок.
 	for cx in 3:
-		result.append({"kind":"plank","floor":true,"p":Vector3(-3.0 + cx * 3.0,0.05,0.0),"s":Vector3(2.96,0.1,6.9)})
+		result.append({"kind":"plank","floor":true,"p":Vector3(-3.0 + cx * 3.0,0.2,0.0),"s":Vector3(2.96,0.4,6.9)})
 	# Стены из брёвен: 7 венцов, передняя с проёмом двери.
 	for course in 7:
 		var y := 0.3 + course * 0.48
@@ -359,7 +359,7 @@ func _apply_openings() -> void:
 	for entry: Dictionary in _openings:
 		var index := int(entry["index"]); var base: Transform3D = entry["base"]; var side := float(entry["side"])
 		var is_door := str(entry["kind"]) == "door"
-		var pivot := Vector3(0.02 * side,0.0,HALF_Z) if is_door else Vector3(side * (HALF_X + 0.16),0.0,0.0)
+		var pivot := Vector3(0.87 * side,0.0,HALF_Z) if is_door else Vector3(side * (HALF_X + 0.16),0.0,0.0)
 		var rotation := Basis(Vector3.UP,-_swing * side) if is_door else Basis(Vector3.UP,_swing * side)
 		var transform := base
 		transform.origin = pivot + rotation * (transform.origin - pivot)
