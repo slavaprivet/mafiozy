@@ -157,8 +157,13 @@ static func specification() -> Array[Dictionary]:
 			result.append({"kind":"roof","floor":true,"p":Vector3(1.9 + sx * 0.55,0.48,0.9 + sz * 0.38),"s":Vector3(0.12,1.0,0.12)})
 	result.append({"kind":"roof","floor":true,"p":Vector3(1.9,1.0,0.9),"s":Vector3(1.4,0.14,1.0)})
 	# Наковальня на пне, бочка, куча угля и точильный круг.
-	result.append({"kind":"block","floor":true,"p":Vector3(0.35,0.36,1.55),"s":Vector3(0.42,0.72,0.42)})
-	result.append({"kind":"iron","floor":true,"p":Vector3(0.35,0.82,1.55),"s":Vector3(0.66,0.28,0.3)})
+	# Наковальня: пень, ножка, рог и лицо — из нескольких деталей.
+	result.append({"kind":"block","floor":true,"p":Vector3(0.35,0.18,1.55),"s":Vector3(0.52,0.36,0.52)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(0.35,0.42,1.55),"s":Vector3(0.24,0.14,0.28)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(0.35,0.56,1.55),"s":Vector3(0.66,0.18,0.3)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(0.35,0.7,1.55),"s":Vector3(0.74,0.1,0.34)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(0.78,0.56,1.55),"s":Vector3(0.24,0.08,0.16)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(0.06,0.58,1.55),"s":Vector3(0.14,0.06,0.22)})
 	result.append({"kind":"roof","p":Vector3(2.6,0.55,1.8),"s":Vector3(0.66,0.9,0.66)})
 	result.append({"kind":"iron","p":Vector3(2.6,1.02,1.8),"s":Vector3(0.7,0.06,0.7)})
 	result.append({"kind":"block","p":Vector3(-2.6,0.25,1.75),"s":Vector3(1.0,0.3,0.9)})
@@ -261,7 +266,7 @@ func _spawn_fire() -> void:
 	# Тёплый свет от горна, чтобы внутри не было темно.
 	var glow := OmniLight3D.new(); glow.name = "ForgeGlow"
 	glow.position = Vector3(-1.9,1.5,-0.8); glow.light_color = Color(1.0,0.62,0.28)
-	glow.light_energy = 1.7; glow.omni_range = 7.0; glow.shadow_enabled = false
+	glow.light_energy = 1.9; glow.omni_range = 7.5; glow.shadow_enabled = false
 	add_child(glow)
 
 
@@ -420,6 +425,9 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_ui) or not _ui.visible:
 		set_process(_crafting_id != ""); return
 	# Окно инвентаря (B) может быть открыто одновременно: из него тащат ресурсы.
+	var glow := get_node_or_null("ForgeGlow") as OmniLight3D
+	if is_instance_valid(glow):
+		glow.light_energy = 1.75 + sin(Time.get_ticks_msec() * 0.008) * 0.25 + sin(Time.get_ticks_msec() * 0.021) * 0.12
 	if is_instance_valid(_weapons) and bool(_weapons.get("menu_open")):
 		close_crafting()
 
