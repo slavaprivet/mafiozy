@@ -1371,6 +1371,10 @@ func _current_door_action() -> Dictionary:
 	if is_instance_valid(player_gate):
 		var gate_action: Dictionary = player_gate.call("action")
 		if not gate_action.is_empty(): return gate_action
+	for node: Node in get_tree().get_nodes_in_group("player_cozy_house"):
+		if not is_instance_valid(node): continue
+		var house_action: Dictionary = node.call("action_for",_player.global_position)
+		if not house_action.is_empty(): return house_action
 	# DSH_FORGE: кузница предлагает ковать оружие по E.
 	if is_instance_valid(preview_weapons):
 		var plan_node: Variant = preview_weapons.get("construction_plan")
@@ -1568,6 +1572,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if str(action.get("owner", "")) == "gate":
 		var gate: Node3D = _nearest_player_gate()
 		if is_instance_valid(gate) and bool(gate.call("toggle")):
+			get_viewport().set_input_as_handled()
+		_update_door_hint()
+		return
+	if str(action.get("owner", "")) == "cozy_house":
+		var house: Variant = action.get("house")
+		if is_instance_valid(house) and bool(house.call("toggle_action",str(action.get("part","")))):
 			get_viewport().set_input_as_handled()
 		_update_door_hint()
 		return

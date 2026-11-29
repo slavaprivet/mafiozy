@@ -43,6 +43,8 @@ var _brass_material: StandardMaterial3D
 var _openings: Array[Dictionary] = []
 var _open := false
 var _swing := 0.0
+var _window_open := {-1: true, 1: true}
+var _window_swing := {-1: 2.85, 1: 2.85}
 
 static func _add_log(result: Array[Dictionary], axis: String, at: Vector3, size: Vector3) -> void:
 	result.append({"kind":"log","axis":axis,"p":at,"s":size})
@@ -138,19 +140,19 @@ static func wood_specification() -> Array[Dictionary]:
 			result.append({"kind":"roof_shingle","porch":true,"p":Vector3(-1.38 + float(column) * 0.69,
 				3.28 - float(row) * 0.055,HALF_Z + 0.10 + float(row) * 0.53),
 				"r":Vector3(0.13,0,0),"s":Vector3(0.66,0.045,0.53),"collide":false})
-	# Стекло и переплёты в боковых окнах; ставни вынесены по краям проёма.
+	# Две пары ставен. Открытые створки лежат снаружи вдоль стены, оставляя
+	# проём свободным для стрел; закрытые перекрывают его и физически.
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"glass","p":Vector3(side * HALF_X,1.56,0.0),"s":Vector3(0.06,1.25,1.48)})
 		for z: float in [-0.78,0.78]:
 			result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.12),1.56,z),"s":Vector3(0.14,1.46,0.12),"collide":false})
 		for y: float in [0.83,2.29]:
 			result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.12),y,0),"s":Vector3(0.14,0.13,1.68),"collide":false})
-		result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.16),1.56,0),"s":Vector3(0.1,1.42,0.09),"collide":false})
-		result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.16),1.56,0),"s":Vector3(0.1,0.09,1.5),"collide":false})
 		for leaf: float in [-1.0,1.0]:
-			result.append({"kind":"shutter","p":Vector3(side * (HALF_X + 0.16),1.56,leaf * 1.14),"s":Vector3(0.1,1.33,0.55),"collide":false})
+			result.append({"kind":"shutter","window_side":int(side),"window_leaf":leaf,
+				"p":Vector3(side * (HALF_X + 0.16),1.56,leaf * 0.39),"s":Vector3(0.10,1.33,0.82)})
 			for y: float in [1.08,2.04]:
-				result.append({"kind":"iron","p":Vector3(side * (HALF_X + 0.23),y,leaf * 1.14),"s":Vector3(0.055,0.065,0.5),"collide":false})
+				result.append({"kind":"iron","window_side":int(side),"window_leaf":leaf,
+					"p":Vector3(side * (HALF_X + 0.23),y,leaf * 0.39),"s":Vector3(0.055,0.065,0.62),"collide":false})
 		# Подоконный ящик с низкими округлыми кустиками и цветами.
 		result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.35),0.73,0),
 			"s":Vector3(0.52,0.24,1.95),"collide":false})
@@ -200,10 +202,12 @@ static func wood_specification() -> Array[Dictionary]:
 	for index in 3:
 		result.append({"kind":"ember","p":Vector3(-3.76 + float(index) * 0.46,0.53,-HALF_Z + 0.77),
 			"s":Vector3(0.32,0.10,0.14),"collide":false})
+	# Лавки вдоль стены: центральный проход от крыльца до стола свободен.
 	for index in 3:
-		result.append({"kind":"plank","p":Vector3(-1.2 + index * 1.4,0.55,1.4),"s":Vector3(1.1,0.12,0.5)})
+		var bench_z := -1.55 + float(index) * 1.5
+		result.append({"kind":"plank","p":Vector3(-3.1,0.55,bench_z),"s":Vector3(1.1,0.12,0.62)})
 		for side: float in [-1.0,1.0]:
-			result.append({"kind":"trim","p":Vector3(-1.2 + index * 1.4 + side * 0.38,0.30,1.4),
+			result.append({"kind":"trim","p":Vector3(-3.1 + side * 0.38,0.30,bench_z),
 				"s":Vector3(0.12,0.44,0.38),"collide":false})
 	# Небольшой обеденный стол и открытые потолочные балки.
 	result.append({"kind":"plank","p":Vector3(1.45,0.92,-0.45),"s":Vector3(2.25,0.14,1.35)})
@@ -324,6 +328,7 @@ func install(at: Transform3D) -> Dictionary:
 	_body = StaticBody3D.new(); _body.collision_layer = 1; _body.collision_mask = 1
 	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
 	add_to_group("player_wood_hut_destructible")
+	add_to_group("player_cozy_house")
 	add_to_group("player_build_snap")
 	add_to_group("player_build_upgradable")
 	set_meta("snap_width",HALF_X * 2.0)
@@ -359,8 +364,9 @@ func _rebuild(specs: Array) -> void:
 	for kind: String in _multimeshes: (_multimeshes[kind] as MultiMesh).instance_count = int(counts.get(kind,0))
 	for i in _pieces.size():
 		var piece := _pieces[i]
-		if piece.has("door_leaf"):
-			_openings.append({"index":i,"base":target_transform(piece),"side":float(piece.door_leaf)})
+		if piece.has("door_leaf") or piece.has("window_leaf"):
+			_openings.append({"index":i,"base":target_transform(piece),"side":float(piece.get("door_leaf",0.0)),
+				"window_side":int(piece.get("window_side",0)),"window_leaf":float(piece.get("window_leaf",0.0))})
 		var mapping: Dictionary = _piece_slots[i]
 		var tone := 0.90 + float((i * 37 + 13) % 9) * 0.019 if str(mapping.kind) in ["log","roof_shingle","door","shutter"] else 1.0
 		(_multimeshes[str(mapping.kind)] as MultiMesh).set_instance_color(int(mapping.slot),Color(tone,tone * 0.98,tone * 0.94,1.0))
@@ -429,7 +435,7 @@ func _start_transform(index: int, piece: Dictionary) -> Transform3D:
 func _set_piece_transform(index: int, value: Transform3D) -> void:
 	var mapping: Dictionary = _piece_slots[index]
 	(_multimeshes[str(mapping.kind)] as MultiMesh).set_instance_transform(int(mapping.slot),value)
-	if _complete and _pieces[index].has("door_leaf") and is_instance_valid(_shapes[index]):
+	if _complete and (_pieces[index].has("door_leaf") or _pieces[index].has("window_leaf")) and is_instance_valid(_shapes[index]):
 		_shapes[index].transform = Transform3D(value.basis.orthonormalized(),value.origin)
 
 
@@ -443,6 +449,7 @@ func _physics_process(delta: float) -> void:
 	if _build_clock >= BUILD_SECONDS:
 		_complete = true
 		for i in _pieces.size(): _set_piece_transform(i,target_transform(_pieces[i]))
+		_apply_openings()
 		for shape in _shapes:
 			if is_instance_valid(shape): shape.set_deferred("disabled",false)
 		set_physics_process(false)
@@ -552,6 +559,32 @@ func action() -> Dictionary:
 	if not _complete or _destroyed: return {}
 	return {"owner":"cozy_house","key":"E","label":"Закрыть" if _open else "Открыть","world":to_global(Vector3(0.0,1.7,HALF_Z + 0.4))}
 
+func action_for(world_position: Vector3) -> Dictionary:
+	if not _complete or _destroyed: return {}
+	var local := to_local(world_position)
+	var door_point := Vector3(0,1.25,HALF_Z + 0.35)
+	var best := local.distance_to(door_point)
+	var part := "door"
+	var anchor := door_point
+	for side: int in [-1,1]:
+		var window_point := Vector3(side * (HALF_X + 0.3),1.56,0)
+		var distance := local.distance_to(window_point)
+		if distance < best:
+			best = distance; part = "window_%s" % side; anchor = window_point
+	if best > 2.35: return {}
+	var opened := _open if part == "door" else bool(_window_open[int(part.trim_prefix("window_"))])
+	var label := ("Закрыть дверь" if opened else "Открыть дверь") if part == "door" else ("Закрыть ставни" if opened else "Открыть ставни")
+	return {"owner":"cozy_house","house":self,"part":part,"key":"E","label":label,"world":to_global(anchor)}
+
+func toggle_action(part: String) -> bool:
+	if not _complete or _destroyed: return false
+	if part == "door": return toggle()
+	if part not in ["window_-1","window_1"]: return false
+	var side := int(part.trim_prefix("window_"))
+	_window_open[side] = not bool(_window_open[side])
+	set_process(true)
+	return true
+
 
 func toggle() -> bool:
 	if not _complete or _destroyed: return false
@@ -566,34 +599,32 @@ func _process(delta: float) -> void:
 		glow.light_energy = 1.9 + sin(Time.get_ticks_msec() * 0.007) * 0.3 + sin(Time.get_ticks_msec() * 0.019) * 0.14
 	if _openings.is_empty(): return
 	var target := 1.45 if _open else 0.0
-	if is_equal_approx(_swing,target):
+	var moved := not is_equal_approx(_swing,target)
+	_swing = move_toward(_swing,target,delta * 2.4)
+	for side: int in [-1,1]:
+		var window_target := 2.85 if bool(_window_open[side]) else 0.0
+		if not is_equal_approx(float(_window_swing[side]),window_target): moved = true
+		_window_swing[side] = move_toward(float(_window_swing[side]),window_target,delta * 3.8)
+	if not moved:
 		if is_instance_valid(glow): return
 		set_process(false); return
-	_swing = move_toward(_swing,target,delta * 2.4)
 	_apply_openings()
 
 
 func _apply_openings() -> void:
 	for entry: Dictionary in _openings:
 		var index := int(entry["index"]); var base: Transform3D = entry["base"]; var side := float(entry["side"])
+		var window_side := int(entry["window_side"])
+		var window_leaf := float(entry["window_leaf"])
 		var pivot := Vector3(0.84 * side,0.0,HALF_Z + 0.07)
 		var rotation := Basis(Vector3.UP,-_swing * side)
+		if window_side != 0:
+			pivot = Vector3(float(window_side) * (HALF_X + 0.16),0.0,window_leaf * 0.78)
+			rotation = Basis(Vector3.UP,-float(window_side) * window_leaf * float(_window_swing[window_side]))
 		var transform := base
 		transform.origin = pivot + rotation * (transform.origin - pivot)
 		transform.basis = rotation * transform.basis
 		_set_piece_transform(index,transform)
-
-
-func _input(event: InputEvent) -> void:
-	if not _complete or _destroyed: return
-	if not (event is InputEventKey) or not event.pressed or event.echo or event.keycode != KEY_E: return
-	var scene: Node = get_tree().current_scene
-	if not is_instance_valid(scene): return
-	var hero: Node3D = scene.get("_player") as Node3D
-	if not is_instance_valid(hero): return
-	if global_position.distance_to(hero.global_position) > 7.0: return
-	toggle()
-	get_viewport().set_input_as_handled()
 
 
 func snapshot() -> Dictionary:

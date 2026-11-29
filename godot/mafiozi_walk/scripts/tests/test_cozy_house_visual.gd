@@ -19,7 +19,7 @@ func _run() -> void:
 	var log_x: Dictionary = {}
 	var log_z: Dictionary = {}
 	var roof_tiles := 0
-	var glass_count := 0
+	var shutter_count := 0
 	var door_colliders := 0
 	var lanterns := 0
 	var flowers := 0
@@ -29,7 +29,7 @@ func _run() -> void:
 		if piece.kind == "log" and piece.axis == "x" and log_x.is_empty(): log_x = piece
 		if piece.kind == "log" and piece.axis == "z" and log_z.is_empty(): log_z = piece
 		if piece.kind == "roof_shingle": roof_tiles += 1
-		if piece.kind == "glass": glass_count += 1
+		if piece.kind == "shutter": shutter_count += 1
 		if piece.kind == "door" and bool(piece.get("collide",true)): door_colliders += 1
 		if piece.kind == "lantern": lanterns += 1
 		if piece.kind == "flower": flowers += 1
@@ -38,7 +38,7 @@ func _run() -> void:
 	check(not log_x.is_empty() and not log_z.is_empty(),"crossed horizontal logs exist")
 	check(absf(House.target_transform(log_x).basis.y.normalized().dot(Vector3.RIGHT)) > 0.99,"front logs run horizontally")
 	check(absf(House.target_transform(log_z).basis.y.normalized().dot(Vector3.BACK)) > 0.99,"side logs run horizontally")
-	check(roof_tiles >= 100 and glass_count == 2 and door_colliders == 2,"roof, glazing and two solid door leaves")
+	check(roof_tiles >= 100 and shutter_count == 4 and door_colliders == 2,"roof, four working shutters and two solid door leaves")
 	check(lanterns == 2 and flowers >= 4 and porch_collision,"porch and window details exist")
 	check(House.footprint().z * 0.5 >= front_extent,"placement clearance covers the whole porch")
 	var root_3d := Node3D.new(); root.add_child(root_3d)
@@ -55,6 +55,32 @@ func _run() -> void:
 	var before := door_shape.transform.origin
 	house.toggle(); house._process(0.5)
 	check(door_shape.transform.origin.distance_to(before) > 0.05,"door collision follows visible swing")
+	house._process(0.3)
+	await physics_frame
+	var entrance_ray := PhysicsRayQueryParameters3D.create(Vector3(0,0.65,House.HALF_Z + 2.0),Vector3(0,0.65,0),1)
+	check(root_3d.get_world_3d().direct_space_state.intersect_ray(entrance_ray).is_empty(),"open doorway and central walk path stay clear")
+	check(house.action_for(Vector3(0,0,House.HALF_Z + 0.9)).get("part","") == "door","E selects door near entrance")
+	check(house.action_for(Vector3(House.HALF_X - 0.9,0,0)).get("part","") == "window_1","E selects window from inside")
+	check(house.action_for(Vector3(-House.HALF_X - 0.9,0,0)).get("part","") == "window_-1","E selects opposite window from outside")
+	var shutter_shape: CollisionShape3D = null
+	for i in house._pieces.size():
+		if house._pieces[i].get("window_side",0) == 1 and house._pieces[i].get("kind","") == "shutter":
+			shutter_shape = house._shapes[i]; break
+	check(is_instance_valid(shutter_shape),"window shutter has a physical collider")
+	var open_position := shutter_shape.transform.origin
+	check(house.toggle_action("window_1"),"E closes selected window")
+	house._process(1.0)
+	check(shutter_shape.transform.origin.distance_to(open_position) > 0.3,"shutter collider follows closing animation")
+	var shot := PhysicsRayQueryParameters3D.create(Vector3(House.HALF_X + 1.0,1.56,0),
+		Vector3(House.HALF_X - 0.9,1.56,0),1)
+	await physics_frame
+	check(not root_3d.get_world_3d().direct_space_state.intersect_ray(shot).is_empty(),"closed shutter stops a shot")
+	check(house.action_for(Vector3(House.HALF_X + 0.7,0,0)).get("label","") == "Открыть ставни","window prompt reflects closed state")
+	check(house.toggle_action("window_1"),"E reopens selected window")
+	house._process(1.0)
+	check(shutter_shape.transform.origin.distance_to(open_position) < 0.01,"opening restores clear window aperture")
+	await physics_frame
+	check(root_3d.get_world_3d().direct_space_state.intersect_ray(shot).is_empty(),"open window lets a shot through")
 	var preview := Preview.new(); root.add_child(preview)
 	await process_frame
 	check(is_instance_valid(preview.get_node_or_null("CozyHousePreviewViewport/ExactCozyHouseModel/Roof ShinglePreview")),
@@ -88,6 +114,7 @@ func _run() -> void:
 	house._physics_process(6.0)
 	await physics_frame
 	check(house.snapshot().complete and house.is_upgraded(),"stone upgrade completes")
+	check(root_3d.get_world_3d().direct_space_state.intersect_ray(shot).is_empty(),"stone upgrade keeps open shooting aperture")
 	var stone_door_colliders := 0
 	for i in house._pieces.size():
 		if house._pieces[i].get("door_leaf",0) != 0 and is_instance_valid(house._shapes[i]):
