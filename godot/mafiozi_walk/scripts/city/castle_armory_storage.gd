@@ -668,7 +668,21 @@ func drop_held(prefer_shield: bool = false, selected_id: String = "") -> Diction
 	if _busy or window_open or not _usable(): return {"ok": false, "reason": "inactive"}
 	var id: String = selected_id if not selected_id.is_empty() else "bow" if _bow_active else \
 		"shield" if prefer_shield or _hand_weapon.is_empty() else _hand_weapon
-	if not _carried.has(id): return {"ok": false, "reason": "empty_hand"}
+	if not _carried.has(id):
+		# Q also shows weapons still on the rack. Dragging one transfers that exact
+		# rack item to the ground without equipping or dropping another weapon.
+		if selected_id.is_empty() or not _rack.has(id) or not _rack_alive(MEDIEVAL.find(id)):
+			return {"ok": false, "reason": "empty_hand"}
+		var forward: Vector3 = weapons.player._visual.global_basis.z
+		forward.y = 0.0
+		if forward.length_squared() < 0.001: forward = Vector3.FORWARD
+		var at: Vector3 = castle.to_local(weapons.player.global_position + forward.normalized() * 0.8)
+		_rack.erase(id)
+		_fallen[id] = at
+		_spawn_fallen_display(MEDIEVAL.find(id), at)
+		_revision += 1
+		_refresh_ui()
+		return {"ok": true, "weaponId": id, "from_rack": true}
 	# An actual embedded model stays on its native wound joint. Do this before
 	# the generic inventory display path, which creates a separate ground mesh.
 	if id in MEDIEVAL and is_instance_valid(weapons.scene):

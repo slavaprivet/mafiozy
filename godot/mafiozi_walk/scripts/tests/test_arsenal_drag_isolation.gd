@@ -19,6 +19,7 @@ func run() -> void:
 	await process_frame
 	# Drag-end notifications reach every Control. Only the source may discard.
 	cards[0].set("_drag_active", true)
+	ArsenalCard._active_drag_card = weakref(cards[0])
 	for card in cards:
 		card.notification(Control.NOTIFICATION_DRAG_END)
 	if dropped != ["sword"]:
@@ -27,10 +28,21 @@ func run() -> void:
 		return
 	# A second drag must remain independent from the first.
 	cards[3].set("_drag_active", true)
+	ArsenalCard._active_drag_card = weakref(cards[3])
 	for card in cards:
 		card.notification(Control.NOTIFICATION_DRAG_END)
 	if dropped != ["sword", "armor_helm"]:
 		push_error("ARSENAL_DRAG_ISOLATION_FAIL second=" + str(dropped))
+		quit(1)
+		return
+	# An old card retaining its flag cannot discard during another card's drag.
+	cards[1].set("_drag_active", true)
+	cards[0].set("_drag_active", true)
+	ArsenalCard._active_drag_card = weakref(cards[0])
+	for card in cards:
+		card.notification(Control.NOTIFICATION_DRAG_END)
+	if dropped != ["sword", "armor_helm", "sword"]:
+		push_error("ARSENAL_DRAG_ISOLATION_FAIL stale=" + str(dropped))
 		quit(1)
 		return
 	print("ARSENAL_DRAG_ISOLATION_PASS ", dropped)
