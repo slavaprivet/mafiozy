@@ -185,7 +185,10 @@ func _rebuild(specs: Array) -> void:
 	for shape in _shapes: shape.queue_free()
 	_shapes.clear(); _piece_slots.clear(); _hp.clear(); _multimeshes.clear(); _openings.clear()
 	_pieces.clear()
-	for piece: Dictionary in specs: _pieces.append(piece)
+	for piece: Dictionary in specs:
+		# Конопатка оказалась похожа на доски — убираем её совсем.
+		if str(piece.get("kind","")) == "caulk": continue
+		_pieces.append(piece)
 	_hp.resize(_pieces.size())
 	var counts := {}
 	for i in _pieces.size():
