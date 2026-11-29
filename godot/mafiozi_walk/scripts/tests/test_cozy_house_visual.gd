@@ -21,16 +21,26 @@ func _run() -> void:
 	var roof_tiles := 0
 	var glass_count := 0
 	var door_colliders := 0
+	var lanterns := 0
+	var flowers := 0
+	var porch_collision := false
+	var front_extent := 0.0
 	for piece: Dictionary in specs:
 		if piece.kind == "log" and piece.axis == "x" and log_x.is_empty(): log_x = piece
 		if piece.kind == "log" and piece.axis == "z" and log_z.is_empty(): log_z = piece
 		if piece.kind == "roof_shingle": roof_tiles += 1
 		if piece.kind == "glass": glass_count += 1
 		if piece.kind == "door" and bool(piece.get("collide",true)): door_colliders += 1
+		if piece.kind == "lantern": lanterns += 1
+		if piece.kind == "flower": flowers += 1
+		if piece.kind == "plank" and piece.p.z > House.HALF_Z and bool(piece.get("collide",true)): porch_collision = true
+		front_extent = maxf(front_extent,piece.p.z + piece.s.z * 0.5)
 	check(not log_x.is_empty() and not log_z.is_empty(),"crossed horizontal logs exist")
 	check(absf(House.target_transform(log_x).basis.y.normalized().dot(Vector3.RIGHT)) > 0.99,"front logs run horizontally")
 	check(absf(House.target_transform(log_z).basis.y.normalized().dot(Vector3.BACK)) > 0.99,"side logs run horizontally")
 	check(roof_tiles >= 100 and glass_count == 2 and door_colliders == 2,"roof, glazing and two solid door leaves")
+	check(lanterns == 2 and flowers >= 4 and porch_collision,"porch and window details exist")
+	check(House.footprint().z * 0.5 >= front_extent,"placement clearance covers the whole porch")
 	var root_3d := Node3D.new(); root.add_child(root_3d)
 	var house := House.new(); root_3d.add_child(house)
 	check(bool(house.install(Transform3D.IDENTITY).get("ok",false)),"house installs")
@@ -74,5 +84,14 @@ func _run() -> void:
 		var path := ProjectSettings.globalize_path("user://cozy_house_visual.png")
 		check(root.get_texture().get_image().save_png(path) == OK,"visual screenshot saved")
 		print("COZY_HOUSE_CAPTURE ",path)
+	check(house.upgrade_to("stone"),"built house upgrades without invalid decorative colliders")
+	house._physics_process(6.0)
+	await physics_frame
+	check(house.snapshot().complete and house.is_upgraded(),"stone upgrade completes")
+	var stone_door_colliders := 0
+	for i in house._pieces.size():
+		if house._pieces[i].get("door_leaf",0) != 0 and is_instance_valid(house._shapes[i]):
+			stone_door_colliders += 1
+	check(stone_door_colliders == 2,"upgraded house retains two working doors")
 	if failures == 0: print("COZY_HOUSE_VISUAL_PASS checks=",checks," pieces=",specs.size()," roof_tiles=",roof_tiles)
 	quit(1 if failures > 0 else 0)

@@ -36,6 +36,10 @@ var _door_material: StandardMaterial3D
 var _glass_material: StandardMaterial3D
 var _roof_detail_material: StandardMaterial3D
 var _hearth_dark_material: StandardMaterial3D
+var _leaf_material: StandardMaterial3D
+var _flower_material: StandardMaterial3D
+var _lantern_material: StandardMaterial3D
+var _brass_material: StandardMaterial3D
 var _openings: Array[Dictionary] = []
 var _open := false
 var _swing := 0.0
@@ -61,6 +65,11 @@ static func wood_specification() -> Array[Dictionary]:
 	# Пол и потолок.
 	for cx in 3:
 		result.append({"kind":"plank","floor":true,"p":Vector3(-3.0 + cx * 3.0,0.06,0.0),"s":Vector3(2.96,0.12,6.9)})
+	# Низкий каменный цоколь делает сруб устойчивее на грунте.
+	result.append({"kind":"block_alt","p":Vector3(0,0.10,-HALF_Z),"s":Vector3(9.2,0.22,0.52),"collide":false})
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"block_alt","p":Vector3(side * 2.75,0.10,HALF_Z),"s":Vector3(3.65,0.22,0.52),"collide":false})
+		result.append({"kind":"block_alt","p":Vector3(side * HALF_X,0.10,0),"s":Vector3(0.52,0.22,7.45),"collide":false})
 	# Стены из брёвен: 7 венцов, передняя с проёмом двери.
 	for course in 7:
 		var y := 0.3 + course * 0.48
@@ -101,11 +110,34 @@ static func wood_specification() -> Array[Dictionary]:
 			"p":Vector3(side * 0.12,1.15,HALF_Z + 0.24),"s":Vector3(0.07,0.34,0.07)})
 		result.append({"kind":"iron","door_leaf":side,"collide":false,
 			"p":Vector3(side * 0.12,1.15,HALF_Z + 0.29),"s":Vector3(0.16,0.055,0.09)})
+		result.append({"kind":"door_ring","door_leaf":side,"collide":false,
+			"p":Vector3(side * 0.12,1.13,HALF_Z + 0.34),"r":Vector3(PI * 0.5,0,0),"s":Vector3.ONE})
 	# Косяки, притолока, порог и невысокая ступень без преграды для входа.
 	for side: float in [-1.0,1.0]:
 		result.append({"kind":"trim","p":Vector3(side * 0.91,1.25,HALF_Z + 0.25),"s":Vector3(0.16,2.48,0.18),"collide":false})
 	result.append({"kind":"trim","p":Vector3(0,2.49,HALF_Z + 0.25),"s":Vector3(2.0,0.18,0.2),"collide":false})
 	result.append({"kind":"trim","p":Vector3(0,0.09,HALF_Z + 0.43),"s":Vector3(2.0,0.16,0.62),"collide":false})
+	# Крыльцо: широкая ступень, две стойки, укосины и небольшой навес.
+	result.append({"kind":"plank","p":Vector3(0,0.13,HALF_Z + 0.75),"s":Vector3(3.2,0.18,1.36)})
+	result.append({"kind":"block_alt","p":Vector3(0,0.07,HALF_Z + 1.52),"s":Vector3(3.35,0.13,0.42)})
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"trim","p":Vector3(side * 1.42,1.58,HALF_Z + 1.24),"s":Vector3(0.20,3.00,0.20)})
+		result.append({"kind":"trim","p":Vector3(side * 1.18,2.76,HALF_Z + 1.24),
+			"r":Vector3(0,0,side * 0.55),"s":Vector3(0.14,0.68,0.16),"collide":false})
+		result.append({"kind":"iron","p":Vector3(side * 1.18,2.75,HALF_Z + 0.36),
+			"s":Vector3(0.10,0.12,0.57),"collide":false})
+		result.append({"kind":"lantern","p":Vector3(side * 1.18,2.50,HALF_Z + 0.58),
+			"s":Vector3(0.20,0.30,0.20),"collide":false})
+		for y: float in [2.30,2.69]:
+			result.append({"kind":"iron","p":Vector3(side * 1.18,y,HALF_Z + 0.58),
+				"s":Vector3(0.24,0.055,0.24),"collide":false})
+	result.append({"kind":"roof","porch":true,"p":Vector3(0,3.13,HALF_Z + 0.66),
+		"r":Vector3(0.13,0,0),"s":Vector3(3.50,0.16,1.62)})
+	for row in 3:
+		for column in 5:
+			result.append({"kind":"roof_shingle","porch":true,"p":Vector3(-1.38 + float(column) * 0.69,
+				3.28 - float(row) * 0.055,HALF_Z + 0.10 + float(row) * 0.53),
+				"r":Vector3(0.13,0,0),"s":Vector3(0.66,0.045,0.53),"collide":false})
 	# Стекло и переплёты в боковых окнах; ставни вынесены по краям проёма.
 	for side: float in [-1.0,1.0]:
 		result.append({"kind":"glass","p":Vector3(side * HALF_X,1.56,0.0),"s":Vector3(0.06,1.25,1.48)})
@@ -119,6 +151,18 @@ static func wood_specification() -> Array[Dictionary]:
 			result.append({"kind":"shutter","p":Vector3(side * (HALF_X + 0.16),1.56,leaf * 1.14),"s":Vector3(0.1,1.33,0.55),"collide":false})
 			for y: float in [1.08,2.04]:
 				result.append({"kind":"iron","p":Vector3(side * (HALF_X + 0.23),y,leaf * 1.14),"s":Vector3(0.055,0.065,0.5),"collide":false})
+		# Подоконный ящик с низкими округлыми кустиками и цветами.
+		result.append({"kind":"trim","p":Vector3(side * (HALF_X + 0.35),0.73,0),
+			"s":Vector3(0.52,0.24,1.95),"collide":false})
+		result.append({"kind":"hearth_dark","p":Vector3(side * (HALF_X + 0.35),0.88,0),
+			"s":Vector3(0.42,0.045,1.78),"collide":false})
+		for plant in 5:
+			var plant_z := -0.67 + float(plant) * 0.34
+			result.append({"kind":"leaf","p":Vector3(side * (HALF_X + 0.35),1.00,plant_z),
+				"s":Vector3(0.32,0.29,0.33),"collide":false})
+			if plant % 2 == 0:
+				result.append({"kind":"flower","p":Vector3(side * (HALF_X + 0.36),1.18,plant_z),
+					"s":Vector3(0.13,0.12,0.13),"collide":false})
 	# Угловые столбы.
 	for sx: float in [-1.0,1.0]:
 		for sz: float in [-1.0,1.0]:
@@ -141,8 +185,10 @@ static func wood_specification() -> Array[Dictionary]:
 			result.append({"kind":"trim","p":Vector3(0,3.63 + float(row) * 0.34,end_z),
 				"s":Vector3(7.9 - float(row) * 1.85,0.32,0.16),"collide":false})
 	# Труба.
-	for index in 3:
+	for index in 4:
 		result.append({"kind":"block","p":Vector3(-2.6,3.9 + index * 0.5,-2.4),"s":Vector3(0.7,0.48,0.7)})
+	result.append({"kind":"block_alt","p":Vector3(-2.6,5.86,-2.4),"s":Vector3(0.94,0.18,0.94),"collide":false})
+	result.append({"kind":"hearth_dark","p":Vector3(-2.6,5.97,-2.4),"s":Vector3(0.52,0.05,0.52),"collide":false})
 	# Интерьер: камин, лавки, факелы.
 	# Каменный портал: основание, столбы, перекладина, полка и устье.
 	result.append({"kind":"block","p":Vector3(-3.3,0.2,-HALF_Z + 0.45),"s":Vector3(2.3,0.4,0.72)})
@@ -182,7 +228,13 @@ static func stone_specification() -> Array[Dictionary]:
 	var keep: Array[Dictionary] = []
 	for piece: Dictionary in result:
 		var kind := str(piece.get("kind",""))
-		if kind in ["log","endgrain","endgrain_inner","roof"]: continue
+		if kind in ["log","endgrain","endgrain_inner"]: continue
+		if kind == "roof":
+			if bool(piece.get("porch",false)):
+				var stone_canopy:Dictionary = piece.duplicate()
+				stone_canopy.kind = "stone_roof"
+				keep.append(stone_canopy)
+			continue
 		if kind in ["roof_shingle","roof_trim"]:
 			var stone_detail:Dictionary = piece.duplicate()
 			stone_detail.kind = "stone_roof"
@@ -230,7 +282,7 @@ static func ghost_specification() -> Array[Dictionary]:
 
 
 static func footprint() -> Vector3:
-	return Vector3(HALF_X * 2.0 + 0.6,6.2,HALF_Z * 2.0 + 0.6)
+	return Vector3(HALF_X * 2.0 + 1.1,6.4,HALF_Z * 2.0 + 3.6)
 
 
 static func target_transform(piece: Dictionary) -> Transform3D:
@@ -263,7 +315,11 @@ func install(at: Transform3D) -> Dictionary:
 	_glass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_roof_detail_material = _material(Color("5a3c2c"),0.94)
 	_hearth_dark_material = _material(Color("231b17"),0.99)
-	for kind: String in ["log","endgrain","endgrain_inner","plank","roof","roof_shingle","roof_trim","block","block_alt","stone_roof","iron","ember","hearth_dark","door","shutter","window","glass","trim"]:
+	_leaf_material = _material(Color("667a4d"),0.97)
+	_flower_material = _material(Color("b36a55"),0.84)
+	_lantern_material = _material(Color("efbd73"),0.42,0.0,Color("ffb65c"),1.4)
+	_brass_material = _material(Color("ad8854"),0.45,0.55)
+	for kind: String in ["log","endgrain","endgrain_inner","plank","roof","roof_shingle","roof_trim","block","block_alt","stone_roof","iron","ember","hearth_dark","door","door_ring","shutter","window","glass","trim","leaf","flower","lantern"]:
 		_create_multimesh(kind,_mesh_for(kind))
 	_body = StaticBody3D.new(); _body.collision_layer = 1; _body.collision_mask = 1
 	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
@@ -280,7 +336,8 @@ func install(at: Transform3D) -> Dictionary:
 func _rebuild(specs: Array) -> void:
 	for child: Node in get_children():
 		if child is MultiMeshInstance3D: child.queue_free()
-	for shape in _shapes: shape.queue_free()
+	for shape in _shapes:
+		if is_instance_valid(shape): shape.queue_free()
 	_shapes.clear(); _piece_slots.clear(); _hp.clear(); _multimeshes.clear(); _openings.clear()
 	_pieces.clear()
 	for piece: Dictionary in specs:
@@ -344,6 +401,15 @@ func _mesh_for(kind: String) -> Mesh:
 		var ember := BoxMesh.new(); ember.size = Vector3.ONE; ember.material = _ember_material; return ember
 	if kind == "hearth_dark":
 		var mouth := BoxMesh.new(); mouth.size = Vector3.ONE; mouth.material = _hearth_dark_material; return mouth
+	if kind == "door_ring":
+		var ring := TorusMesh.new(); ring.inner_radius = 0.075; ring.outer_radius = 0.12
+		ring.rings = 8; ring.ring_segments = 8; ring.material = _brass_material; return ring
+	if kind in ["leaf","flower"]:
+		var crown := SphereMesh.new(); crown.radius = 0.5; crown.height = 1.0
+		crown.radial_segments = 7; crown.rings = 4
+		crown.material = _leaf_material if kind == "leaf" else _flower_material; return crown
+	if kind == "lantern":
+		var glow := BoxMesh.new(); glow.size = Vector3.ONE; glow.material = _lantern_material; return glow
 	var block := BoxMesh.new(); block.size = Vector3.ONE; block.material = _stone_material; return block
 
 
@@ -405,8 +471,13 @@ func _spawn_atmosphere() -> void:
 		torch_light.position = Vector3(x,2.7,-HALF_Z + 0.6); torch_light.light_color = Color(1.0,0.7,0.35)
 		torch_light.light_energy = 1.1; torch_light.omni_range = 4.5; torch_light.shadow_enabled = false
 		add_child(torch_light)
+	for side: float in [-1.0,1.0]:
+		var entry_light := OmniLight3D.new(); entry_light.name = "EntryLantern%s" % ["Left" if side < 0.0 else "Right"]
+		entry_light.position = Vector3(side * 1.18,2.50,HALF_Z + 0.65)
+		entry_light.light_color = Color(1.0,0.71,0.39); entry_light.light_energy = 0.65
+		entry_light.omni_range = 3.6; entry_light.shadow_enabled = false; add_child(entry_light)
 	var smoke := GPUParticles3D.new(); smoke.name = "HearthSmoke"
-	smoke.position = Vector3(-2.6,5.4,-2.4); smoke.amount = 16; smoke.lifetime = 3.0; smoke.emitting = true
+	smoke.position = Vector3(-2.6,6.08,-2.4); smoke.amount = 16; smoke.lifetime = 3.0; smoke.emitting = true
 	var smoke_process := ParticleProcessMaterial.new()
 	smoke_process.direction = Vector3(0.3,1,0); smoke_process.spread = 24.0
 	smoke_process.initial_velocity_min = 0.35; smoke_process.initial_velocity_max = 0.85

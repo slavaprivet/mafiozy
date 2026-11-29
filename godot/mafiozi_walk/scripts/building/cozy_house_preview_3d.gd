@@ -34,7 +34,7 @@ func _ready()->void:
 func _build_house(parent:Node3D)->void:
 	var specs:Array[Dictionary]=CozyHouse.wood_specification()
 	var grouped:={"log":[],"endgrain":[],"endgrain_inner":[],"plank":[],"roof":[],"roof_shingle":[],"roof_trim":[],
-		"block":[],"block_alt":[],"stone_roof":[],"iron":[],"ember":[],"hearth_dark":[],"door":[],"shutter":[],"glass":[],"trim":[]}
+		"block":[],"block_alt":[],"stone_roof":[],"iron":[],"ember":[],"hearth_dark":[],"door":[],"door_ring":[],"shutter":[],"glass":[],"trim":[],"leaf":[],"flower":[],"lantern":[]}
 	for piece:Dictionary in specs:
 		var kind := str(piece.get("kind","log"))
 		if kind == "caulk": continue
@@ -49,6 +49,9 @@ func _build_house(parent:Node3D)->void:
 	var stone:=_material(Color("8d8d86"),0.96); var stone_alt:=_material(Color("7f7f79"),0.96)
 	var iron:=_material(Color("5a5f66"),0.55,0.35); var ember:=_material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
 	var hearth_dark:=_material(Color("231b17"),0.99)
+	var leaf:=_material(Color("667a4d"),0.97); var flower:=_material(Color("b36a55"),0.84)
+	var lantern:=_material(Color("efbd73"),0.42,0.0,Color("ffb65c"),1.4)
+	var brass:=_material(Color("ad8854"),0.45,0.55)
 	for kind:String in grouped:
 		var material:StandardMaterial3D=wood
 		if kind=="endgrain": material=endgrain
@@ -63,9 +66,19 @@ func _build_house(parent:Node3D)->void:
 		elif kind=="hearth_dark": material=hearth_dark
 		elif kind in ["door","shutter"]: material=door
 		elif kind=="glass": material=glass
+		elif kind=="leaf": material=leaf
+		elif kind=="flower": material=flower
+		elif kind=="lantern": material=lantern
+		elif kind=="door_ring": material=brass
 		var mesh:Mesh
 		if kind in ["log","endgrain","endgrain_inner"]:
 			var log:=CylinderMesh.new(); log.height=1.0; log.top_radius=0.5; log.bottom_radius=0.5; log.radial_segments=10; log.material=material; mesh=log
+		elif kind == "door_ring":
+			var ring:=TorusMesh.new(); ring.inner_radius=0.075; ring.outer_radius=0.12
+			ring.rings=8; ring.ring_segments=8; ring.material=material; mesh=ring
+		elif kind in ["leaf","flower"]:
+			var crown:=SphereMesh.new(); crown.radius=0.5; crown.height=1.0
+			crown.radial_segments=7; crown.rings=4; crown.material=material; mesh=crown
 		else:
 			var box:=BoxMesh.new(); box.size=Vector3.ONE; box.material=material; mesh=box
 		var transforms:Array=grouped[kind]; var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D
