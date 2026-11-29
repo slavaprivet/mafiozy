@@ -367,7 +367,10 @@ func _nearest_upgradable() -> Node3D:
 	for node: Node in get_tree().get_nodes_in_group("player_build_upgradable"):
 		if not is_instance_valid(node): continue
 		if bool(node.call("is_upgraded")): continue
-		var distance: float = (node as Node3D).global_position.distance_to(player.global_position)
+		# Расстояние до края постройки, а не до центра: у большого дома центр
+		# далеко, и раньше он вообще не попадал в выделение.
+		var half_width: float = float(node.get_meta("snap_width",2.6)) * 0.5
+		var distance: float = maxf(0.0,(node as Node3D).global_position.distance_to(player.global_position) - half_width)
 		if distance < best: best = distance; nearest = node as Node3D
 	return nearest
 
