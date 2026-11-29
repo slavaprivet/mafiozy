@@ -444,6 +444,14 @@ func _build_upgrade_menu() -> void:
 	var hint := Label.new(); hint.text = "Esc — закрыть"; hint.add_theme_font_size_override("font_size",10); hint.add_theme_color_override("font_color",Color("8a7658")); column.add_child(hint)
 
 
+func _make_material_arrow(caption: String, step: int) -> Button:
+	var arrow := Button.new(); arrow.text = caption
+	arrow.custom_minimum_size = Vector2(30,30); arrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	arrow.add_theme_font_size_override("font_size",12); arrow.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_style_menu_button(arrow); arrow.pressed.connect(_cycle_material.bind(step))
+	return arrow
+
+
 func _style_menu_button(button: Button) -> void:
 	var normal := StyleBoxFlat.new(); normal.bg_color = Color("f6e9cb"); normal.border_color = Color("c2a273"); normal.set_border_width_all(1); normal.set_corner_radius_all(6)
 	var hover := normal.duplicate(); hover.bg_color = Color("fcf3dc"); hover.border_color = Color("b07f36"); hover.set_border_width_all(2)
@@ -766,15 +774,11 @@ func _build_selector() -> void:
 	var material_row:=HBoxContainer.new(); material_row.add_theme_constant_override("separation",6); info.add_child(material_row)
 	_material_row=material_row
 	var material_caption:=Label.new(); material_caption.text="СТРОИТЬ ИЗ:"; material_caption.add_theme_font_size_override("font_size",11); material_caption.add_theme_color_override("font_color",Color("7a6446")); material_caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; material_caption.size_flags_vertical=Control.SIZE_SHRINK_CENTER; material_row.add_child(material_caption)
-	_material_previous=Button.new(); _material_previous.text="◀"; _material_previous.custom_minimum_size=Vector2(34,28); _material_previous.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	_material_previous.add_theme_font_size_override("font_size",11); _material_previous.alignment=HORIZONTAL_ALIGNMENT_CENTER
-	_style_menu_button(_material_previous); _material_previous.pressed.connect(_cycle_material.bind(-1)); material_row.add_child(_material_previous)
+	_material_previous=_make_material_arrow("◀",-1); material_row.add_child(_material_previous)
 	_material_label=Label.new(); _material_label.custom_minimum_size=Vector2(126,28); _material_label.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	_material_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _material_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	_material_label.add_theme_font_size_override("font_size",13); _material_label.add_theme_color_override("font_color",Color("3a2c1c")); material_row.add_child(_material_label)
-	_material_next=Button.new(); _material_next.text="▶"; _material_next.custom_minimum_size=Vector2(34,28); _material_next.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	_material_next.add_theme_font_size_override("font_size",11); _material_next.alignment=HORIZONTAL_ALIGNMENT_CENTER
-	_style_menu_button(_material_next); _material_next.pressed.connect(_cycle_material.bind(1)); material_row.add_child(_material_next)
+	_material_next=_make_material_arrow("▶",1); material_row.add_child(_material_next)
 	_carousel_counter=Label.new(); _carousel_counter.name="CarouselCounter"; _carousel_counter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; _carousel_counter.add_theme_font_size_override("font_size",12); _carousel_counter.add_theme_color_override("font_color",Color("7a6446")); column.add_child(_carousel_counter)
 	var resource_row:=PanelContainer.new(); resource_row.custom_minimum_size=Vector2(0,45); var row_style:=StyleBoxFlat.new(); row_style.bg_color=Color("ddc9a1"); row_style.set_corner_radius_all(6); row_style.content_margin_left=12; row_style.content_margin_right=12; resource_row.add_theme_stylebox_override("panel",row_style); column.add_child(resource_row)
 	_owned_label=Label.new(); _owned_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER; _owned_label.add_theme_font_size_override("font_size",14); resource_row.add_child(_owned_label)
