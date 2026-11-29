@@ -28,7 +28,7 @@ const BUILDING_CATALOG := [
 		"id":"wood_hut", "title":"КИБИТКА",
 		"description":"Готовая кибитка в 3D\nБревенчатые стены\nДверной проём · 2 окна",
 		"resource":"wood", "cost":HUT_COST, "preview":"wood_hut", "ready":true,
-		"footprint":Vector3(5.0,3.6,4.2)
+		"footprint":Vector3(5.4,4.1,6.2)
 	},
 	{
 		"id":"wood_fence", "title":"ЗАБОР",

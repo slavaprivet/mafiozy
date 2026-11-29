@@ -31,16 +31,23 @@ func _ready()->void:
 	camera.look_at(Vector3(0,1.75,0)); camera.current=true
 
 func _build_hut(parent:Node3D)->void:
-	var specs:Array[Dictionary]=WoodHut.specification(); var grouped:={"log":[],"plank":[],"roof":[]}
+	var specs:Array[Dictionary]=WoodHut.specification(); var grouped:={"log":[],"plank":[],"roof":[],"stone":[],"interior":[]}
 	for piece:Dictionary in specs: grouped[str(piece.get("kind","log"))].append(WoodHut.target_transform(piece))
 	var wood:=_material(Color("8a5732"),0.9); var plank:=_material(Color("a56b3e"),0.84); var roof:=_material(Color("5c3b2c"),0.92)
+	var stone:=_material(Color("8d8a7e"),0.96); var interior:=_material(Color("4f362b"),0.94)
 	var log_mesh:=CylinderMesh.new(); log_mesh.height=1.0; log_mesh.top_radius=0.5; log_mesh.bottom_radius=0.5; log_mesh.radial_segments=10; log_mesh.material=wood
-	for kind:String in ["log","plank","roof"]:
+	for kind:String in grouped:
 		var mesh:Mesh=log_mesh
 		if kind!="log":
-			var box:=BoxMesh.new(); box.size=Vector3.ONE; box.material=roof if kind=="roof" else plank; mesh=box
-		var transforms:Array=grouped[kind]; var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D; mm.mesh=mesh; mm.instance_count=transforms.size()
-		for i in transforms.size(): mm.set_instance_transform(i,transforms[i])
+			var box:=BoxMesh.new(); box.size=Vector3.ONE
+			box.material=roof if kind=="roof" else stone if kind=="stone" else interior if kind=="interior" else plank
+			mesh=box
+		var transforms:Array=grouped[kind]; var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.use_colors=true; mm.mesh=mesh; mm.instance_count=transforms.size()
+		for i in transforms.size():
+			mm.set_instance_transform(i,transforms[i])
+			var tone:=0.90+float((i*17+3)%9)*0.02 if kind in ["log","plank","roof"] else 1.0
+			mm.set_instance_color(i,Color(tone,tone*0.98,tone*0.95))
 		var batch:=MultiMeshInstance3D.new(); batch.name=kind.capitalize()+"Preview"; batch.multimesh=mm; parent.add_child(batch)
 
 func _material(color:Color,roughness:float)->StandardMaterial3D:

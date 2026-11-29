@@ -18,6 +18,8 @@ var _collapse_clock := 0.0
 var _wood_material: StandardMaterial3D
 var _plank_material: StandardMaterial3D
 var _roof_material: StandardMaterial3D
+var _stone_material: StandardMaterial3D
+var _interior_material: StandardMaterial3D
 var _upgraded := false
 
 static func specification() -> Array[Dictionary]:
@@ -53,6 +55,24 @@ static func specification() -> Array[Dictionary]:
 	# Floor planks keep the interior from reading as an empty shell.
 	for strip in range(6):
 		result.append({"kind":"plank","p":Vector3(-2.0+strip*0.8,0.035,0.18),"s":Vector3(0.72,0.05,3.25),"collision":false})
+	# Low porch, a readable threshold and a protected entrance.
+	for strip in 4:
+		result.append({"kind":"plank","p":Vector3(-0.75+strip*0.5,0.08,-2.42),
+			"s":Vector3(0.47,0.12,0.82),"collision":false})
+	result.append({"kind":"plank","p":Vector3(0,0.10,-2.88),"s":Vector3(2.15,0.16,0.22),"collision":false})
+	for side: float in [-1.0,1.0]:
+		for leaf: float in [-1.0,1.0]:
+			result.append({"kind":"plank","p":Vector3(side*2.43,1.35,leaf*1.11),
+				"s":Vector3(0.13,1.10,0.45),"collision":false})
+			for y in [0.99,1.72]:
+				result.append({"kind":"plank","p":Vector3(side*2.53,y,leaf*1.11),
+					"s":Vector3(0.055,0.08,0.40),"collision":false})
+	# Slightly recessed inner wall makes the entrance read as a passage from afar.
+	result.append({"kind":"interior","p":Vector3(0,1.24,1.78),
+		"s":Vector3(2.28,2.36,0.08),"collision":false})
+	for index in 4:
+		result.append({"kind":"plank","p":Vector3(-0.78+float(index)*0.52,0.72,1.72),
+			"s":Vector3(0.045,0.18,0.10),"collision":false})
 	# Filled log gables make the silhouette read as a house, not an open frame.
 	for z in [-2.0,2.0]:
 		result.append({"kind":"log","axis":"x","p":Vector3(0.0,2.97,z),"s":Vector3(3.55,0.4,0.4)})
@@ -63,6 +83,15 @@ static func specification() -> Array[Dictionary]:
 			var z := -2.35 + strip * 0.52
 			result.append({"kind":"roof","p":Vector3(side*1.25,3.13,z),"s":Vector3(2.95,0.18,0.5),"r":Vector3(0.0,0.0,-side*0.45)})
 	result.append({"kind":"log","axis":"z","p":Vector3(0.0,3.78,0.0),"s":Vector3(0.3,0.3,5.15)})
+	# Fascia follows the roof edge without loose hanging braces.
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"plank","p":Vector3(side*2.47,2.42,0),"s":Vector3(0.16,0.22,5.15),"collision":false})
+	# Short stone chimney behind the ridge gives the hut a finished silhouette.
+	for index in 3:
+		result.append({"kind":"stone","p":Vector3(-1.38,3.64+float(index)*0.42,1.28),
+			"s":Vector3(0.56,0.40,0.56),"collision":false})
+	result.append({"kind":"stone","p":Vector3(-1.38,4.92,1.28),
+		"s":Vector3(0.73,0.14,0.73),"collision":false})
 	return result
 
 ## Каменная версия: стены-кладка (каждое бревно делится на два блока со швом
@@ -99,19 +128,27 @@ func install(at: Transform3D) -> Dictionary:
 	_wood_material = _material(Color("8a5732"),0.9)
 	_plank_material = _material(Color("a56b3e"),0.84)
 	_roof_material = _material(Color("5c3b2c"),0.92)
+	_stone_material = _material(Color("8d8a7e"),0.96)
+	_interior_material = _material(Color("4f362b"),0.94)
 	_create_multimesh("log",_log_mesh()); _create_multimesh("plank",_plank_mesh(_plank_material)); _create_multimesh("roof",_plank_mesh(_roof_material))
+	_create_multimesh("stone",_plank_mesh(_stone_material)); _create_multimesh("interior",_plank_mesh(_interior_material))
 	_body = StaticBody3D.new(); _body.collision_layer=1; _body.collision_mask=1
 	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
 	add_to_group("player_wood_hut_destructible")
 	add_to_group("player_build_upgradable")
-	var counts := {"log":0,"plank":0,"roof":0}
+	var counts := {"log":0,"plank":0,"roof":0,"stone":0,"interior":0}
 	for i in _pieces.size():
 		var piece:=_pieces[i]; var kind:=str(piece.get("kind","log")); var slot:=int(counts[kind]); counts[kind]=slot+1
 		_piece_slots.append({"kind":kind,"slot":slot}); _hp[i]=LOG_HP
 		var shape:=CollisionShape3D.new(); var box:=BoxShape3D.new(); box.size=piece.s
 		shape.shape=box; shape.transform=_shape_transform(piece); shape.disabled=true
 		_body.add_child(shape); _shapes.append(shape)
-	for kind:String in ["log","plank","roof"]: (_multimeshes[kind] as MultiMesh).instance_count=int(counts[kind])
+	for kind:String in counts:
+		var mm := _multimeshes[kind] as MultiMesh
+		mm.instance_count = int(counts[kind])
+		for slot in mm.instance_count:
+			var tone := 0.90 + float((slot*17+3)%9)*0.02 if kind in ["log","plank","roof"] else 1.0
+			mm.set_instance_color(slot,Color(tone,tone*0.98,tone*0.95))
 	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
 	set_physics_process(true)
 	return {"ok":true,"pieces":_pieces.size(),"build_seconds":BUILD_SECONDS}
@@ -127,12 +164,12 @@ func _plank_mesh(material:Material)->BoxMesh:
 	var mesh:=BoxMesh.new(); mesh.size=Vector3.ONE; mesh.material=material; return mesh
 
 func _create_multimesh(kind:String,mesh:Mesh)->void:
-	var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D; mm.mesh=mesh
+	var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D; mm.use_colors=true; mm.mesh=mesh
 	var visual:=MultiMeshInstance3D.new(); visual.name=kind.capitalize()+"Batch"; visual.multimesh=mm
 	_multimeshes[kind]=mm; add_child(visual)
 
 static func target_transform(piece:Dictionary)->Transform3D:
-	if str(piece.get("kind","log")) in ["plank","roof"]:
+	if str(piece.get("kind","log")) in ["plank","roof","stone","interior"]:
 		return Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)).scaled_local(piece.s),piece.p)
 	var axis:=str(piece.get("axis","x")); var rotation:=Vector3.ZERO; var scale:Vector3=piece.s
 	if axis=="x": rotation.z=PI*0.5; scale=Vector3(piece.s.y,piece.s.x,piece.s.z)
@@ -280,6 +317,8 @@ func _break_piece(index:int,world_point:Vector3,force:float=2.0,direction:Vector
 	var mesh_instance:=MeshInstance3D.new(); var kind:=str(piece.get("kind","log"))
 	if kind=="log": mesh_instance.mesh=_log_mesh()
 	elif kind=="roof": mesh_instance.mesh=_plank_mesh(_roof_material)
+	elif kind=="stone": mesh_instance.mesh=_plank_mesh(_stone_material)
+	elif kind=="interior": mesh_instance.mesh=_plank_mesh(_interior_material)
 	else: mesh_instance.mesh=_plank_mesh(_plank_material)
 	mesh_instance.transform=Transform3D(_target_transform(piece).basis,Vector3.ZERO); debris.add_child(mesh_instance)
 	get_parent().add_child(debris); debris.global_transform=Transform3D(Basis.from_euler(piece.get("r",Vector3.ZERO)),to_global(piece.p))
@@ -313,8 +352,9 @@ func _apply_stone() -> void:
 	_shapes.clear(); _piece_slots.clear(); _multimeshes.clear(); _hp.clear()
 	_pieces = stone_specification(); _hp.resize(_pieces.size())
 	var materials := {"log":_material(Color("8d8d86"),0.96),
-		"plank":_material(Color("9a6034"),0.86),"roof":_material(Color("6b4a32"),0.9)}
-	var counts := {"log":0,"plank":0,"roof":0}
+		"plank":_material(Color("9a6034"),0.86),"roof":_material(Color("6b4a32"),0.9),
+		"stone":_stone_material,"interior":_interior_material}
+	var counts := {"log":0,"plank":0,"roof":0,"stone":0,"interior":0}
 	for i in _pieces.size():
 		var piece := _pieces[i]; var kind := str(piece.get("kind","log"))
 		_piece_slots.append({"kind":kind,"slot":counts[kind]}); counts[kind] = int(counts[kind]) + 1
@@ -322,8 +362,8 @@ func _apply_stone() -> void:
 		var shape := CollisionShape3D.new(); var box := BoxShape3D.new(); box.size = piece.s
 		shape.shape = box; shape.transform = _shape_transform(piece); shape.disabled = true
 		_body.add_child(shape); _shapes.append(shape)
-	for kind: String in ["log","plank","roof"]:
-		var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	for kind: String in counts:
+		var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D; multimesh.use_colors = true
 		multimesh.mesh = _block_mesh(materials[kind]); multimesh.instance_count = int(counts[kind])
 		_multimeshes[kind] = multimesh
 		var visual := MultiMeshInstance3D.new(); visual.name = kind.capitalize() + "Batch"; visual.multimesh = multimesh; add_child(visual)

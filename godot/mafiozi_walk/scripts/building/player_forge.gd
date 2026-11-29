@@ -48,6 +48,8 @@ var _stone_material: StandardMaterial3D
 var _stone_alt_material: StandardMaterial3D
 var _iron_material: StandardMaterial3D
 var _ember_material: StandardMaterial3D
+var _wood_material: StandardMaterial3D
+var _soot_material: StandardMaterial3D
 var _inventory: Node
 var _weapons: Node
 var _player: Node3D
@@ -142,6 +144,21 @@ static func specification() -> Array[Dictionary]:
 	# Крыша из двух плит, скаты лежат на поясе кладки.
 	for side: float in [-1.0,1.0]:
 		result.append({"kind":"roof","p":Vector3(side * 1.55,4.3,0.0),"r":Vector3(0.0,0.0,-side * 0.30),"s":Vector3(3.6,0.22,5.8)})
+		for row in 5:
+			var edge_x := 0.28+float(row)*0.62
+			var roof_y := 4.30 + (1.55-edge_x)*0.309 + 0.10
+			for column in 6:
+				var tile_z := -2.27+float(column)*0.91
+				if side < 0.0 and row >= 2 and column == 0: continue
+				result.append({"kind":"roof","floor":true,
+					"p":Vector3(side*edge_x,roof_y,tile_z),"r":Vector3(0,0,-side*0.30),
+					"s":Vector3(0.60,0.055,0.85)})
+		result.append({"kind":"wood","floor":true,"p":Vector3(side*3.27,3.85,0),
+			"s":Vector3(0.13,0.17,5.95)})
+	result.append({"kind":"wood","floor":true,"p":Vector3(0,4.93,0),"s":Vector3(0.23,0.18,5.9)})
+	for row in 3:
+		result.append({"kind":"wood","floor":true,"p":Vector3(0,4.01+float(row)*0.24,2.50),
+			"s":Vector3(4.8-float(row)*1.45,0.20,0.13)})
 	# Труба с железным кожухом, выходит над скатом.
 	for index in 3:
 		result.append({"kind":"block","p":Vector3(-2.1,4.4 + index * 0.5,-1.9),"s":Vector3(0.62,0.46,0.62)})
@@ -149,13 +166,38 @@ static func specification() -> Array[Dictionary]:
 	# Пламенная печь у задней стены: корпус, козырёк и устье.
 	result.append({"kind":"block","p":Vector3(-1.9,0.95,-1.75),"s":Vector3(1.7,1.7,1.1)})
 	result.append({"kind":"block","p":Vector3(-1.9,1.9,-1.75),"s":Vector3(1.9,0.26,1.2)})
-	result.append({"kind":"ember","p":Vector3(-1.9,1.02,-1.18),"s":Vector3(0.95,0.8,0.12)})
+	result.append({"kind":"soot","floor":true,"p":Vector3(-1.9,1.04,-1.13),"s":Vector3(1.02,0.94,0.13)})
+	result.append({"kind":"ember","floor":true,"p":Vector3(-1.9,0.72,-1.02),"s":Vector3(0.82,0.20,0.15)})
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"block_alt","floor":true,"p":Vector3(-1.9+side*0.65,1.10,-1.05),
+			"s":Vector3(0.28,1.18,0.28)})
+		result.append({"kind":"iron","floor":true,"p":Vector3(-1.9+side*0.49,1.04,-0.96),
+			"s":Vector3(0.045,0.82,0.08)})
+	result.append({"kind":"block_alt","floor":true,"p":Vector3(-1.9,1.70,-1.05),"s":Vector3(1.58,0.25,0.34)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(-1.9,2.09,-1.02),"s":Vector3(1.80,0.10,0.78)})
+	result.append({"kind":"soot","floor":true,"p":Vector3(-1.9,2.01,-1.03),"s":Vector3(1.42,0.055,0.62)})
+	for index in 5:
+		var coal_x := -2.24 + float(index)*0.17
+		result.append({"kind":"soot","floor":true,"p":Vector3(coal_x,0.79,-0.94),
+			"s":Vector3(0.14,0.14,0.17)})
+		if index % 2 == 0:
+			result.append({"kind":"ember","floor":true,"p":Vector3(coal_x,0.85,-0.86),
+				"s":Vector3(0.09,0.08,0.10)})
 	# Кузнечный стол справа: четыре ножки и столешница. Без коллизий, чтобы
 	# к столу можно было подойти с любой стороны, а не обходить его.
 	for sx: float in [-1.0,1.0]:
 		for sz: float in [-1.0,1.0]:
-			result.append({"kind":"roof","floor":true,"p":Vector3(1.9 + sx * 0.55,0.48,0.9 + sz * 0.38),"s":Vector3(0.12,1.0,0.12)})
-	result.append({"kind":"roof","floor":true,"p":Vector3(1.9,1.0,0.9),"s":Vector3(1.4,0.14,1.0)})
+			result.append({"kind":"wood","floor":true,"p":Vector3(1.9 + sx * 0.55,0.48,0.9 + sz * 0.38),"s":Vector3(0.16,0.92,0.16)})
+	for strip in 5:
+		result.append({"kind":"wood","floor":true,"p":Vector3(1.17+strip*0.37,1.00,0.9),
+			"s":Vector3(0.35,0.19,1.25)})
+	result.append({"kind":"wood","floor":true,"p":Vector3(1.9,0.33,0.9),"s":Vector3(1.52,0.10,0.95)})
+	for side: float in [-1.0,1.0]:
+		result.append({"kind":"wood","floor":true,"p":Vector3(1.9+side*0.56,0.59,0.9),
+			"s":Vector3(0.08,0.56,0.86)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(1.9,0.89,1.46),"s":Vector3(1.25,0.11,0.09)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(2.54,1.06,0.66),"s":Vector3(0.12,0.23,0.25)})
+	result.append({"kind":"iron","floor":true,"p":Vector3(2.36,1.13,0.66),"s":Vector3(0.29,0.08,0.24)})
 	# Наковальня на пне, бочка, куча угля и точильный круг.
 	# Наковальня: пень, ножка, рог и лицо — из нескольких деталей.
 	result.append({"kind":"block","floor":true,"p":Vector3(0.35,0.18,1.55),"s":Vector3(0.52,0.36,0.52)})
@@ -164,7 +206,7 @@ static func specification() -> Array[Dictionary]:
 	result.append({"kind":"iron","floor":true,"p":Vector3(0.35,0.7,1.55),"s":Vector3(0.74,0.1,0.34)})
 	result.append({"kind":"iron","floor":true,"p":Vector3(0.78,0.56,1.55),"s":Vector3(0.24,0.08,0.16)})
 	result.append({"kind":"iron","floor":true,"p":Vector3(0.06,0.58,1.55),"s":Vector3(0.14,0.06,0.22)})
-	result.append({"kind":"roof","p":Vector3(2.6,0.55,1.8),"s":Vector3(0.66,0.9,0.66)})
+	result.append({"kind":"wood","p":Vector3(2.6,0.55,1.8),"s":Vector3(0.66,0.9,0.66)})
 	result.append({"kind":"iron","p":Vector3(2.6,1.02,1.8),"s":Vector3(0.7,0.06,0.7)})
 	result.append({"kind":"block","p":Vector3(-2.6,0.25,1.75),"s":Vector3(1.0,0.3,0.9)})
 	result.append({"kind":"iron","p":Vector3(-2.5,0.52,1.85),"s":Vector3(0.44,0.1,0.32)})
@@ -197,13 +239,18 @@ func install(at: Transform3D) -> Dictionary:
 	_pieces = specification(); _hp.resize(_pieces.size())
 	_stone_material = _material(Color("8d8d86"),0.96)
 	_stone_alt_material = _material(Color("7f7f79"),0.96)
+	var slate_material := _material(Color("51565a"),0.96)
 	_iron_material = _material(Color("5a5f66"),0.55,0.35)
 	_ember_material = _material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
+	_wood_material = _material(Color("765036"),0.86)
+	_soot_material = _material(Color("211e1c"),0.97)
 	_create_multimesh("block",_box_mesh(_stone_material))
 	_create_multimesh("block_alt",_box_mesh(_stone_alt_material))
-	_create_multimesh("roof",_box_mesh(_stone_material))
+	_create_multimesh("roof",_box_mesh(slate_material))
 	_create_multimesh("iron",_box_mesh(_iron_material))
 	_create_multimesh("ember",_box_mesh(_ember_material))
+	_create_multimesh("wood",_box_mesh(_wood_material))
+	_create_multimesh("soot",_box_mesh(_soot_material))
 	_body = StaticBody3D.new(); _body.collision_layer = 1; _body.collision_mask = 1
 	_body.set_meta("construction_hut",true); _body.set_meta("construction_hut_owner",self); add_child(_body)
 	add_to_group("player_wood_hut_destructible")
@@ -211,7 +258,7 @@ func install(at: Transform3D) -> Dictionary:
 	add_to_group("player_build_upgradable")
 	add_to_group("player_forge")
 	set_meta("snap_width",6.6)
-	var counts := {"block":0,"block_alt":0,"roof":0,"iron":0,"ember":0}
+	var counts := {"block":0,"block_alt":0,"roof":0,"iron":0,"ember":0,"wood":0,"soot":0}
 	for i in _pieces.size():
 		var piece := _pieces[i]; var kind := str(piece.get("kind","block")); var slot := int(counts[kind]); counts[kind] = slot + 1
 		_piece_slots.append({"kind":kind,"slot":slot}); _hp[i] = 24.0
@@ -224,7 +271,12 @@ func install(at: Transform3D) -> Dictionary:
 		else:
 			shape.disabled = true
 			_body.add_child(shape); _shapes.append(shape)
-	for kind: String in ["block","block_alt","roof","iron","ember"]: (_multimeshes[kind] as MultiMesh).instance_count = int(counts[kind])
+	for kind: String in counts:
+		var mm := _multimeshes[kind] as MultiMesh
+		mm.instance_count = int(counts[kind])
+		for slot in mm.instance_count:
+			var tone := 0.91 + float((slot*13+5)%9)*0.018 if kind in ["roof","block","block_alt","wood"] else 1.0
+			mm.set_instance_color(slot,Color(tone,tone,tone))
 	for i in _pieces.size(): _set_piece_transform(i,_start_transform(i,_pieces[i]))
 	_spawn_fire()
 	set_physics_process(true)
@@ -234,20 +286,34 @@ func install(at: Transform3D) -> Dictionary:
 ## Живой горн: пламя и дым на устье печи.
 func _spawn_fire() -> void:
 	var fire := GPUParticles3D.new(); fire.name = "ForgeFire"
-	fire.position = Vector3(-1.9,0.92,-1.08); fire.amount = 26; fire.lifetime = 0.9; fire.emitting = true
+	fire.position = Vector3(-1.9,0.82,-0.94); fire.amount = 28; fire.lifetime = 0.72; fire.emitting = true
 	var fire_process := ParticleProcessMaterial.new()
-	fire_process.direction = Vector3(0,1,0); fire_process.spread = 14.0
-	fire_process.initial_velocity_min = 0.4; fire_process.initial_velocity_max = 1.1
-	fire_process.gravity = Vector3(0,0.6,0); fire_process.scale_min = 0.5; fire_process.scale_max = 1.1
-	var fire_quad := QuadMesh.new(); fire_quad.size = Vector2(0.4,0.55)
+	fire_process.direction = Vector3(0,1,0); fire_process.spread = 19.0
+	fire_process.initial_velocity_min = 0.55; fire_process.initial_velocity_max = 1.35
+	fire_process.gravity = Vector3(0,-0.25,0); fire_process.scale_min = 0.45; fire_process.scale_max = 1.0
+	var fire_quad := QuadMesh.new(); fire_quad.size = Vector2(0.28,0.61)
 	var fire_material := StandardMaterial3D.new()
 	fire_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	fire_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	fire_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	fire_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	fire_material.albedo_color = Color(1.0,0.55,0.15,0.85)
+	fire_material.albedo_color = Color.WHITE
+	fire_material.albedo_texture = _flame_texture()
 	fire_quad.material = fire_material
 	fire.process_material = fire_process; fire.draw_pass_1 = fire_quad; add_child(fire)
+	var sparks := GPUParticles3D.new(); sparks.name = "ForgeSparks"
+	sparks.position = Vector3(-1.9,0.92,-0.89); sparks.amount = 12; sparks.lifetime = 0.58; sparks.emitting = true
+	var spark_process := ParticleProcessMaterial.new()
+	spark_process.direction = Vector3(0,1,0); spark_process.spread = 38.0
+	spark_process.initial_velocity_min = 0.65; spark_process.initial_velocity_max = 1.55
+	spark_process.gravity = Vector3(0,-2.1,0); spark_process.scale_min = 0.4; spark_process.scale_max = 0.9
+	var spark_quad := QuadMesh.new(); spark_quad.size = Vector2(0.045,0.09)
+	var spark_material := StandardMaterial3D.new(); spark_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	spark_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	spark_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	spark_material.albedo_color = Color(1.0,0.76,0.30,0.9)
+	spark_material.emission_enabled = true; spark_material.emission = Color(1.0,0.32,0.05)
+	spark_quad.material = spark_material; sparks.process_material = spark_process; sparks.draw_pass_1 = spark_quad; add_child(sparks)
 	var smoke := GPUParticles3D.new(); smoke.name = "ForgeSmoke"
 	# Дым выходит из трубы на крыше, а не внутрь помещения.
 	smoke.position = Vector3(-2.1,5.95,-1.9); smoke.amount = 18; smoke.lifetime = 3.2; smoke.emitting = true
@@ -265,9 +331,24 @@ func _spawn_fire() -> void:
 	smoke.process_material = smoke_process; smoke.draw_pass_1 = smoke_quad; add_child(smoke)
 	# Тёплый свет от горна, чтобы внутри не было темно.
 	var glow := OmniLight3D.new(); glow.name = "ForgeGlow"
-	glow.position = Vector3(-1.9,1.5,-0.8); glow.light_color = Color(1.0,0.62,0.28)
-	glow.light_energy = 1.9; glow.omni_range = 7.5; glow.shadow_enabled = false
+	glow.position = Vector3(-1.9,1.23,-0.7); glow.light_color = Color(1.0,0.52,0.22)
+	glow.light_energy = 1.65; glow.omni_range = 6.3; glow.shadow_enabled = false
 	add_child(glow)
+
+
+func _flame_texture() -> Texture2D:
+	# One small generated texture shapes every billboard into a tapered flame.
+	var image := Image.create(32,64,false,Image.FORMAT_RGBA8)
+	for y in 64:
+		var down := float(y) / 63.0
+		var width := 0.06 + pow(down,0.78) * 0.40
+		var vertical := minf(1.0,down * 5.0) * minf(1.0,(1.0-down)*8.0)
+		for x in 32:
+			var across := absf((float(x)+0.5)/32.0 - 0.5)
+			var alpha := clampf((width-across)/0.09,0.0,1.0) * vertical
+			var warm := Color(1.0,lerpf(0.28,0.88,down),lerpf(0.05,0.37,down),alpha)
+			image.set_pixel(x,y,warm)
+	return ImageTexture.create_from_image(image)
 
 
 func _material(color: Color, roughness: float, metallic: float = 0.0, emission: Color = Color.BLACK, energy: float = 0.0) -> StandardMaterial3D:
@@ -280,12 +361,19 @@ func _box_mesh(material: Material) -> BoxMesh:
 	var mesh := BoxMesh.new(); mesh.size = Vector3.ONE; mesh.material = material; return mesh
 
 
-func _mesh_for(_kind: String) -> Mesh:
+func _mesh_for(kind: String) -> Mesh:
+	if kind == "wood": return _box_mesh(_wood_material)
+	if kind == "soot": return _box_mesh(_soot_material)
+	if kind == "iron": return _box_mesh(_iron_material)
+	if kind == "ember": return _box_mesh(_ember_material)
+	if kind == "block_alt": return _box_mesh(_stone_alt_material)
+	if kind == "roof": return _box_mesh(_material(Color("51565a"),0.96))
 	return _box_mesh(_stone_material)
 
 
 func _create_multimesh(kind: String, mesh: Mesh) -> void:
-	var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D; multimesh.mesh = mesh
+	var multimesh := MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true; multimesh.mesh = mesh
 	var visual := MultiMeshInstance3D.new(); visual.name = kind.capitalize() + "Batch"; visual.multimesh = multimesh
 	_multimeshes[kind] = multimesh; add_child(visual)
 
