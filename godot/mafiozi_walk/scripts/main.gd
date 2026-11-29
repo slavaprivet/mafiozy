@@ -1381,7 +1381,8 @@ func _current_door_action() -> Dictionary:
 		if not ground_pickup.is_empty(): return ground_pickup
 	var armor_equipment: Node = get_node_or_null("CastleArmorEquipment")
 	if is_instance_valid(armor_equipment):
-		var armor_id: String = armor_equipment.call("focused_item_id")
+		var armor_id: String = armor_equipment.call("nearby_dropped_item_id")
+		if armor_id.is_empty(): armor_id = armor_equipment.call("focused_item_id")
 		if not armor_id.is_empty():
 			var armor_ground: Node3D = armor_equipment.ground_items.get(armor_id)
 			if is_instance_valid(armor_ground):

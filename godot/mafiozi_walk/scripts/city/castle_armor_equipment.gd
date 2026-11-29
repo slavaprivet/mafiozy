@@ -420,6 +420,22 @@ func focused_item_id() -> String:
 			best = id; best_t = aim_error
 	return best
 
+## Loose armor at the player's feet can be picked up without aiming the
+## third-person camera at a very small target below the reticle.
+func nearby_dropped_item_id() -> String:
+	if not _usable() or _menu_open: return ""
+	var best := ""
+	var distance := 1.7
+	for id: String in ground_items:
+		var holder: Node3D = ground_items[id]
+		if not is_instance_valid(holder) or bool(holder.get_meta("display", true)): continue
+		var delta: Vector3 = holder.global_position - player.global_position
+		var horizontal := Vector2(delta.x, delta.z).length()
+		if absf(delta.y) < 1.5 and horizontal < distance:
+			best = id
+			distance = horizontal
+	return best
+
 func interact() -> bool:
 	var id := focused_item_id()
 	if id.is_empty(): return false

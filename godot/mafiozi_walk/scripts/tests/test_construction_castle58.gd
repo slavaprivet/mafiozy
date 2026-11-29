@@ -505,10 +505,19 @@ func run()->void:
 	check(equipment.ground_items.has("heavy_legs_forged"),"stowed greaves can be dropped")
 	check(not armor_ui._owned_armor.has("armor_pants"),"stowed greaves leave Q")
 	weapons.set_menu(false)
-	check(bool(equipment.equip_ground("heavy_head_forged").get("ok",false)),"dropped helmet can be recovered")
+	var armor_prompt:Dictionary=scene._current_door_action()
+	check(str(armor_prompt.get("owner",""))=="armor_pickup" and str(armor_prompt.get("key",""))=="E","dropped armor offers E even beside the forge")
+	var armor_e:=InputEventKey.new(); armor_e.pressed=true; armor_e.physical_keycode=KEY_E; armor_e.keycode=KEY_E
+	scene._unhandled_input(armor_e)
+	check(not equipment.ground_items.has(str(armor_prompt.get("item_id",""))),"E removes the selected armor piece from the ground")
+	# Two pieces lie nearby; the second one must also be independently recoverable.
+	armor_prompt=scene._current_door_action()
+	check(str(armor_prompt.get("owner",""))=="armor_pickup","second dropped armor still offers E")
+	scene._unhandled_input(armor_e)
+	check(not equipment.ground_items.has("heavy_head_forged") and not equipment.ground_items.has("heavy_legs_forged"),"E recovers helmet and greaves one by one")
 	weapons.set_menu(true)
 	armor_ui._refresh_armor()
-	check(armor_ui._owned_armor.has("armor_helm"),"recovered helmet returns to Q")
+	check(armor_ui._owned_armor.has("armor_helm") and armor_ui._owned_armor.has("armor_pants"),"recovered armor returns to Q")
 	var storage:Node=weapons.castle_storage_owner
 	check(is_instance_valid(storage),"castle weapon storage available")
 	storage._carried["mace"] = true
