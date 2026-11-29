@@ -29,6 +29,7 @@ var _stone_material: StandardMaterial3D
 var _stone_alt_material: StandardMaterial3D
 var _iron_material: StandardMaterial3D
 var _ember_material: StandardMaterial3D
+var _caulk_material: StandardMaterial3D
 var _openings: Array[Dictionary] = []
 var _open := false
 var _swing := 0.0
@@ -42,22 +43,32 @@ static func wood_specification() -> Array[Dictionary]:
 	# Стены из брёвен: 7 венцов, передняя с проёмом двери.
 	for course in 7:
 		var y := 0.3 + course * 0.48
-		result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,-HALF_Z),"s":Vector3(HALF_X * 2.0,0.44,0.34)})
-		# Передняя стена с проёмом двери 1.75 м.
-		result.append({"kind":"log","axis":"x","p":Vector3(-2.65,y,HALF_Z),"s":Vector3(3.7,0.44,0.34)})
-		result.append({"kind":"log","axis":"x","p":Vector3(2.65,y,HALF_Z),"s":Vector3(3.7,0.44,0.34)})
+		# Перевязка сруба: чётные венцы выпускают концы по X, нечётные по Z.
+		var crossed := course % 2 == 1
+		var x_length := HALF_X * 2.0 + (0.55 if crossed else 0.0)
+		var z_length := HALF_Z * 2.0 + (0.0 if crossed else 0.55)
+		result.append({"kind":"log","axis":"x","p":Vector3(0.0,y,-HALF_Z),"s":Vector3(x_length,0.44,0.34)})
+		result.append({"kind":"log","axis":"x","p":Vector3(-2.65,y,HALF_Z),"s":Vector3(3.7 + (0.15 if crossed else 0.0),0.44,0.34)})
+		result.append({"kind":"log","axis":"x","p":Vector3(2.65,y,HALF_Z),"s":Vector3(3.7 + (0.15 if crossed else 0.0),0.44,0.34)})
+		# Конопатка: светлая полоса по верху венца.
+		result.append({"kind":"caulk","p":Vector3(0.0,y + 0.24,-HALF_Z),"s":Vector3(x_length - 0.3,0.05,0.36)})
 		for side: float in [-1.0,1.0]:
 			# Боковая стена: в поясе 0.8..2.3 м окно 1.4 м.
 			if y > 0.8 and y < 2.3:
-				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,-2.3),"s":Vector3(0.34,0.44,2.6)})
-				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,2.3),"s":Vector3(0.34,0.44,2.6)})
+				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,-2.3),"s":Vector3(0.34,0.44,2.6 + (0.2 if not crossed else 0.0))})
+				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,2.3),"s":Vector3(0.34,0.44,2.6 + (0.2 if not crossed else 0.0))})
 			else:
-				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,0.0),"s":Vector3(0.34,0.44,HALF_Z * 2.0)})
+				result.append({"kind":"log","axis":"z","p":Vector3(side * HALF_X,y,0.0),"s":Vector3(0.34,0.44,z_length)})
+			result.append({"kind":"caulk","p":Vector3(side * HALF_X,y + 0.24,0.0),"s":Vector3(0.36,0.05,z_length - 0.3)})
 	# Дверь: две створки на петлях у косяков.
 	for side: float in [-1.0,1.0]:
-		result.append({"kind":"door","p":Vector3(side * 0.44,1.2,HALF_Z),"s":Vector3(0.86,2.3,0.14)})
-		# Кованые ручки-скобы на створках.
-		result.append({"kind":"door","p":Vector3(side * 0.1,1.15,HALF_Z + 0.1),"s":Vector3(0.09,0.44,0.09)})
+		# Створка из трёх досок, двух поясов, раскоса и кованой ручки.
+		for index in 3:
+			result.append({"kind":"door","p":Vector3(side * (0.16 + float(index) * 0.28),1.2,HALF_Z),"s":Vector3(0.26,2.3,0.12)})
+		result.append({"kind":"door","p":Vector3(side * 0.44,0.5,HALF_Z + 0.08),"s":Vector3(0.82,0.18,0.08)})
+		result.append({"kind":"door","p":Vector3(side * 0.44,1.95,HALF_Z + 0.08),"s":Vector3(0.82,0.18,0.08)})
+		result.append({"kind":"door","p":Vector3(side * 0.44,1.2,HALF_Z + 0.09),"r":Vector3(0.0,0.0,side * 0.9),"s":Vector3(1.0,0.14,0.06)})
+		result.append({"kind":"door","p":Vector3(side * 0.1,1.15,HALF_Z + 0.12),"s":Vector3(0.09,0.44,0.09)})
 	# Окна: рама и две деревянные ставни на каждом.
 	for side: float in [-1.0,1.0]:
 		result.append({"kind":"window","p":Vector3(side * HALF_X,1.55,0.0),"s":Vector3(0.12,1.3,1.4)})
@@ -75,9 +86,13 @@ static func wood_specification() -> Array[Dictionary]:
 	for index in 3:
 		result.append({"kind":"block","p":Vector3(-2.6,3.9 + index * 0.5,-2.4),"s":Vector3(0.7,0.48,0.7)})
 	# Интерьер: камин, лавки, факелы.
-	result.append({"kind":"block","p":Vector3(-3.3,1.0,-HALF_Z + 0.4),"s":Vector3(1.9,2.0,0.5)})
-	result.append({"kind":"block","p":Vector3(-3.3,2.1,-HALF_Z + 0.4),"s":Vector3(2.1,0.2,0.6)})
-	result.append({"kind":"ember","p":Vector3(-3.3,1.05,-HALF_Z + 0.62),"s":Vector3(1.1,0.9,0.12)})
+	# Каменный портал: основание, столбы, перекладина, полка и устье.
+	result.append({"kind":"block","p":Vector3(-3.3,0.2,-HALF_Z + 0.45),"s":Vector3(2.3,0.4,0.72)})
+	for stove_side: float in [-1.0,1.0]:
+		result.append({"kind":"block","p":Vector3(-3.3 + stove_side * 0.8,1.05,-HALF_Z + 0.45),"s":Vector3(0.55,1.7,0.72)})
+	result.append({"kind":"block","p":Vector3(-3.3,2.05,-HALF_Z + 0.45),"s":Vector3(2.3,0.35,0.76)})
+	result.append({"kind":"block","p":Vector3(-3.3,2.32,-HALF_Z + 0.55),"s":Vector3(2.6,0.14,0.92)})
+	result.append({"kind":"ember","p":Vector3(-3.3,0.9,-HALF_Z + 0.66),"s":Vector3(1.0,1.65,0.1)})
 	for index in 3:
 		result.append({"kind":"plank","p":Vector3(-1.2 + index * 1.4,0.55,1.4),"s":Vector3(1.1,0.12,0.5)})
 	for index in 4:
@@ -149,6 +164,7 @@ func install(at: Transform3D) -> Dictionary:
 	_stone_alt_material = _material(Color("7f7f79"),0.96)
 	_iron_material = _material(Color("5a5f66"),0.55,0.35)
 	_ember_material = _material(Color("d2691e"),0.7,0.0,Color("ff9a3c"),1.6)
+	_caulk_material = _material(Color("b9a887"),0.98)
 	for kind: String in ["log","plank","roof","block","block_alt","stone_roof","iron","ember"]:
 		_create_multimesh(kind,_mesh_for(kind))
 	_body = StaticBody3D.new(); _body.collision_layer = 1; _body.collision_mask = 1
@@ -206,6 +222,8 @@ func _mesh_for(kind: String) -> Mesh:
 		var stone_roof := BoxMesh.new(); stone_roof.size = Vector3.ONE; stone_roof.material = _stone_alt_material; return stone_roof
 	if kind == "iron":
 		var iron := BoxMesh.new(); iron.size = Vector3.ONE; iron.material = _iron_material; return iron
+	if kind == "caulk":
+		var caulk := BoxMesh.new(); caulk.size = Vector3.ONE; caulk.material = _caulk_material; return caulk
 	if kind == "door" or kind == "shutter" or kind == "window":
 		var furniture := BoxMesh.new(); furniture.size = Vector3.ONE; furniture.material = _plank_material; return furniture
 	if kind == "ember":
@@ -350,9 +368,13 @@ func toggle() -> bool:
 
 
 func _process(delta: float) -> void:
+	var glow := get_node_or_null("HearthLight") as OmniLight3D
+	if is_instance_valid(glow):
+		glow.light_energy = 1.9 + sin(Time.get_ticks_msec() * 0.007) * 0.3 + sin(Time.get_ticks_msec() * 0.019) * 0.14
 	if _openings.is_empty(): return
 	var target := 1.45 if _open else 0.0
 	if is_equal_approx(_swing,target):
+		if is_instance_valid(glow): return
 		set_process(false); return
 	_swing = move_toward(_swing,target,delta * 2.4)
 	_apply_openings()
