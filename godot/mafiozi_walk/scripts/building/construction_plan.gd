@@ -94,6 +94,8 @@ var selected := false
 var placing := false
 var selector_open := false
 var _held_root: Node3D
+var _grip_pose: SkeletonModifier3D
+var _grip_pose_samples := 0
 var _ghost: MultiMeshInstance3D
 var _ghost_mm: MultiMesh
 var _ghost_material: StandardMaterial3D
@@ -139,6 +141,12 @@ var _placement_panel: PanelContainer
 var _placement_label: Label
 var _rotation_offset := 0.0
 var huts: Array[Node3D] = []
+
+class PlanGripPose extends SkeletonModifier3D:
+	var plan: WeakRef
+	func _process_modification_with_delta(_delta: float) -> void:
+		var owner: Variant = plan.get_ref() if plan != null else null
+		if is_instance_valid(owner): owner._pose_plan_hands()
 
 func install(world: Node3D, actor: CharacterBody3D, resource_inventory: Node) -> Dictionary:
 	scene=world; player=actor; inventory=resource_inventory; castle=world.get("preview_castle")
@@ -726,14 +734,60 @@ func _box_specs(specs: Array) -> Array:
 
 func _build_held_model() -> void:
 	_held_root=Node3D.new(); _held_root.name="BuildingPlanHeld"; player._visual.add_child(_held_root)
-	_held_root.position=Vector3(0.40,1.12,0.40); _held_root.rotation=Vector3(0.0,-0.10,-0.10); _held_root.visible=false
+	_held_root.position=Vector3(0.0,1.08,0.22); _held_root.rotation=Vector3(0.52,0.0,0.0); _held_root.visible=false
 	var paper:=MeshInstance3D.new(); var page:=PlaneMesh.new(); page.size=Vector2(0.72,0.45)
 	var paper_mat:=StandardMaterial3D.new(); paper_mat.albedo_texture=_plan_texture(); paper_mat.roughness=0.9
 	paper_mat.cull_mode=BaseMaterial3D.CULL_DISABLED
 	# Плоскость рисует текстуру снизу вверх: разворачиваем, чтобы домик стоял ровно.
 	paper_mat.uv1_scale=Vector3(1.0,-1.0,1.0); paper_mat.uv1_offset=Vector3(0.0,1.0,0.0)
 	page.material=paper_mat; paper.mesh=page; _held_root.add_child(paper)
-	# Лист держим как есть, без деревянных валиков: на нём виден сам чертёж.
+	var rig: Skeleton3D=player.get("_pose_skeleton") as Skeleton3D
+	if is_instance_valid(rig):
+		_grip_pose=PlanGripPose.new(); _grip_pose.name="BuildingPlanTwoHandGrip"
+		(_grip_pose as PlanGripPose).plan=weakref(self)
+		_grip_pose.influence=1.0; rig.add_child(_grip_pose)
+
+func _pose_plan_hands() -> void:
+	if not selected or not is_instance_valid(player) or not is_instance_valid(_held_root): return
+	if player.get("_pose_authority") != &"on_foot": return
+	_grip_pose_samples += 1
+	var rig: Skeleton3D=player.get("_pose_skeleton") as Skeleton3D
+	if not is_instance_valid(rig): return
+	for side: String in ["l", "r"]:
+		var upper:=rig.find_bone("upperarm_"+side)
+		var fore:=rig.find_bone("forearm_"+side)
+		var hand:=rig.find_bone("hand_"+side)
+		if mini(upper,mini(fore,hand))<0: continue
+		var sign_x: float=-1.0 if side=="l" else 1.0
+		var target_world:=_held_root.to_global(Vector3(sign_x*0.31,-0.025,0.07))
+		var target:Vector3=rig.global_transform.affine_inverse()*target_world
+		var shoulder:Vector3=rig.get_bone_global_pose(upper).origin
+		var elbow:Vector3=rig.get_bone_global_pose(fore).origin
+		var wrist:Vector3=rig.get_bone_global_pose(hand).origin
+		var a:=shoulder.distance_to(elbow); var b:=elbow.distance_to(wrist)
+		var direction:=target-shoulder
+		if a<0.001 or b<0.001 or direction.length_squared()<0.0001: continue
+		var distance:=clampf(direction.length(),absf(a-b)+0.001,a+b-0.001)
+		direction=direction.normalized()
+		var pole:=elbow-shoulder-direction*(elbow-shoulder).dot(direction)
+		if pole.length_squared()<0.0001: pole=Vector3(sign_x,0.0,0.0)-direction*direction.x*sign_x
+		pole=pole.normalized()
+		var along:float=(a*a-b*b+distance*distance)/(2.0*distance)
+		var wanted_elbow:=shoulder+direction*along+pole*sqrt(maxf(0.0,a*a-along*along))
+		_point_plan_bone(rig,upper,fore,wanted_elbow)
+		_point_plan_bone(rig,fore,hand,shoulder+direction*distance)
+
+func _point_plan_bone(rig:Skeleton3D,bone:int,child:int,target:Vector3)->void:
+	var current:Transform3D=rig.get_bone_global_pose(bone)
+	var from:Vector3=rig.get_bone_global_pose(child).origin-current.origin
+	var to:Vector3=target-current.origin
+	if from.length_squared()<0.000001 or to.length_squared()<0.000001: return
+	var rotated:=Basis(Quaternion(from.normalized(),to.normalized()))*current.basis
+	var parent_index:=rig.get_bone_parent(bone)
+	var parent_basis:=rig.get_bone_global_pose(parent_index).basis if parent_index>=0 else Basis.IDENTITY
+	var local:Transform3D=rig.get_bone_pose(bone)
+	local.basis=parent_basis.inverse()*rotated
+	rig.set_bone_pose(bone,local)
 
 ## Текстура листа в руках — та же пергаментная иконка плана, отрендеренная
 ## в SubViewport: бумага, скотч и карандашный домик, как на карточке.

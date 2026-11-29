@@ -21,6 +21,17 @@ func run()->void:
 	check(bool(weapons.equip("building_plan").get("ok",false)),"plan equips")
 	check(str(weapons.fire_state.weaponId)=="building_plan","plan is active non-weapon state")
 	check(not weapons.armed(),"plan does not arm firearm pipeline")
+	check(not scene.preview_sword_prototype._selected,"plan disables melee and unarmed attacks")
+	var plan_pose_before:int=weapons.construction_plan._grip_pose_samples
+	for pose_frame in 4: await process_frame
+	check(weapons.construction_plan._grip_pose_samples>plan_pose_before,"live skeleton modifier holds the plan")
+	weapons.construction_plan._pose_plan_hands()
+	var plan_rig:Skeleton3D=scene._player._pose_skeleton
+	for side:String in ["l","r"]:
+		var hand_bone:=plan_rig.find_bone("hand_"+side)
+		var held_edge:Vector3=weapons.construction_plan._held_root.to_global(Vector3(-0.31 if side=="l" else 0.31,-0.025,0.07))
+		var hand_world:=plan_rig.to_global(plan_rig.get_bone_global_pose(hand_bone).origin)
+		check(hand_world.distance_to(held_edge)<0.22,"plan "+side+" hand holds the paper edge")
 	var plan:Node=weapons.construction_plan
 	var castle:Node3D=scene.get("preview_castle")
 	check(not str(plan._placement_reason(Transform3D(Basis.IDENTITY,castle.global_position))).is_empty(),"castle footprint denied")
@@ -535,5 +546,7 @@ func run()->void:
 		check(bool(weapons.inventory.pickup(gun_drop.drop.uid).get("ok",false)),"dropped firearm can be recovered")
 		check(weapons.inventory.get_item_uid(gun_id)==gun_uid,"firearm keeps item identity after pickup")
 	weapons.set_menu(false)
+	check(bool(weapons.equip("none").get("ok",false)),"putting away the plan succeeds")
+	check(not plan.selected and not plan._held_root.visible,"plan and two-hand grip leave the character when unequipped")
 	print("CONSTRUCTION_CASTLE58_PASS checks=",checks," at=",chosen.origin," hut=",hut.snapshot())
 	quit(0)
