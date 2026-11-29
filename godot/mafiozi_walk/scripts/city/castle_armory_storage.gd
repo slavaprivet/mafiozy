@@ -249,8 +249,6 @@ func interaction_label() -> String:
 func interact() -> bool:
 	if not _usable() or window_open: return false
 	var local_player: Vector3 = castle.to_local(weapons.player.global_position)
-	if chest_focused():
-		open_window(); return true
 	if is_instance_valid(weapons.scene):
 		var melee_host: Node = weapons.scene.get("preview_sword_prototype")
 		if is_instance_valid(melee_host) and melee_host.has_method("try_pickup_sword") \
@@ -260,6 +258,8 @@ func interact() -> bool:
 	if not fallen.is_empty():
 		_claim_display(fallen, true)
 		return true
+	if chest_focused():
+		open_window(); return true
 	var rack := _nearest_rack(local_player)
 	if rack < 0: return false
 	var id: String = MEDIEVAL[rack]

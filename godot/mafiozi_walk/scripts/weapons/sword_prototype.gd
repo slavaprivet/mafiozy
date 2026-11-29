@@ -1723,7 +1723,9 @@ func _input(event: InputEvent) -> void:
 				return
 		if code == KEY_E and is_instance_valid(_world) and _world.has_method("_current_door_action"):
 			var primary: Dictionary = _world.call("_current_door_action")
-			if str(primary.get("key", "F")) == "E" and str(primary.get("owner", "")) != "castle_pickup": return
+			# The central interaction handler owns the item named by the visible E prompt.
+			# Picking a nearby hatchet here first could steal E from another ground weapon.
+			if str(primary.get("key", "F")) == "E": return
 		if code == KEY_E and try_pickup_shield31():
 			get_viewport().set_input_as_handled()
 			return

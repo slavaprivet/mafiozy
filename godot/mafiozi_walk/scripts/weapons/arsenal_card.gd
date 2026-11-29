@@ -8,6 +8,7 @@ signal drag_dropped(weapon_id: String)
 var weapon_id := "None"
 var menu_rect := Rect2()
 var menu_control: Control
+var _drag_active := false
 
 
 func configure(id: String, menu_bounds: Variant) -> void:
@@ -18,6 +19,7 @@ func configure(id: String, menu_bounds: Variant) -> void:
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
 	if weapon_id in ["none","building_plan"] or disabled: return null
+	_drag_active = true
 	var preview := PanelContainer.new(); preview.custom_minimum_size = Vector2(164,112)
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new(); style.bg_color = Color("f6ecd4"); style.border_color = Color("d9a441")
@@ -47,6 +49,8 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_DRAG_END: return
+	if not _drag_active: return
+	_drag_active = false
 	if get_viewport().gui_is_drag_successful(): return
 	if weapon_id == "" or weapon_id == "None": return
 	# Бросок за пределы окна арсенала = выбросить предмет.

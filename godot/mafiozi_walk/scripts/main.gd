@@ -1375,6 +1375,18 @@ func _current_door_action() -> Dictionary:
 		if not is_instance_valid(node): continue
 		var house_action: Dictionary = node.call("action_for",_player.global_position)
 		if not house_action.is_empty(): return house_action
+	# A dropped item under the player takes E before nearby forge/workbench prompts.
+	if is_instance_valid(preview_castle) and is_instance_valid(preview_castle.armory_storage):
+		var ground_pickup: Dictionary = preview_castle.armory_storage.pickup_action43()
+		if not ground_pickup.is_empty(): return ground_pickup
+	var armor_equipment: Node = get_node_or_null("CastleArmorEquipment")
+	if is_instance_valid(armor_equipment):
+		var armor_id: String = armor_equipment.call("focused_item_id")
+		if not armor_id.is_empty():
+			var armor_ground: Node3D = armor_equipment.ground_items.get(armor_id)
+			if is_instance_valid(armor_ground):
+				return {"owner":"armor_pickup", "key":"E", "label":"Поднять доспех", "item_id":armor_id,
+					"world":armor_ground.global_position + Vector3.UP * 0.45}
 	# DSH_FORGE: кузница предлагает ковать оружие по E.
 	if is_instance_valid(preview_weapons):
 		var plan_node: Variant = preview_weapons.get("construction_plan")
@@ -1399,9 +1411,6 @@ func _current_door_action() -> Dictionary:
 			and preview_castle.armory_storage.chest_focused():
 		return {"owner": "castle_chest", "label": "Открыть сундук",
 			"world": preview_castle.armory_storage.chest_hint_position()}
-	if is_instance_valid(preview_castle) and is_instance_valid(preview_castle.armory_storage):
-		var pickup: Dictionary = preview_castle.armory_storage.pickup_action43()
-		if not pickup.is_empty(): return pickup
 	# The horse, balloon and barrel prompts use this very same panel (the sword
 	# pickup's plaque and animation) instead of their own little banners.
 	if is_instance_valid(preview_castle) and preview_castle.wants_e():
@@ -1599,6 +1608,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	var is_clone: bool = action.get("owner", "") == "clone"
 	if action.get("owner", "") == "castle_pickup":
 		if preview_castle.armory_storage.interact(): get_viewport().set_input_as_handled()
+		_update_door_hint()
+		return
+	if action.get("owner", "") == "armor_pickup":
+		var armor_equipment: Node = get_node_or_null("CastleArmorEquipment")
+		if is_instance_valid(armor_equipment) and bool(armor_equipment.equip_ground(str(action.get("item_id", ""))).get("ok", false)):
+			get_viewport().set_input_as_handled()
 		_update_door_hint()
 		return
 	if action.get("owner", "") == "castle_chest":

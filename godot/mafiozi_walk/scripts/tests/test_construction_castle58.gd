@@ -507,6 +507,20 @@ func run()->void:
 	armor_ui._confirm_drop("mace")
 	check(storage._fallen.has("mace") and not storage._carried.has("mace"),"mace moves from Q to ground")
 	check(str(storage._hand_weapon)==prior_hand,"throwing stowed mace preserves active weapon")
+	weapons.set_menu(false)
+	var mace_prompt:Dictionary=scene._current_door_action()
+	check(str(mace_prompt.get("owner",""))=="castle_pickup" and str(mace_prompt.get("key",""))=="E","dropped mace has an E pickup prompt")
+	var mace_e:=InputEventKey.new(); mace_e.pressed=true; mace_e.physical_keycode=KEY_E; mace_e.keycode=KEY_E
+	scene._unhandled_input(mace_e)
+	check(storage._carried.has("mace") and not storage._fallen.has("mace"),"E recovers the selected dropped mace")
+	storage._carried["sword"] = true
+	check(weapons.throw_arsenal_item("sword"),"dragging the sword dispatches the sword, not a hatchet")
+	check(storage._fallen.has("sword") and storage._carried.has("mace"),"sword alone leaves Q while mace stays carried")
+	var sword_prompt:Dictionary=scene._current_door_action()
+	check(str(sword_prompt.get("owner",""))=="castle_pickup","dropped sword has an E pickup prompt")
+	scene._unhandled_input(mace_e)
+	check(storage._carried.has("sword") and not storage._fallen.has("sword"),"E recovers the dropped sword")
+	weapons.set_menu(true)
 	var hatchets:Node=scene.preview_sword_prototype._hatchet32
 	var hatchets_before:int=hatchets.count()
 	check(hatchets_before>0 and weapons.throw_arsenal_item("hatchet"),"Q can drop a reserved throwing axe")
