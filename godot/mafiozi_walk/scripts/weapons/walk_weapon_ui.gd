@@ -28,6 +28,7 @@ var armor_scroll: ScrollContainer
 var armor_grid: GridContainer
 var _tab_buttons: Dictionary = {}
 var _worn_armor: Array[String] = []
+var _owned_armor: Array[String] = ["armor_helm","armor_body","armor_pants","armor_boots"]
 var _drop_popup: PanelContainer
 var _normal: StyleBoxFlat
 var _selected: StyleBoxFlat
@@ -148,7 +149,7 @@ void fragment() {
 	armor_grid.add_theme_constant_override("h_separation",10); armor_grid.add_theme_constant_override("v_separation",10); armor_scroll.add_child(armor_grid)
 	grid = GridContainer.new(); grid.columns = 3; grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL; grid.add_theme_constant_override("h_separation",10); grid.add_theme_constant_override("v_separation",10); scroll.add_child(grid)
 	for id: String in CARD_ORDER:
-		var choice := ArsenalCard.new(); choice.configure(id,menu.get_global_rect()); choice.drag_dropped.connect(_weapon_dragged_out); choice.name=id; choice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; choice.custom_minimum_size = Vector2(190,139); choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var choice := ArsenalCard.new(); choice.configure(id,menu); choice.drag_dropped.connect(_weapon_dragged_out); choice.name=id; choice.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND; choice.custom_minimum_size = Vector2(190,139); choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		choice.add_theme_stylebox_override("normal",_normal)
 		var hover_style := panel_style("fff1cb","d99027",7)
 		hover_style.set_border_width_all(2)
@@ -202,7 +203,13 @@ func _refresh_armor() -> void:
 			if not str(equipment.call("get_equipped_armor",str(entry.slot))).ends_with("_forged"): _worn_armor.erase(item_id)
 	for child: Node in armor_grid.get_children(): child.queue_free()
 	# Проверочный комплект доступен в инвентаре Q сразу после запуска.
-	var pieces: Array = ["armor_helm","armor_body","armor_pants","armor_boots"]
+	var pieces: Array = _owned_armor.duplicate()
+	if is_instance_valid(equipment):
+		for entry:Dictionary in [{"item":"armor_helm","slot":"head"},{"item":"armor_body","slot":"torso"},{"item":"armor_pants","slot":"legs"},{"item":"armor_boots","slot":"feet"}]:
+			if str(equipment.call("get_equipped_armor",str(entry.slot))) == "heavy_%s_forged" % str(entry.slot) and not pieces.has(entry.item):
+				pieces.append(entry.item); _owned_armor.append(entry.item)
+			if str(equipment.call("get_equipped_armor",str(entry.slot))) == "heavy_%s_forged" % str(entry.slot) and not _worn_armor.has(entry.item):
+				_worn_armor.append(entry.item)
 	for node: Node in get_tree().get_nodes_in_group("player_forge"):
 		if not is_instance_valid(node): continue
 		var snapshot: Dictionary = node.call("snapshot")
@@ -212,7 +219,8 @@ func _refresh_armor() -> void:
 		armor_grid.add_child(label("Пока нет доспехов — скуй их в кузнице",12,"67533c"))
 		return
 	for id: String in pieces:
-		var card := Button.new(); card.custom_minimum_size = Vector2(190,139); card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var card := ArsenalCard.new(); card.configure(id,menu); card.drag_dropped.connect(_armor_dragged_out)
+		card.custom_minimum_size = Vector2(190,139); card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		card.add_theme_stylebox_override("normal",_normal)
 		var hover_style := panel_style("fff1cb","d99027",7); hover_style.set_border_width_all(2)
@@ -232,6 +240,9 @@ func _refresh_armor() -> void:
 func _weapon_dragged_out(id: String) -> void:
 	if host.has_method("throw_arsenal_item"): host.call("throw_arsenal_item",id)
 
+func _armor_dragged_out(id: String) -> void:
+	_drop_armor(id)
+
 
 func _weapon_context(event: InputEvent, id: String) -> void:
 	# ПКМ — маленькая плашка «Выбросить», как в инвентаре материалов.
@@ -240,6 +251,7 @@ func _weapon_context(event: InputEvent, id: String) -> void:
 
 
 func _show_drop_popup(id: String) -> void:
+	if id in ["none","building_plan"]: return
 	if is_instance_valid(_drop_popup): _drop_popup.queue_free()
 	_drop_popup = PanelContainer.new(); _drop_popup.name = "ArsenalDropPopup"
 	var style := StyleBoxFlat.new(); style.bg_color = Color("f6ecd4"); style.border_color = Color("d9a441")
@@ -259,22 +271,35 @@ func _show_drop_popup(id: String) -> void:
 func _confirm_drop(id: String) -> void:
 	if is_instance_valid(_drop_popup): _drop_popup.queue_free()
 	_drop_popup = null
-	if host.has_method("throw_arsenal_item"): host.call("throw_arsenal_item",id)
+	if id.begins_with("armor_"):
+		_drop_armor(id)
+	elif host.has_method("throw_arsenal_item"):
+		host.call("throw_arsenal_item",id)
 
 
 func _armor_context(event: InputEvent, id: String) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		_drop_armor(id)
+		_show_drop_popup(id)
 
 
 ## ПКМ по доспеху — выбросить его из арсенала.
 func _drop_armor(id: String) -> void:
-	if _worn_armor.has(id): _worn_armor.erase(id)
-	_apply_armor_visual()
+	var slot:=str({"armor_helm":"head","armor_body":"torso","armor_pants":"legs","armor_boots":"feet"}.get(id,""))
+	var equipment:=_armor_equipment()
+	if slot.is_empty() or not pieces_has_armor(id) or not is_instance_valid(equipment): return
+	if not bool(equipment.call("drop_forged",slot).get("ok",false)): return
+	_worn_armor.erase(id)
+	_owned_armor.erase(id)
 	for node: Node in get_tree().get_nodes_in_group("player_forge"):
 		if is_instance_valid(node) and node.has_method("forget_armor"):
 			node.call("forget_armor",id)
 	_refresh_armor()
+
+func pieces_has_armor(id: String) -> bool:
+	if _owned_armor.has(id): return true
+	for node: Node in get_tree().get_nodes_in_group("player_forge"):
+		if is_instance_valid(node) and Array(node.call("snapshot").get("armor",[])).has(id): return true
+	return false
 
 
 func _toggle_armor(id: String) -> void:

@@ -117,6 +117,7 @@ func open_window() -> bool:
 func close_window(capture_mouse: bool = true) -> bool:
 	if not is_open(): return false
 	_hide_discard_popup()
+	_drag_item = ""; _drag_was_active = false
 	_overlay.visible=false
 	if is_instance_valid(_weapon_host) and _weapon_host.has_method("cancel_inputs"): _weapon_host.call("cancel_inputs")
 	if capture_mouse and is_instance_valid(_player) and _player.has_method("set_mouse_captured"): _player.call("set_mouse_captured",true)

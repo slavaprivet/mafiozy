@@ -184,6 +184,24 @@ func drop(options: Dictionary = {}) -> Dictionary:
 	var value := {"uid":uid,"weaponId":_equipped,"position":dropped_position,"yaw":yaw,"droppedAt":at,"expiresAt":float(at)+DROP_LIFETIME_MS,"fireState":dropped_state}
 	_drops[uid]=value; _drop_uids[uid]=_owned_uids[_equipped]; _owned_uids.erase(_equipped); _owned.erase(_equipped); _equipped="none"
 	return _result(true,{"drop":value.duplicate(true)})
+
+## Drop an owned card without selecting it or disturbing the current weapon.
+func drop_item(id: String, options: Dictionary = {}) -> Dictionary:
+	if not _available(): return _failure("lifetime")
+	if not _owned.has(id): return _result(false,{"reason":"not_owned"})
+	if id == _equipped: return drop(options)
+	var position: Variant = options.get("position"); var yaw: Variant = options.get("yaw",0)
+	if not _position(position) or not _finite(yaw): return _result(false,{"reason":"invalid_transform"})
+	if _drops.size() >= _max_drops: return _result(false,{"reason":"drop_limit"})
+	var at: Variant = _time()
+	if at == null: return _failure("clock")
+	var uid := ""
+	while uid.is_empty() or _drops.has(uid): _serial += 1; uid = "weapon-drop-" + str(_serial)
+	var value := {"uid":uid,"weaponId":id,"position":{"x":position.x,"y":position.y,"z":position.z},
+		"yaw":yaw,"droppedAt":at,"expiresAt":float(at)+DROP_LIFETIME_MS,"fireState":_stowed(_owned[id])}
+	_drops[uid] = value; _drop_uids[uid] = _owned_uids[id]
+	_owned_uids.erase(id); _owned.erase(id)
+	return _result(true,{"drop":value.duplicate(true)})
 func pickup(uid: Variant, current_state: Variant = OMITTED) -> Dictionary:
 	if not _available(): return _failure("lifetime")
 	if not _drops.has(uid): return _result(false,{"reason":"missing_drop"})

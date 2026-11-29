@@ -62,6 +62,30 @@ func count()->int:
 	for item in pool:
 		if item.state in ["reserve","held"]:n+=1
 	return n
+
+func drop_one_from_inventory()->bool:
+	if count() <= 0 or not is_instance_valid(host) or not is_instance_valid(host._player): return false
+	for item: Dictionary in pool:
+		if item.state != "reserve": continue
+		var model: Node3D = item.node
+		var forward: Vector3 = host._player._visual.global_basis.z
+		forward.y = 0.0
+		if forward.length_squared() < 0.001: forward = Vector3.FORWARD
+		forward = forward.normalized()
+		var at: Vector3 = host._player.global_position + forward * 0.8
+		var floor_point: Vector3 = host._grounded(at)
+		if floor_point.is_finite(): at = floor_point + Vector3.UP * 0.05
+		else: at.y += 0.05
+		model.visible = true
+		model.global_transform = Finish.resting_transform(model,
+			(host._place_basis(at,forward) * Transform3D(Basis(Vector3.RIGHT,PI * 0.5),Vector3.ZERO)).basis,
+			at - Vector3.UP * 0.05)
+		land(item,Vector3.ZERO)
+		refresh_hud32()
+		return true
+	if host._weapon_id == "hatchet" and is_instance_valid(host._sword):
+		return host.drop_sword_to_ground()
+	return false
 func select()->Node3D:
 	for item in pool:
 		if item.state=="held":return item.node

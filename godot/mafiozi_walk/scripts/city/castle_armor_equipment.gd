@@ -53,7 +53,8 @@ func configure(castle_site: Node3D, arsenal: Node, armor_visual: Node = null) ->
 
 func _valid_id(id: String) -> bool:
 	var parts := id.split("_")
-	return parts.size() == 2 and parts[0] in TIERS and parts[1] in SLOTS
+	return (parts.size() == 2 and parts[0] in TIERS and parts[1] in SLOTS) or \
+		(parts.size() == 3 and parts[0] == "heavy" and parts[1] in SLOTS and parts[2] == "forged")
 
 func _slot_for(id: String) -> String:
 	return id.get_slice("_", 1) if _valid_id(id) else ""
@@ -309,6 +310,24 @@ func equip_forged(slot:String) -> Dictionary:
 	equipped_changed.emit(slot,"",id)
 	_refresh_menu()
 	return {"ok":true,"slot":slot,"item_id":id}
+
+func drop_forged(slot: String) -> Dictionary:
+	if slot not in SLOTS or not is_instance_valid(player) or not is_instance_valid(site):
+		return {"ok":false,"reason":"unavailable"}
+	var id := "heavy_%s_forged" % slot
+	if ground_items.has(id): return {"ok":false,"reason":"already_on_ground"}
+	var worn := get_equipped_armor(slot) == id
+	if worn:
+		equipped_by_slot.erase(slot)
+	if not _spawn_ground(id, _ground_local_near_player(), false):
+		if worn: equipped_by_slot[slot] = id
+		return {"ok":false,"reason":"drop_failed"}
+	if worn:
+		_update_mobility(); _apply_visual(slot, "")
+		equipped_changed.emit(slot,id,"")
+	_revision += 1
+	_refresh_menu()
+	return {"ok":true,"item_id":id,"worn":worn}
 
 func _armor_notice(message:String)->void:
 	if is_instance_valid(weapons) and is_instance_valid(weapons.scene):

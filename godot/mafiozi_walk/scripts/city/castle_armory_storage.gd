@@ -631,7 +631,7 @@ func _remove_equipped_item(id: String) -> Dictionary:
 		_back_bow = false; _set_bow_back(false)
 		return {"ok": true}
 	if id == "shield":
-		if not _bow_active and not weapons.stow_castle_shield(): return {"ok": false}
+		if _hand_shield and not _bow_active and not weapons.stow_castle_shield(): return {"ok": false}
 		_hand_shield = false
 		return {"ok": true}
 	if id == _hand_weapon:
@@ -664,9 +664,9 @@ func store_held(choice: Variant = "") -> Dictionary:
 	_busy = false; _refresh_ui()
 	return result
 
-func drop_held(prefer_shield: bool = false) -> Dictionary:
+func drop_held(prefer_shield: bool = false, selected_id: String = "") -> Dictionary:
 	if _busy or window_open or not _usable(): return {"ok": false, "reason": "inactive"}
-	var id: String = "bow" if _bow_active else \
+	var id: String = selected_id if not selected_id.is_empty() else "bow" if _bow_active else \
 		"shield" if prefer_shield or _hand_weapon.is_empty() else _hand_weapon
 	if not _carried.has(id): return {"ok": false, "reason": "empty_hand"}
 	# An actual embedded model stays on its native wound joint. Do this before
@@ -736,7 +736,7 @@ func drop_held(prefer_shield: bool = false) -> Dictionary:
 			_refresh_ui()
 			return {"ok": true, "physical_model": true}
 	_busy = true
-	var result: Dictionary = _remove_equipped_item(id)
+	var result: Dictionary = {"ok": true} if id != "bow" and id != "shield" and id != _hand_weapon else _remove_equipped_item(id)
 	if bool(result.get("ok", false)):
 		_carried.erase(id)
 		var forward: Vector3 = weapons.player._visual.global_basis.z

@@ -348,6 +348,31 @@ func drop_held() -> Dictionary:
 	_refresh=0
 	return result
 
+func drop_arsenal_item(id: String) -> Dictionary:
+	if not _ready_for_play or not weapons.menu_open or not weapons._menu_allowed() or not weapons.inventory.get_owned_ids().has(id):
+		return {"ok":false,"reason":"not_owned"}
+	var placement := _ground_drop_placement(id)
+	if not bool(placement.get("ok",false)): return placement
+	var item_uid: Variant = weapons.inventory.get_item_uid(id)
+	var prepared: Dictionary = placement.prepared
+	if weapons.inventory.get_item_uid(id) != item_uid:
+		renderer.cancel_placement(prepared.token)
+		return {"ok":false,"reason":"selection_changed"}
+	var selected := str(weapons.fire_state.get("weaponId","none")) == id
+	var result: Dictionary = weapons.inventory.drop_item(id,{"position":placement.position,"yaw":placement.yaw,
+		"fireState":weapons.fire_state})
+	if bool(result.get("ok",false)):
+		var visible: Dictionary = renderer.activate_ground_drop(prepared.token,result.drop,item_uid)
+		assert(bool(visible.get("ok",false)),"Prepared ground drop must activate after inventory commit")
+		if selected:
+			weapons.fire_state = result.fireState
+			weapons.cancel_inputs(); weapons.presentation.equip("none")
+		weapons._refresh_ui()
+	else:
+		renderer.cancel_placement(prepared.token)
+	_refresh = 0
+	return result
+
 func pickup_ground(uid: String) -> Dictionary:
 	# Real Walk host E picks up AND equips; Inventory.pickup alone only collects.
 	if not _allowed() or str(aim_context().drop_uid)!=uid: return {"ok":false,"reason":"reach"}
@@ -566,7 +591,7 @@ func _ground_drop_placement(id: String) -> Dictionary:
 		if floor.is_empty() or floor.normal.y<.8: continue
 		var point: Vector3=floor.position
 		if _ground_has_water(point) or not GroundRules.path_clear(origin,point,func(sample: Vector3): return _ground_reachable(sample,.45)): continue
-		var item: Dictionary={"uid":weapons.inventory.get_item_uid(id),"weaponId":id,"fireState":weapons.fire_state.duplicate(true)}
+		var item: Dictionary={"uid":weapons.inventory.get_item_uid(id),"weaponId":id,"fireState":weapons.inventory.get_fire_state(id)}
 		# Source model-centred exact vertices, all footprint floor samples and
 		# collision/no-overlap checks already live in the existing renderer.
 		var prepared: Dictionary=renderer.prepare_ground_drop(item,{"position":{"x":point.x,"y":point.y,"z":point.z},"yaw":yaw})

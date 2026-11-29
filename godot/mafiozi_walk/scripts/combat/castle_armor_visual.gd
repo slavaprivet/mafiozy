@@ -235,6 +235,9 @@ func make_ground_preview(item_id: String) -> Node3D:
 	var tier := _tier_of(item_id)
 	if tier.is_empty(): return null
 	var slot := ""
+	if item_id.ends_with("_forged"):
+		for key: String in SLOTS:
+			if item_id.ends_with("_" + key + "_forged"): slot = key
 	for key: String in SLOTS:
 		if item_id.ends_with("_" + key): slot = key
 	if slot.is_empty():
