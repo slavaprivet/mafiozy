@@ -405,8 +405,10 @@ func _input(event: InputEvent) -> void:
 			if not is_instance_valid(hero) and is_instance_valid(get_tree().current_scene):
 				hero = get_tree().current_scene.get("_player") as Node3D
 			if not is_instance_valid(hero): return
-			# E у кузни срабатывает только у самого стола: иначе он перебивал
-			# подбор оружия с земли рядом с постройкой.
+			# Если рядом лежит выброшенное оружие, E должен подбирать его,
+			# а не открывать кузню.
+			if _pickup_nearby(): return
+			# E у кузни срабатывает только у самого стола.
 			var table_point := to_global(Vector3(1.9,1.0,0.9))
 			if table_point.distance_to(hero.global_position) > 3.2: return
 			if is_instance_valid(_weapons) and bool(_weapons.get("menu_open")): return
@@ -679,6 +681,16 @@ func _start_craft_visuals() -> void:
 				_hammer.rotation.x=PI
 				var shaft:=MeshInstance3D.new(); var cylinder:=CylinderMesh.new(); cylinder.height=0.48; cylinder.top_radius=0.022; cylinder.bottom_radius=0.028; cylinder.material=_material(Color("70452c"),0.9); shaft.mesh=cylinder; _hammer.add_child(shaft)
 				var head:=MeshInstance3D.new(); var box:=BoxMesh.new(); box.size=Vector3(0.25,0.10,0.12); box.material=_material(Color("777e85"),0.45,0.7); head.mesh=box; head.position.y=0.25; _hammer.add_child(head)
+
+func _pickup_nearby() -> bool:
+	var scene_root: Node = get_tree().current_scene
+	if not is_instance_valid(scene_root): return false
+	var castle: Variant = scene_root.get("preview_castle")
+	if not is_instance_valid(castle): return false
+	var storage: Variant = castle.get("armory_storage")
+	if not is_instance_valid(storage) or not storage.has_method("pickup_action43"): return false
+	return not storage.call("pickup_action43").is_empty()
+
 
 func _advance_craft(delta:float)->void:
 	if _crafting_id.is_empty(): return
