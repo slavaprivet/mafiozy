@@ -10,6 +10,23 @@ func check(value: bool, label: String) -> void:
 	if not value: failures.append(label); push_error("CHEST60 " + label)
 
 
+func visible_pixels(viewport: SubViewport) -> int:
+	if not is_instance_valid(viewport): return 0
+	if DisplayServer.get_name() == "headless": return 0
+	var picture := viewport.get_texture().get_image()
+	if picture == null: return 0
+	var count := 0
+	for y in range(0, picture.get_height(), 8):
+		for x in range(0, picture.get_width(), 8):
+			if picture.get_pixel(x, y).a > 0.05: count += 1
+	return count
+
+
+func model_parts(viewport: SubViewport) -> int:
+	if not is_instance_valid(viewport): return 0
+	return viewport.find_children("*", "MeshInstance3D", true, false).size()
+
+
 func _initialize() -> void: call_deferred("run")
 
 
@@ -43,6 +60,10 @@ func run() -> void:
 	inventory.call("add_resource", "wood", 5)
 	check(int(inventory.call("count", "wood")) == 5, "wood is in the inventory")
 	check(bool(chest.call("_transfer", "wood", 3, true)), "three logs go into the chest")
+	await process_frame
+	var previews: Dictionary = chest.get("_preview_viewports")
+	check(previews.has("wood"), "wood card uses the pickup's three-dimensional mesh")
+	check(model_parts(previews.get("wood")) >= 3, "wood preview contains three real log meshes")
 	check(int(inventory.call("count", "wood")) == 2, "the inventory lost three logs")
 	check(int((chest.get("res_storage") as Dictionary).get("wood", 0)) == 3, "the chest holds three logs")
 	check(bool(chest.call("_transfer", "wood", 2, false)), "two logs come back")
@@ -92,13 +113,13 @@ func run() -> void:
 	check(str(chest_grid.get_child(4).get("item_id")) == "wolf_meat", "selected chest cell shows the transferred resource")
 	check(bool(chest.call("_transfer", "wolf_meat", 3, true)), "remaining meat goes into chest")
 	check(int(inventory.call("count", "wolf_meat")) == 0, "inventory meat count reaches zero")
-	check(str((chest.get("_left_grid") as GridContainer).get_child(5).get("item_id")) == "wolf_meat"
-		and int((chest.get("_left_grid") as GridContainer).get_child(5).get("amount")) == 0,
-		"inventory keeps the resource card with zero count")
+	check(not (chest.call("_ids_for", true) as Array).has("wolf_meat")
+		and str(((chest.get("_left_grid") as GridContainer).get_child(5).get_child(0) as Label).text) == "ПУСТО",
+		"inventory shows an empty slot when resource count reaches zero")
 	check(bool(chest.call("_transfer", "wolf_meat", 5, false)), "all meat returns from chest")
-	check(str((chest.get("_right_grid") as GridContainer).get_child(4).get("item_id")) == "wolf_meat"
-		and int((chest.get("_right_grid") as GridContainer).get_child(4).get("amount")) == 0,
-		"chest keeps the resource card with zero count")
+	check(not (chest.call("_ids_for", false) as Array).has("wolf_meat")
+		and str(((chest.get("_right_grid") as GridContainer).get_child(4).get_child(0) as Label).text) == "ПУСТО",
+		"chest shows an empty slot when resource count reaches zero")
 	inventory.call("add_resource", "stone", 2)
 	chest.call("refresh")
 	await process_frame
@@ -119,6 +140,8 @@ func run() -> void:
 		check(int((chest.get("_slot_positions") as Dictionary).resource.right.get("stone", -1)) == 7, "drag confirmation puts stone in slot seven")
 	chest.call("_select_tab", "weapon")
 	await process_frame
+	check(previews.has("sword"), "sword card uses the game's three-dimensional weapon model")
+	check(model_parts(previews.get("sword")) > 0, "sword preview contains real model geometry")
 	check(bool(chest.call("_transfer", "sword", 1, true, 6)), "a weapon can be put into the selected chest slot")
 	check((chest.get("item_storage") as Dictionary).has("sword"), "the sword is stored")
 	check(int((chest.get("_slot_positions") as Dictionary).weapon.right.get("sword", -1)) == 6, "the sword stays in the selected slot")
@@ -128,6 +151,24 @@ func run() -> void:
 	check(not (chest.get("item_storage") as Dictionary).has("sword"), "the sword is back in the arsenal list")
 	chest.call("_select_tab", "armor")
 	await process_frame
+	check(previews.has("armor_helm"), "armor card uses the game's three-dimensional armor model")
+	check(model_parts(previews.get("armor_helm")) > 0, "armor preview contains real model geometry")
+	if DisplayServer.get_name() != "headless":
+		chest.call("_select_tab", "resource")
+		for id: String in ["stone", "iron", "wolf_meat", "wolf_pelt"]:
+			chest.call("_model_icon", id)
+		for frame in 3: await process_frame
+		for id: String in ["wood", "stone", "iron", "wolf_meat", "wolf_pelt", "sword", "armor_helm"]:
+			check(visible_pixels(previews.get(id)) > 0, id + " preview renders visible pixels")
+		var capture_dir := OS.get_environment("MAFIOZI_CHEST_CAPTURE")
+		for arg: String in OS.get_cmdline_user_args():
+			if arg.begins_with("--capture-chest="): capture_dir = arg.trim_prefix("--capture-chest=")
+		if capture_dir != "":
+			DirAccess.make_dir_recursive_absolute(capture_dir)
+			for id: String in ["wood", "stone", "iron", "wolf_meat", "wolf_pelt", "sword", "armor_helm"]:
+				var image: Image = (previews[id] as SubViewport).get_texture().get_image()
+				image.save_png(capture_dir.path_join(id + ".png"))
+		chest.call("_select_tab", "armor")
 	check(bool(chest.call("_transfer", "armor_helm", 1, true)), "armor goes into the chest")
 	check(Array(scene.get_meta("chest_stored_items", [])).has("armor_helm"), "stored armor is hidden from Q")
 	check(bool(chest.call("_transfer", "armor_helm", 1, false)), "armor can return from the chest")
@@ -183,4 +224,6 @@ func run() -> void:
 	chest.call("close")
 	check(not bool(chest.call("is_open")), "the chest closes")
 	print("CHEST60_RESULT ", JSON.stringify({"checks": checks, "failures": failures}))
+	scene.queue_free()
+	for frame in 3: await process_frame
 	quit(0 if failures.is_empty() else 1)

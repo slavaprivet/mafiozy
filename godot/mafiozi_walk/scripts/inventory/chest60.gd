@@ -10,7 +10,6 @@ const ChestCard = preload("res://scripts/inventory/chest_card60.gd")
 const WeaponIcon = preload("res://scripts/building/weapon_icon.gd")
 const PlanIcon = preload("res://scripts/building/building_plan_icon.gd")
 const ARMOR_IDS := ["armor_helm", "armor_body", "armor_pants", "armor_boots"]
-const BASE_IDS := ["wood", "stone", "iron"]
 const SLOTS := 9
 
 var player: Node3D
@@ -52,6 +51,7 @@ var _slot_positions := {"weapon":{"left":{},"right":{}},
 var _amount_target_slot := -1
 var _amount_confirm: Button
 var _lid_tween: Tween
+var _preview_viewports: Dictionary = {}
 
 
 func install(at: Vector3, player_node: Node3D, inventory_node: Node, props_node: Node) -> Dictionary:
@@ -282,8 +282,7 @@ func _ids_for(side_left: bool) -> Array:
 	if _tab == "resource":
 		var ids: Array = []
 		for id: String in ResourceInventoryScript.CATALOG.keys():
-			if _resource_amount(id, side_left) > 0 or (side_left and BASE_IDS.has(id)) \
-					or _positions(side_left).has(id):
+			if _resource_amount(id, side_left) > 0:
 				ids.append(id)
 		return ids
 	var result: Array = []
@@ -371,9 +370,8 @@ func _transfer(id: String, amount: int, from_left: bool, target_slot: int = -1) 
 		_sync_kept_items()
 		_notify_arsenal()
 	_place_in_slot(id, not from_left, target_slot)
-	# Ресурс остаётся на своём месте с «× 0», чтобы ячейка не исчезала
-	# после переноса всей пачки. Орудие и броня по-прежнему уходят из списка.
-	if _tab != "resource" and _amount_of(id, from_left) <= 0:
+	# Когда стек исчерпан, в его ячейке видно «ПУСТО».
+	if _amount_of(id, from_left) <= 0:
 		_positions(from_left).erase(id)
 	refresh()
 	return true
@@ -591,6 +589,8 @@ func _card_data(id: String) -> Dictionary:
 
 
 func _make_item_icon(id: String) -> Control:
+	var model_icon := _model_icon(id)
+	if is_instance_valid(model_icon): return model_icon
 	if _tab == "resource":
 		var resource_icon := ResourceIcon.new() as Control
 		resource_icon.call("set_kind", str(_card_data(id).get("icon", "wood")))
@@ -612,6 +612,114 @@ func _make_item_icon(id: String) -> Control:
 	var weapon_icon := WeaponIcon.new() as Control
 	weapon_icon.call("set_weapon", id)
 	return weapon_icon
+
+
+## Настоящие игровые меши рендерятся один раз в прозрачную миниатюру.
+## Карточки и призрак переноса используют одну текстуру, без рендера каждый кадр.
+func _model_icon(id: String) -> Control:
+	if not is_instance_valid(_ui): return null
+	var viewport: SubViewport = _preview_viewports.get(id)
+	if not is_instance_valid(viewport):
+		viewport = SubViewport.new()
+		viewport.size = Vector2i(256, 160)
+		viewport.transparent_bg = true
+		viewport.own_world_3d = true
+		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_ui.add_child(viewport)
+		var stage := Node3D.new()
+		viewport.add_child(stage)
+		if not _build_icon_model(stage, id):
+			viewport.queue_free()
+			return null
+		var camera := Camera3D.new()
+		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		camera.current = true
+		var bounds := _icon_bounds(stage)
+		var center := bounds.get_center()
+		camera.size = maxf(maxf(0.75, bounds.size.y * 1.5),
+			maxf(bounds.size.x / 1.6 * 1.4, bounds.size.z * 1.35))
+		if _tab == "weapon" and ArsenalUiScript.MELEE_IDS.has(id) and id != "shield":
+			camera.size *= 0.85
+		camera.position = center + Vector3(0.7, 0.9, 1.8).normalized() * maxf(3.0, bounds.size.length() * 2.0)
+		stage.add_child(camera)
+		camera.look_at(center)
+		var light := DirectionalLight3D.new()
+		light.rotation = Vector3(-0.8, 0.6, -0.4)
+		light.light_energy = 1.5
+		stage.add_child(light)
+		var environment := Environment.new()
+		environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		environment.ambient_light_color = Color("e8dfd2")
+		environment.ambient_light_energy = 0.8
+		var world_environment := WorldEnvironment.new()
+		world_environment.environment = environment
+		viewport.add_child(world_environment)
+		_preview_viewports[id] = viewport
+		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var picture := TextureRect.new()
+	picture.texture = viewport.get_texture()
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	return picture
+
+
+func _build_icon_model(stage: Node3D, id: String) -> bool:
+	if _tab == "resource":
+		if not is_instance_valid(props): return false
+		if id == "wood":
+			var log_mesh: Mesh = (props.get("_meshes") as Dictionary).get("pickup_log")
+			if not is_instance_valid(log_mesh): return false
+			for index in 3:
+				var log_piece := MeshInstance3D.new()
+				log_piece.mesh = log_mesh
+				log_piece.rotation.z = PI * 0.5
+				log_piece.position = Vector3(0.0, float(index / 2) * 0.22, (float(index % 2) - 0.5) * 0.25)
+				stage.add_child(log_piece)
+			return true
+		var chunk: Mesh = props.call("_pickup_chunk_mesh", id)
+		if not is_instance_valid(chunk): return false
+		var pieces := 3 if id in ["stone", "iron"] else 1
+		for index in pieces:
+			var resource_piece := MeshInstance3D.new()
+			resource_piece.mesh = chunk
+			if pieces > 1:
+				resource_piece.position = Vector3((float(index % 2) - 0.5) * 0.34,
+					float(index / 2) * 0.16, float(index % 3 - 1) * 0.10)
+				resource_piece.rotation.y = float(index) * 0.34
+			elif id.ends_with("_pelt") or id.ends_with("_meat"):
+				resource_piece.scale = Vector3.ONE * 1.25
+			stage.add_child(resource_piece)
+		return true
+	if id.begins_with("armor_"):
+		var slot := str({"armor_helm":"head", "armor_body":"torso",
+			"armor_pants":"legs", "armor_boots":"feet"}.get(id, ""))
+		var armor_visual: Node = player.get_node_or_null("CastleArmorVisual") if is_instance_valid(player) else null
+		if slot.is_empty() or not is_instance_valid(armor_visual): return false
+		var armor_model: Node3D = armor_visual.call("make_ground_preview", "heavy_" + slot)
+		if not is_instance_valid(armor_model): return false
+		stage.add_child(armor_model)
+		return true
+	if not ArsenalUiScript.MELEE_IDS.has(id): return false
+	var scene := get_tree().current_scene
+	var prototype: Node = scene.get("preview_sword_prototype") if scene != null else null
+	if not is_instance_valid(prototype): return false
+	var weapon_model: Node3D
+	if id == "shield": weapon_model = prototype.call("_build_shield_model", stage)
+	else: weapon_model = prototype.call("_build_weapon_model", stage, id)
+	return is_instance_valid(weapon_model)
+
+
+func _icon_bounds(stage: Node3D) -> AABB:
+	var found := false
+	var bounds := AABB(Vector3.ZERO, Vector3.ONE)
+	for child: Node in stage.find_children("*", "VisualInstance3D", true, false):
+		if not (child is MeshInstance3D or child is MultiMeshInstance3D): continue
+		var part := child as Node3D
+		var local_bounds: AABB = part.call("get_aabb")
+		var transformed: AABB = (stage.global_transform.affine_inverse() * part.global_transform) * local_bounds
+		bounds = bounds.merge(transformed) if found else transformed
+		found = true
+	return bounds
 
 
 func _card(grid: GridContainer, id: String, amount: int, side_left: bool, index: int) -> void:
@@ -844,8 +952,10 @@ func _build_amount_bar() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 7)
 	_slider_row.add_child(header)
-	_amount_icon = ResourceIcon.new() as Control
-	_amount_icon.custom_minimum_size = Vector2(32, 27)
+	_amount_icon = TextureRect.new()
+	(_amount_icon as TextureRect).expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	(_amount_icon as TextureRect).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_amount_icon.custom_minimum_size = Vector2(38, 30)
 	header.add_child(_amount_icon)
 	_amount_label = Label.new()
 	_amount_label.add_theme_font_size_override("font_size", 14)
@@ -889,7 +999,9 @@ func _select_for_slider(id: String, from_left: bool, target_slot: int = -1) -> v
 	_amount_slider.max_value = maxi(_amount_amount, 1)
 	_amount_slider.value = mini(1, _amount_amount)
 	_amount_applying = false
-	_amount_icon.call("set_kind", str(_card_data(id).get("icon", "wood")))
+	var resource_preview := _model_icon(id) as TextureRect
+	if is_instance_valid(resource_preview):
+		(_amount_icon as TextureRect).texture = resource_preview.texture
 	_amount_popup.visible = true
 	_update_amount_text(int(_amount_slider.value))
 	_position_amount_popup(id, from_left)
