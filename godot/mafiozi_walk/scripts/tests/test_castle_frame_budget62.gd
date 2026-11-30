@@ -12,7 +12,7 @@ func run() -> void:
 	var process_sum := 0.0
 	var physics_sum := 0.0
 	var frames := 0
-	for i in 300:
+	for i in 720:
 		await process_frame
 		frames += 1
 		process_sum += Performance.get_monitor(Performance.TIME_PROCESS)
@@ -25,7 +25,7 @@ func run() -> void:
 				"physics_ms": physics_sum * 1000.0 / 60.0,
 				"draws": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 				"bandits": get_nodes_in_group("bandit60").size(),
-				"squad": get_nodes_in_group("player_squad_archer60").size()}))
+				"squad": get_nodes_in_group("squad_archer").size()}))
 			window_started = Time.get_ticks_msec()
 			process_sum = 0.0
 			physics_sum = 0.0
