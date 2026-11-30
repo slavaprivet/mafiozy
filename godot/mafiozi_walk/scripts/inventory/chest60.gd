@@ -556,7 +556,8 @@ func refresh() -> void:
 		var total := 0
 		var source: Dictionary = res_storage if _tab == "resource" else item_storage
 		for value in source.values(): total += int(value)
-		_right_count.text = "В СУНДУКЕ: %d" % total
+		_right_count.text = ("В СУНДУКЕ: %d · МОНЕТЫ: %d ₡" % [total, int(res_storage.get("coins", 0))]) \
+			if _tab == "resource" else "В СУНДУКЕ: %d" % total
 
 
 func _total_left() -> int:
@@ -668,6 +669,35 @@ func _model_icon(id: String) -> Control:
 
 func _build_icon_model(stage: Node3D, id: String) -> bool:
 	if _tab == "resource":
+		if id == "coins":
+			var gold := StandardMaterial3D.new()
+			gold.albedo_color = Color("e2ac42")
+			gold.metallic = 0.78
+			gold.roughness = 0.26
+			var rim := StandardMaterial3D.new()
+			rim.albedo_color = Color("8b5b21")
+			rim.metallic = 0.65
+			for index in 3:
+				var coin := MeshInstance3D.new()
+				var disk := CylinderMesh.new()
+				disk.top_radius = 0.34
+				disk.bottom_radius = 0.34
+				disk.height = 0.055
+				coin.mesh = disk
+				coin.material_override = gold
+				coin.position = Vector3((float(index) - 1.0) * 0.29, float(index) * 0.035, float(index % 2) * 0.13)
+				coin.rotation = Vector3(0.12, float(index) * 0.35, 0.14)
+				stage.add_child(coin)
+				var edge := MeshInstance3D.new()
+				var ring := TorusMesh.new()
+				ring.inner_radius = 0.318
+				ring.outer_radius = 0.35
+				edge.mesh = ring
+				edge.material_override = rim
+				edge.position = coin.position + Vector3.UP * 0.03
+				edge.rotation = coin.rotation
+				stage.add_child(edge)
+			return true
 		if not is_instance_valid(props): return false
 		if id == "wood":
 			var log_mesh: Mesh = (props.get("_meshes") as Dictionary).get("pickup_log")
