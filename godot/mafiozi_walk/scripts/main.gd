@@ -35,6 +35,7 @@ const ResourceInventory = preload("res://scripts/inventory/resource_inventory.gd
 const SiegeWallDressing = preload("res://scripts/city/siege_wall_dressing.gd")
 const AnimalPopulation = preload("res://scripts/animals/animal_population.gd")
 const Chest60 = preload("res://scripts/inventory/chest60.gd")
+const Merchant60 = preload("res://scripts/trade/merchant60.gd")
 const Villager60 = preload("res://scripts/trade/villager60.gd")
 const CastleWallDefense24 = preload("res://scripts/city/castle_wall_defense24.gd")
 const FootstepsScript = preload("res://scripts/audio/footsteps.gd")  # DSH_STEPS
@@ -128,6 +129,7 @@ var preview_battlefield: Node3D
 var preview_battlefield_props: Node3D
 var preview_animals: Node3D
 var preview_chest60: StaticBody3D
+var preview_merchant60: CharacterBody3D
 var preview_villagers60: Array[Node3D] = []
 var preview_resource_inventory: CanvasLayer
 var _footsteps: Node  # DSH_STEPS
@@ -903,6 +905,15 @@ func _build_castle_map() -> bool:
 		chest.call("install", battlefield.to_global(Vector3(2.6, chest_ground, 103.0)),
 			_player, preview_resource_inventory, field_props)
 		preview_chest60 = chest
+		var merchant := Merchant60.new() as CharacterBody3D
+		merchant.name = "FieldMerchant60"
+		battlefield.add_child(merchant)
+		var merchant_ground := 0.0
+		if battlefield.has_method("terrain_height"):
+			merchant_ground = float(battlefield.call("terrain_height", -8.0, 90.0))
+		merchant.call("install", battlefield.to_global(Vector3(-8.0, merchant_ground + 0.1, 90.0)),
+			_player, preview_resource_inventory)
+		preview_merchant60 = merchant
 		preview_villagers60.clear()
 		var villager_setup := [["woodcutter", Vector3(-6.0, 0.0, 86.0)],
 			["miner", Vector3(2.0, 0.0, 84.0)], ["warrior", Vector3(7.0, 0.0, 86.0)]]
@@ -1486,6 +1497,10 @@ func _current_door_action() -> Dictionary:
 		if not is_instance_valid(villager_node) or not villager_node.has_method("prompt"): continue
 		var villager_action: Dictionary = villager_node.call("prompt")
 		if not villager_action.is_empty(): return villager_action
+	for merchant_node: Node in get_tree().get_nodes_in_group("merchant60"):
+		if not is_instance_valid(merchant_node) or not merchant_node.has_method("prompt"): continue
+		var merchant_action: Dictionary = merchant_node.call("prompt")
+		if not merchant_action.is_empty(): return merchant_action
 	for chest_node: Node in get_tree().get_nodes_in_group("chest60"):
 		if not is_instance_valid(chest_node) or not chest_node.has_method("prompt"): continue
 		var chest_action: Dictionary = chest_node.call("prompt")

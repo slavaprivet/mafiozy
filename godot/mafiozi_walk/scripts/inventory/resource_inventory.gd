@@ -44,13 +44,17 @@ const CATALOG := {
 		"title":"Мясо кабана", "subtitle":"Сырое", "category":"ДОБЫЧА",
 		"description":"Плотное мясо дикого кабана, добытое на охоте.", "icon":"meat"
 	},
+	"coins": {
+		"title":"Монеты", "subtitle":"Валюта", "category":"ТОРГОВЛЯ",
+		"description":"Монеты для покупок у торговца.", "icon":"coin"
+	},
 	"boar_pelt": {
 		"title":"Шкура кабана", "subtitle":"Щетина", "category":"ДОБЫЧА",
 		"description":"Прочная кабанья шкура с густой щетиной.", "icon":"pelt"
 	}
 }
 
-var _counts := {"wood":0,"stone":0,"iron":0,"wolf_meat":0,"wolf_pelt":0,"bear_meat":0,"bear_pelt":0,"boar_meat":0,"boar_pelt":0}
+var _counts := {"wood":0,"stone":0,"iron":0,"wolf_meat":0,"wolf_pelt":0,"bear_meat":0,"bear_pelt":0,"boar_meat":0,"boar_pelt":0,"coins":0}
 var _overlay: Control
 var _window: PanelContainer
 var _shown_ids: Array = []

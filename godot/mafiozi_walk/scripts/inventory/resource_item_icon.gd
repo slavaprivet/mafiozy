@@ -28,6 +28,16 @@ func _draw() -> void:
 	if icon_kind == "pelt":
 		_draw_pelt()
 		return
+	if icon_kind == "coin":
+		var center := size * 0.5
+		var radius := minf(size.x, size.y) * 0.29
+		draw_circle(center + Vector2(3, 4), radius, Color("806133"))
+		draw_circle(center, radius, Color("be8734"))
+		draw_circle(center - Vector2(2, 3), radius * 0.82, Color("f4cf73"))
+		draw_arc(center - Vector2(2, 3), radius * 0.62, 0, TAU, 32, Color("9d692b"), 2.0)
+		draw_string(ThemeDB.fallback_font, center + Vector2(-9, 8), "₡",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("765020"))
+		return
 	var center := size * 0.5
 	draw_circle(center, minf(size.x,size.y)*0.25,Color("77817e"))
 	draw_string(ThemeDB.fallback_font,center-Vector2(5,-5),"?",HORIZONTAL_ALIGNMENT_LEFT,-1,22,Color.WHITE)
