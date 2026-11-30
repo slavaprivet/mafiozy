@@ -7,6 +7,7 @@ extends CharacterBody3D
 ## Воин: идёт за игроком и бьёт волков и медведей.
 
 const GROUP := "villager60"
+const CHOP_SECONDS := 5.0
 const MedievalVisual = preload("res://scripts/trade/villager_visual60.gd")
 const ROLES := {
 	"woodcutter": {"title": "Лесоруб", "kind": "wood", "price": 25},
@@ -31,7 +32,8 @@ var _wander_wait := 0.0
 var _bob := 0.0
 var _swing := 0.0
 var _attack_cd := 0.0
-var _chop_tick := 0.0
+var _attack_landed := false
+var _chop_elapsed := 0.0
 var _arms: Array[Node3D] = []
 var _body_pivot: Node3D
 var _head: Node3D
@@ -241,7 +243,7 @@ func _wander(delta: float) -> void:
 		var reach := randf_range(1.0, 4.0)
 		_wander_target(angle, reach)
 		_wander_wait = randf_range(2.5, 6.0)
-	_move_towards(_target, 0.8, delta)
+	_move_towards(_target, 1.55, delta)
 
 
 func _wander_target(angle: float, reach: float) -> void:
@@ -254,7 +256,7 @@ func _worker_step(_delta: float) -> void:
 		if global_position.distance_to(player.global_position) > 3.0:
 			_state = "follow"
 			_swing = 0.0
-			_move_towards(player.global_position, 2.0, _delta)
+			_move_towards(player.global_position, 2.25, _delta)
 			return
 		_state = "idle"
 		velocity = Vector3.ZERO
@@ -264,7 +266,7 @@ func _worker_step(_delta: float) -> void:
 		var drop := _deposit_point()
 		if global_position.distance_to(drop) > 2.2:
 			_state = "carry"
-			_move_towards(drop, 1.6, _delta)
+			_move_towards(drop, 1.95, _delta)
 			return
 		_deposit()
 		return
@@ -273,24 +275,28 @@ func _worker_step(_delta: float) -> void:
 		var spot := _nearest_resource()
 		if spot == Vector3.ZERO:
 			_state = "idle"
-			_move_towards(home, 0.8, _delta)
+			_move_towards(home, 1.55, _delta)
 			return
 		_target = spot
+		_chop_elapsed = 0.0
 	if global_position.distance_to(_target) > 1.9:
 		_state = "walk"
-		_move_towards(_target, 1.6, _delta)
+		_move_towards(_target, 2.10, _delta)
 		return
-	_state = "chop"
+	if _state != "chop":
+		_state = "chop"
+		_chop_elapsed = 0.0
+		_swing = 0.0
 	velocity = Vector3.ZERO
-	_swing = fmod(_swing + _delta * 4.0, TAU)
-	_chop_tick += _delta
-	if _chop_tick >= 0.55:
-		# Щепки и искры в точке удара: видно, что житель реально рубит.
-		_chop_tick = 0.0
+	var previous_swing := _swing
+	_swing = fmod(_swing + _delta * TAU / 0.65, TAU)
+	if previous_swing < PI and _swing >= PI:
+		# Щепки и искры возникают при видимом контакте инструмента.
 		if is_instance_valid(props) and props.has_method("chop_feedback"):
 			props.call("chop_feedback", _target + Vector3.UP * 1.1, resource_kind())
-	if _timer >= 3.4:
-		_timer = 0.0
+	_chop_elapsed += _delta
+	if _chop_elapsed >= CHOP_SECONDS:
+		_chop_elapsed = 0.0
 		cargo = 3 if resource_kind() == "wood" else 2
 		cargo_kind = resource_kind()
 		_cargo_visual.visible = true
@@ -307,12 +313,14 @@ func _warrior_step(delta: float) -> void:
 			_face_towards((foe as Node3D).global_position, delta)
 			if _attack_cd <= 0.0:
 				_attack_cd = 1.1
-				_swing = 0.0
+				_attack_landed = false
+			if not _attack_landed and _attack_cd <= 0.55:
+				_attack_landed = true
 				if foe.has_method("take_hit"):
 					foe.call("take_hit", (foe as Node3D).global_position + Vector3.UP * 0.8, 12.0, "sword", 6.0)
 			return
 		_state = "fight"
-		_move_towards((foe as Node3D).global_position, 2.0, delta)
+		_move_towards((foe as Node3D).global_position, 2.65, delta)
 		return
 	# Иначе держимся рядом с флагом (или с игроком).
 	var guard := _deposit_point()
@@ -320,7 +328,7 @@ func _warrior_step(delta: float) -> void:
 		guard = player.global_position
 	if global_position.distance_to(guard) > 4.0:
 		_state = "guard"
-		_move_towards(guard, 1.7, delta)
+		_move_towards(guard, 2.0, delta)
 	else:
 		_state = "idle"
 		velocity = Vector3.ZERO

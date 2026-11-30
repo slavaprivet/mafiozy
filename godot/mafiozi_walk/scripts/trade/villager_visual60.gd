@@ -12,6 +12,8 @@ var cargo_visual: MeshInstance3D
 var _right_arm := -1
 var _right_forearm := -1
 var _left_arm := -1
+var _left_forearm := -1
+var _chest_bone := -1
 var _work_phase := 0.0
 
 
@@ -59,6 +61,10 @@ func build(role_id: String) -> bool:
 			"HAIR", "SKIN":
 				material.vertex_color_use_as_albedo = true
 				material.vertex_color_is_srgb = false
+				if original.resource_name == "SKIN":
+					material.albedo_color = Color("fff1e1") if role == "woodcutter" else Color("ead4c4") if role == "miner" else Color("d5b49d")
+				else:
+					material.albedo_color = Color("493b30") if role == "woodcutter" else Color("383234") if role == "miner" else Color("292b32")
 		part.set_surface_override_material(0, material)
 	for node: Node in hero.find_children("*", "AnimationPlayer", true, false):
 		(node as AnimationPlayer).stop()
@@ -70,7 +76,10 @@ func build(role_id: String) -> bool:
 	_right_arm = skeleton.find_bone("upperarm_r")
 	_right_forearm = skeleton.find_bone("forearm_r")
 	_left_arm = skeleton.find_bone("upperarm_l")
+	_left_forearm = skeleton.find_bone("forearm_l")
+	_chest_bone = skeleton.find_bone("chest")
 	_add_medieval_clothes()
+	_add_face_details()
 	_add_hand_tool()
 	_add_cargo(normalized)
 	return true
@@ -194,22 +203,56 @@ func _add_hand_tool() -> void:
 			_box(grip, "StoneMasonHammer", Vector3(0.72, 0.28, 0.28), Vector3(0, -1.40, 0), iron)
 
 
-func _add_cargo(normalized: Node3D) -> void:
+func _add_face_details() -> void:
+	# The source hero already has an expressive face; these bone-owned pieces give
+	# each occupation a distinct, stable identity without a static replacement head.
+	var head := _attachment("head")
+	var face := Node3D.new()
+	face.name = "FaceVariant"
+	face.position.y = 0.6
+	head.add_child(face)
+	var hair := _mat("493b30") if role == "woodcutter" else _mat("383234") if role == "miner" else _mat("292b32")
+	if role == "woodcutter":
+		for side in [-1.0, 1.0]:
+			var moustache := _cylinder(face, "WoodcutterMoustache", 0.06, 0.13, 0.30,
+				Vector3(side * 0.15, -0.09, 0.57), hair)
+			moustache.rotation.z = side * 0.40
+	elif role == "miner":
+		_cylinder(face, "StonecutterBeard", 0.34, 0.12, 0.44,
+			Vector3(0, -0.30, 0.38), hair)
+		for side in [-1.0, 1.0]:
+			_cylinder(face, "StonecutterMoustache", 0.08, 0.10, 0.28,
+				Vector3(side * 0.14, -0.08, 0.56), hair)
+	else:
+		_box(face, "WarriorCheekScar", Vector3(0.035, 0.25, 0.025),
+			Vector3(0.34, -0.10, 0.42), _mat("8b675a"))
+
+
+func _add_cargo(_normalized: Node3D) -> void:
+	var shoulder := _attachment("chest")
 	cargo_visual = MeshInstance3D.new()
 	cargo_visual.name = "CarriedResources"
 	cargo_visual.mesh = SphereMesh.new() if role == "miner" else CylinderMesh.new()
 	if role == "miner":
-		(cargo_visual.mesh as SphereMesh).radius = 0.33
-		(cargo_visual.mesh as SphereMesh).height = 0.55
+		(cargo_visual.mesh as SphereMesh).radius = 0.53
+		(cargo_visual.mesh as SphereMesh).height = 0.88
 	else:
 		(cargo_visual.mesh as CylinderMesh).top_radius = 0.21
 		(cargo_visual.mesh as CylinderMesh).bottom_radius = 0.23
-		(cargo_visual.mesh as CylinderMesh).height = 0.82
+		(cargo_visual.mesh as CylinderMesh).height = 1.30
 		cargo_visual.rotation.z = PI * 0.5
 	cargo_visual.material_override = _mat("777773") if role == "miner" else _mat("80512e")
-	cargo_visual.position = Vector3(0.4, 3.05, -0.45)
+	cargo_visual.position = Vector3(-0.66, 0.67, 0.30) if role == "miner" else Vector3(-0.90, 0.83, 0.18)
+	if role == "woodcutter":
+		for offset in [Vector3(0, 0.33, 0.11), Vector3(0, -0.12, 0.32)]:
+			var log := MeshInstance3D.new()
+			log.name = "ShoulderLog"
+			log.mesh = cargo_visual.mesh
+			log.material_override = cargo_visual.material_override
+			log.position = offset
+			cargo_visual.add_child(log)
 	cargo_visual.visible = false
-	normalized.add_child(cargo_visual)
+	shoulder.add_child(cargo_visual)
 
 
 func update_pose(delta: float, horizontal_velocity: Vector3, state: String,
@@ -220,13 +263,22 @@ func update_pose(delta: float, horizontal_velocity: Vector3, state: String,
 	var poses: Array[Transform3D] = sample["poses"]
 	if state == "chop":
 		_work_phase = work_phase
-		_pose_arm(poses, _right_arm, -0.7 - maxf(0.0, sin(_work_phase)) * 1.35)
-		_pose_arm(poses, _right_forearm, -0.45)
-		_pose_arm(poses, _left_arm, -0.25)
+		var strike := 0.5 - 0.5 * cos(_work_phase)
+		_pose_arm(poses, _right_arm, -2.40 + strike * 2.15)
+		_pose_arm(poses, _right_forearm, -0.55 + strike * 0.40)
+		_pose_arm(poses, _left_arm, -0.55 - strike * 0.25)
+		_pose_arm(poses, _left_forearm, -0.55)
+		_pose_arm(poses, _chest_bone, -0.10 + strike * 0.22)
+	elif state == "carry" and cargo_visual.visible:
+		_pose_arm(poses, _left_arm, -1.15)
+		_pose_arm(poses, _left_forearm, -0.80)
 	elif state == "fight" and attack_cooldown > 0.25:
-		var strike := sin((1.1 - attack_cooldown) * 6.0)
-		_pose_arm(poses, _right_arm, -0.9 - maxf(0.0, strike) * 1.0)
-		_pose_arm(poses, _right_forearm, -0.4)
+		var progress := clampf((1.1 - attack_cooldown) / 0.85, 0.0, 1.0)
+		var strike := 0.5 - 0.5 * cos(progress * TAU)
+		_pose_arm(poses, _right_arm, -1.65 + strike * 1.45)
+		_pose_arm(poses, _right_forearm, -0.35 - strike * 0.30)
+		_pose_arm(poses, _left_arm, -0.35)
+		_pose_arm(poses, _chest_bone, -0.06 + strike * 0.15)
 	for bone in range(poses.size()): skeleton.set_bone_pose(bone, poses[bone])
 	motion.position = sample["visual_offset"]
 
