@@ -502,25 +502,26 @@ func _panel_body(panel: PanelContainer, title_text: String, hint_text: String) -
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", Color("382b1f"))
 	box.add_child(title)
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 6)
-	box.add_child(tabs)
-	var labels := {"weapon": "ОРУДИЕ", "armor": "БРОНЯ", "resource": "РЕСУРСЫ"}
-	for tab_id: String in ["weapon", "armor", "resource"]:
-		var tab := Button.new()
-		tab.text = str(labels[tab_id])
-		tab.custom_minimum_size = Vector2(112, 30)
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.add_theme_font_size_override("font_size", 12)
-		var hover_style := _style("fff1d0", "d99027", 7)
-		tab.add_theme_stylebox_override("hover", hover_style)
-		tab.add_theme_stylebox_override("pressed", hover_style)
-		for color_key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			tab.add_theme_color_override(color_key, Color("382b1f"))
-		tab.pressed.connect(_select_tab.bind(tab_id))
-		tabs.add_child(tab)
-		if not _tab_buttons.has(tab_id): _tab_buttons[tab_id] = []
-		_tab_buttons[tab_id].append(tab)
+	if title_text == "ИНВЕНТАРЬ":
+		var tabs := HBoxContainer.new()
+		tabs.add_theme_constant_override("separation", 6)
+		box.add_child(tabs)
+		var labels := {"weapon": "ОРУДИЕ", "armor": "БРОНЯ", "resource": "РЕСУРСЫ"}
+		for tab_id: String in ["weapon", "armor", "resource"]:
+			var tab := Button.new()
+			tab.text = str(labels[tab_id])
+			tab.custom_minimum_size = Vector2(112, 30)
+			tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tab.add_theme_font_size_override("font_size", 12)
+			var hover_style := _style("fff1d0", "d99027", 7)
+			tab.add_theme_stylebox_override("hover", hover_style)
+			tab.add_theme_stylebox_override("pressed", hover_style)
+			for color_key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				tab.add_theme_color_override(color_key, Color("382b1f"))
+			tab.pressed.connect(_select_tab.bind(tab_id))
+			tabs.add_child(tab)
+			if not _tab_buttons.has(tab_id): _tab_buttons[tab_id] = []
+			_tab_buttons[tab_id].append(tab)
 	var hint := Label.new()
 	hint.text = hint_text
 	hint.add_theme_font_size_override("font_size", 12)

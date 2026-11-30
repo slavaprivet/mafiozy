@@ -189,26 +189,27 @@ func run() -> void:
 		check(int((chest.get("res_storage") as Dictionary).get("stone", 0)) == 2,
 			"real mouse drag transfers the selected stone into the chest")
 	var category_buttons: Dictionary = chest.get("_tab_buttons")
-	check((category_buttons.get("armor", []) as Array).size() == 2,
-		"inventory and chest each have an armor tab")
+	check((category_buttons.get("armor", []) as Array).size() == 1
+		and (category_buttons["armor"][0] as Button).visible,
+		"category controls appear only above the player inventory")
 	(category_buttons["armor"][0] as Button).pressed.emit()
 	check(str(chest.get("_tab")) == "armor", "inventory armor tab switches the shared category")
 	check(str(((chest.get("_right_grid") as GridContainer).get_child(0).get_child(0) as Label).text) == "ПУСТО",
 		"resource contents disappear from chest while armor tab is selected")
-	(category_buttons["resource"][1] as Button).pressed.emit()
-	check(str(chest.get("_tab")) == "resource", "chest resource tab switches both panels")
+	(category_buttons["resource"][0] as Button).pressed.emit()
+	check(str(chest.get("_tab")) == "resource", "inventory resource tab switches both panels")
 	check((chest.call("_ids_for", false) as Array).has("wood"),
 		"chest resources reappear only in their own tab")
-	click_control(category_buttons["armor"][1] as Button, chest.get_viewport())
+	click_control(category_buttons["armor"][0] as Button, chest.get_viewport())
 	await process_frame
-	check(str(chest.get("_tab")) == "armor", "mouse click on chest armor tab changes both panels")
+	check(str(chest.get("_tab")) == "armor", "mouse click on inventory armor tab changes both panels")
 	if DisplayServer.get_name() != "headless" and OS.get_environment("MAFIOZI_CHEST_CAPTURE") != "":
 		for frame in 3: await process_frame
 		var capture_dir := OS.get_environment("MAFIOZI_CHEST_CAPTURE")
 		DirAccess.make_dir_recursive_absolute(capture_dir)
 		chest.get_viewport().get_texture().get_image().save_png(capture_dir.path_join("armor_tab.png"))
-	(category_buttons["weapon"][1] as Button).pressed.emit()
-	check(str(chest.get("_tab")) == "weapon", "chest weapon tab switches both panels")
+	(category_buttons["weapon"][0] as Button).pressed.emit()
+	check(str(chest.get("_tab")) == "weapon", "inventory weapon tab switches both panels")
 	check(str(((chest.get("_right_grid") as GridContainer).get_child(0).get_child(0) as Label).text) == "ПУСТО",
 		"the weapon tab does not show stored resources")
 	chest.call("_select_tab", "weapon")
