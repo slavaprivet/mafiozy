@@ -48,7 +48,7 @@ var _resource_inventory: Node
 var _player_actor: CharacterBody3D
 var _falling_trees: Array[Dictionary] = []
 var _tree_logs: Array[WeakRef] = []
-var _stone_pickup_mesh: BoxMesh
+var _pickup_chunk_meshes: Dictionary = {}
 var _pending_tree_logs: Array[Dictionary] = []
 var _tree_hp_label: Label3D
 var _tree_hp_meter: Image
@@ -1314,10 +1314,116 @@ func _drain_pending_tree_logs() -> void:
 		_spawn_log_body(_pending_tree_logs.pop_front())
 
 func _stone_block_mesh() -> BoxMesh:
-	if is_instance_valid(_stone_pickup_mesh): return _stone_pickup_mesh
-	var material:=StandardMaterial3D.new(); material.albedo_color=Color("8d8d86"); material.roughness=0.96
-	var mesh:=BoxMesh.new(); mesh.size=Vector3(0.42,0.26,0.34); mesh.material=material
-	_stone_pickup_mesh=mesh; return mesh
+	return _pickup_chunk_mesh("stone") as BoxMesh
+
+## Блок камня и кусок руды - отдельные меши со своим материалом; каждый обломок
+## валуна подбирается как бревно, поэтому меш должен читаться и по одному.
+func _pickup_chunk_mesh(resource: String) -> Mesh:
+	var cached: Mesh = _pickup_chunk_meshes.get(resource)
+	if is_instance_valid(cached): return cached
+	var material:=StandardMaterial3D.new()
+	var mesh: Mesh
+	if resource == "iron":
+		material.albedo_color=Color("4a3a2c"); material.roughness=0.72; material.metallic=0.35
+		var nugget:=SphereMesh.new(); nugget.radius=0.19; nugget.height=0.30
+		nugget.radial_segments=6; nugget.rings=3; nugget.material=material
+		mesh=nugget
+	elif resource.ends_with("_meat"):
+		mesh=_make_meat_mesh()
+	elif resource.ends_with("_pelt"):
+		mesh=_make_pelt_mesh(resource)
+	else:
+		material.albedo_color=Color("6f6e67"); material.roughness=0.96
+		var block:=BoxMesh.new(); block.size=Vector3(0.40,0.24,0.32); block.material=material
+		mesh=block
+	_pickup_chunk_meshes[resource]=mesh; return mesh
+
+## Кусок мяса: сплюснутая плоть с торчащей костью, цвета запечены в вершины.
+func _make_meat_mesh() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var chunk := SphereMesh.new()
+	chunk.radius = 0.13
+	chunk.height = 0.20
+	chunk.radial_segments = 9
+	chunk.rings = 5
+	_append_tinted(tool, chunk, Transform3D(Basis().scaled(Vector3(1.05, 0.82, 1.25)), Vector3.ZERO), Color("8f2f26"))
+	var fat := SphereMesh.new()
+	fat.radius = 0.085
+	fat.height = 0.09
+	_append_tinted(tool, fat, Transform3D(Basis().scaled(Vector3(1.0, 0.35, 0.8)), Vector3(0.02, 0.10, 0.02)), Color("b0604a"))
+	var bone := CylinderMesh.new()
+	bone.top_radius = 0.026
+	bone.bottom_radius = 0.032
+	bone.height = 0.22
+	bone.radial_segments = 6
+	_append_tinted(tool, bone, Transform3D(Basis.from_euler(Vector3(0.85, 0.0, 0.30)), Vector3(0.11, 0.02, -0.07)), Color("e7dcc4"))
+	var knob := SphereMesh.new()
+	knob.radius = 0.035
+	knob.height = 0.06
+	_append_tinted(tool, knob, Transform3D(Basis.IDENTITY, Vector3(0.20, 0.08, -0.09)), Color("efe6d2"))
+	tool.generate_normals()
+	var mesh := tool.commit()
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.roughness = 0.72
+	mesh.surface_set_material(0, material)
+	return mesh
+
+## Шкура: распластанный меховой лоскут с лапами и светлой изнанкой.
+func _make_pelt_mesh(resource: String) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hide := SphereMesh.new()
+	hide.radius = 0.5
+	hide.height = 1.0
+	hide.radial_segments = 10
+	hide.rings = 4
+	var wolf := resource == "wolf_pelt"
+	var boar := resource == "boar_pelt"
+	var hide_color := Color("6e6e73") if wolf else Color("66513a") if boar else Color("54402a")
+	var paw_color := Color("59595e") if wolf else Color("49382c") if boar else Color("5c4730")
+	var inner_color := Color("8a8a90") if wolf else Color("a08762") if boar else Color("6d5334")
+	_append_tinted(tool, hide, Transform3D(Basis().scaled(Vector3(0.40, 0.075, 0.32)), Vector3.ZERO), hide_color)
+	for side in [-1.0, 1.0]:
+		var paw := SphereMesh.new()
+		paw.radius = 0.5
+		paw.height = 1.0
+		paw.radial_segments = 7
+		paw.rings = 3
+		_append_tinted(tool, paw, Transform3D(Basis().scaled(Vector3(0.085, 0.035, 0.075)),
+			Vector3(0.24 * side, 0.0, -0.16)), paw_color)
+		_append_tinted(tool, paw, Transform3D(Basis().scaled(Vector3(0.075, 0.030, 0.065)),
+			Vector3(0.22 * side, 0.0, 0.17)), paw_color)
+	# Светлая изнанка и хребет.
+	var inner := SphereMesh.new()
+	inner.radius = 0.5
+	inner.height = 1.0
+	inner.radial_segments = 9
+	inner.rings = 3
+	_append_tinted(tool, inner, Transform3D(Basis().scaled(Vector3(0.20, 0.020, 0.155)),
+		Vector3(0.0, 0.045, -0.01)), inner_color)
+	tool.generate_normals()
+	var mesh := tool.commit()
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.roughness = 1.0
+	mesh.surface_set_material(0, material)
+	return mesh
+
+## Сливает примитив в общий меш с запечённым цветом вершин.
+func _append_tinted(tool: SurfaceTool, mesh: Mesh, transform: Transform3D, tint: Color) -> void:
+	var arrays := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	if indices.is_empty():
+		for index in vertices.size(): indices.append(index)
+	var normal_basis := transform.basis.inverse().transposed()
+	for index in indices:
+		tool.set_color(tint)
+		tool.set_normal((normal_basis * normals[index]).normalized())
+		tool.add_vertex(transform * vertices[index])
 
 
 func _spawn_log_body(spec: Dictionary) -> RigidBody3D:
@@ -1327,20 +1433,34 @@ func _spawn_log_body(spec: Dictionary) -> RigidBody3D:
 	var resource:=str(spec.get("resource","wood"))
 	body.set_meta("battlefield_log",true); body.set_meta("wood_units",units); body.set_meta("inventory_stack",stack)
 	body.set_meta("pickup_resource",resource)
-	if resource == "stone":
+	if resource != "wood" and resource != "":
 		var blocks:=mini(4,units) if stack else 1
+		var item_scale:=maxf(0.2,float(spec.get("scale",1.0)))
+		var chunk_mesh:=_pickup_chunk_mesh(resource)
 		var pile:=MultiMesh.new(); pile.transform_format=MultiMesh.TRANSFORM_3D
-		pile.mesh=_stone_block_mesh(); pile.instance_count=blocks
+		pile.mesh=chunk_mesh; pile.instance_count=blocks
 		for index in blocks:
-			var offset:=Vector3(-0.16+float(index%2)*0.32,0.14+float(index/2)*0.26,0.0)
+			# Одиночный кусок лежит ровно по центру тела: иначе он висит над землёй.
+			var offset:=Vector3.ZERO if blocks==1 else Vector3(-0.16+float(index%2)*0.32,0.14+float(index/2)*0.26,0.0)
 			pile.set_instance_transform(index,Transform3D(Basis.from_euler(Vector3(0.0,float(index)*0.6,0.0)),offset))
-		var pile_visual:=MultiMeshInstance3D.new(); pile_visual.multimesh=pile; body.add_child(pile_visual)
+		var pile_visual:=MultiMeshInstance3D.new(); pile_visual.multimesh=pile
+		pile_visual.scale=Vector3.ONE*item_scale; body.add_child(pile_visual)
+		var bounds:=chunk_mesh.get_aabb().size*item_scale
 		var stone_shape:=CollisionShape3D.new(); var stone_box:=BoxShape3D.new()
-		stone_box.size=Vector3(0.62,0.30+float(ceili(float(blocks)/2.0)-1.0)*0.26,0.42)
+		if stack:
+			stone_box.size=Vector3(0.62,0.30+float(ceili(float(blocks)/2.0)-1.0)*0.26,0.42)
+		else:
+			# Коллайдер по габаритам предмета: мясо и шкура ложатся на землю.
+			stone_box.size=Vector3(maxf(0.18,bounds.x),maxf(0.10,bounds.y),maxf(0.18,bounds.z))
 		stone_shape.shape=stone_box; body.add_child(stone_shape)
+		# Камень тяжелее бревна: обломок лежит устойчиво и не катится под ногами.
+		var piece_mass:=1.55 if resource=="stone" else (1.25 if resource=="iron" else 0.45)
+		body.mass=piece_mass*float(blocks)
 		body.position=spec.position; body.rotation.y=float(spec.get("rotation",0.0)); add_child(body)
 		var stone_impulse:Vector3=spec.get("impulse",Vector3.ZERO)
 		if not stone_impulse.is_zero_approx(): body.apply_central_impulse(stone_impulse)
+		var stone_spin:Vector3=spec.get("spin",Vector3.ZERO)
+		if not stone_spin.is_zero_approx(): body.angular_velocity=stone_spin
 		_tree_logs.append(weakref(body)); return body
 	var visible_count:=mini(6,units) if stack else 1
 	if stack:
@@ -1383,14 +1503,22 @@ func drop_building_wood(world_position: Vector3, amount: int) -> Dictionary:
 	return drop_building_material(world_position,amount,"wood")
 
 
+## Названия добычи для подсказки E. Новые виды лута добавляются здесь.
+const PICKUP_NOUNS := {
+	"wood": "бревно", "stone": "камень", "iron": "железо",
+	"wolf_meat": "мясо волка", "wolf_pelt": "шкуру волка",
+	"bear_meat": "мясо медведя", "bear_pelt": "шкуру медведя",
+	"boar_meat": "мясо кабана", "boar_pelt": "шкуру кабана",
+}
+
 func drop_inventory_resource(id: String,amount: int,player_world: Vector3,forward: Vector3) -> Dictionary:
-	if id!="wood" or amount<=0: return {"ok":false,"accepted":0}
+	if not PICKUP_NOUNS.has(id) or amount<=0: return {"ok":false,"accepted":0}
 	_cleanup_tree_logs()
 	if _tree_logs.size()>=TREE_LOG_LIMIT: return {"ok":false,"accepted":0,"reason":"physical_limit"}
 	var direction:=Vector3(forward.x,0.0,forward.z).normalized()
 	if direction.length_squared()<0.01: direction=Vector3.FORWARD
 	var local_drop:=to_local(player_world+direction*1.45+Vector3.UP*(0.34 if amount==1 else 0.48))
-	var body:=_spawn_log_body({"position":local_drop,"rotation":atan2(-direction.z,direction.x),"impulse":direction*0.12,"units":amount,"stack":amount>1})
+	var body:=_spawn_log_body({"position":local_drop,"rotation":atan2(-direction.z,direction.x),"impulse":direction*0.12,"units":amount,"stack":amount>1,"resource":id})
 	return {"ok":is_instance_valid(body),"accepted":amount if is_instance_valid(body) else 0}
 
 func tree_log_action(player_world: Vector3) -> Dictionary:
@@ -1398,11 +1526,27 @@ func tree_log_action(player_world: Vector3) -> Dictionary:
 	if not is_instance_valid(log): return {}
 	var units:=maxi(1,int(log.get_meta("wood_units",1)))
 	var resource:=str(log.get_meta("pickup_resource","wood"))
-	if resource == "stone":
-		return {"owner":"tree_log","key":"E","label":"Поднять камень ×%d"%units if bool(log.get_meta("inventory_stack",false)) else "Поднять камень",
+	var stacked:=bool(log.get_meta("inventory_stack",false))
+	var noun := str(PICKUP_NOUNS.get(resource, "добычу"))
+	if resource != "wood":
+		return {"owner":"tree_log","key":"E","label":("Поднять %s ×%d" % [noun, units]) if stacked else ("Поднять %s" % noun),
 			"world":log.global_position+Vector3.UP*0.42}
-	return {"owner":"tree_log","key":"E","label":"Поднять древесину ×%d"%units if bool(log.get_meta("inventory_stack",false)) else "Поднять бревно",
+	return {"owner":"tree_log","key":"E","label":"Поднять древесину ×%d"%units if stacked else "Поднять бревно",
 		"world":log.global_position+Vector3.UP*0.42}
+
+## DSH_ANIMAL60: с туши падает физический лут - мясо и шкура. Куски лежат на
+## земле и подбираются тем же E, что брёвна и камень.
+func spawn_animal_loot(world_position: Vector3, resource: String, amount: int,
+		size := 1.0) -> Dictionary:
+	if not PICKUP_NOUNS.has(resource) or amount <= 0: return {"ok":false,"accepted":0}
+	_cleanup_tree_logs()
+	if _tree_logs.size() >= TREE_LOG_LIMIT: return {"ok":false,"accepted":0,"reason":"physical_limit"}
+	var local_drop := to_local(world_position + Vector3.UP * 0.22)
+	var body := _spawn_log_body({"position":local_drop,
+		"rotation":_rng.randf_range(0.0,TAU),
+		"impulse":Vector3(_rng.randf_range(-0.12,0.12),0.08,_rng.randf_range(-0.12,0.12)),
+		"units":amount,"stack":false,"resource":resource,"scale":size})
+	return {"ok":is_instance_valid(body),"accepted":amount if is_instance_valid(body) else 0}
 
 func pickup_tree_log(player_world: Vector3) -> bool:
 	if not is_instance_valid(_resource_inventory): return false

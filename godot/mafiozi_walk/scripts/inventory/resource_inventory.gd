@@ -12,19 +12,48 @@ const CATALOG := {
 	},
 	"stone": {
 		"title":"Камень", "subtitle":"Блоки", "category":"МАТЕРИАЛ",
-		"description":"Тёсаные каменные блоки для усиления построек. Подойди к готовой постройке с планом в руках и нажми ПКМ, чтобы перестроить её в камень за то же количество блоков, сколько ушло брёвен.",
+		"description":"Тёсаные каменные блоки для построек. Добываются из валунов: бей по камню кувалдой, пока он не расколется, затем подними блоки. С планом в руках и ПКМ можно перестроить готовую постройку в камень.",
 		"icon":"stone"
 	},
 	"iron": {
-		"title":"Железо", "subtitle":"Слитки", "category":"МАТЕРИАЛ",
-		"description":"Кованые слитки для кузницы. Нужны, чтобы выковать топор, меч или кувалду: в кузнице нажми E и выбери оружие.",
+		"title":"Железо", "subtitle":"Крицы", "category":"МАТЕРИАЛ",
+		"description":"Кричное железо из рудных выходов: тёмный камень с рыжими прожилками, берётся только кувалдой. В кузнице идёт на ковку оружия и брони.",
 		"icon":"iron"
+	},
+	"wolf_meat": {
+		"title":"Мясо волка", "subtitle":"Сырое", "category":"ДОБЫЧА",
+		"description":"Свежее мясо с волка. Пока только трофей: пригодится для готовки и приманки, когда появится очаг.",
+		"icon":"meat"
+	},
+	"wolf_pelt": {
+		"title":"Шкура волка", "subtitle":"Мех", "category":"ДОБЫЧА",
+		"description":"Снятая волчья шкура. Мягкий серый мех для одежды и подстилки; идёт на продажу и крафт.",
+		"icon":"pelt"
+	},
+	"bear_meat": {
+		"title":"Мясо медведя", "subtitle":"Сырое", "category":"ДОБЫЧА",
+		"description":"Плотное медвежье мясо. Тяжёлый трофей сильного зверя.",
+		"icon":"meat"
+	},
+	"bear_pelt": {
+		"title":"Шкура медведя", "subtitle":"Мех", "category":"ДОБЫЧА",
+		"description":"Толстая бурая шкура. Лучший материал для тёплой одежды и постели.",
+		"icon":"pelt"
+	},
+	"boar_meat": {
+		"title":"Мясо кабана", "subtitle":"Сырое", "category":"ДОБЫЧА",
+		"description":"Плотное мясо дикого кабана, добытое на охоте.", "icon":"meat"
+	},
+	"boar_pelt": {
+		"title":"Шкура кабана", "subtitle":"Щетина", "category":"ДОБЫЧА",
+		"description":"Прочная кабанья шкура с густой щетиной.", "icon":"pelt"
 	}
 }
 
-var _counts := {"wood":0,"stone":0,"iron":0}
+var _counts := {"wood":0,"stone":0,"iron":0,"wolf_meat":0,"wolf_pelt":0,"bear_meat":0,"bear_pelt":0,"boar_meat":0,"boar_pelt":0}
 var _overlay: Control
 var _window: PanelContainer
+var _shown_ids: Array = []
 var _grid: GridContainer
 var _detail_icon: Control
 var _detail_title: Label
@@ -167,8 +196,7 @@ func _build_window() -> void:
 	var section:=Label.new(); section.text="МАТЕРИАЛЫ"; section.add_theme_font_size_override("font_size",15); section.modulate=Color("aab6b2"); left.add_child(section)
 	var scroll:=ScrollContainer.new(); scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL; left.add_child(scroll)
 	_grid=GridContainer.new(); _grid.columns=3; _grid.add_theme_constant_override("h_separation",12); _grid.add_theme_constant_override("v_separation",12); scroll.add_child(_grid)
-	for id: String in CATALOG.keys(): _add_item_card(id)
-	for empty_index in 5: _add_empty_slot()
+	_rebuild_grid()
 	body.add_child(VSeparator.new())
 	var detail:=VBoxContainer.new(); detail.custom_minimum_size=Vector2(290,0); detail.add_theme_constant_override("separation",10); body.add_child(detail)
 	var icon_frame:=PanelContainer.new(); icon_frame.custom_minimum_size=Vector2(0,176); icon_frame.add_theme_stylebox_override("panel",_style(Color("202728"),Color("53605d"),10,1)); detail.add_child(icon_frame)
@@ -179,6 +207,33 @@ func _build_window() -> void:
 	_detail_description=Label.new(); _detail_description.add_theme_font_size_override("font_size",15); _detail_description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; _detail_description.size_flags_vertical=Control.SIZE_EXPAND_FILL; _detail_description.modulate=Color("bdc7c3"); detail.add_child(_detail_description)
 	var hint:=Label.new(); hint.text="ПКМ — выбросить   •   Q — оружие   •   B / Esc — закрыть"; hint.add_theme_font_size_override("font_size",14); hint.modulate=Color("899592"); outer.add_child(hint)
 	_build_discard_popup()
+
+## В сетке заранее стоят только базовые материалы, остальное появляется,
+## когда что-то поднял; свободные места - пустые клетки.
+const ALWAYS_VISIBLE := ["wood","stone","iron"]
+const GRID_SLOTS := 9
+
+func _visible_ids() -> Array:
+	var result: Array = []
+	for id: String in CATALOG.keys():
+		if count(id) > 0 or ALWAYS_VISIBLE.has(id):
+			result.append(id)
+	return result
+
+func _rebuild_grid() -> void:
+	if not is_instance_valid(_grid): return
+	# Снимаем сразу, иначе имена Item_* ещё заняты старыми узлами и новые
+	# получают @Button@-имена.
+	for child: Node in _grid.get_children():
+		_grid.remove_child(child)
+		child.queue_free()
+	_item_buttons.clear()
+	var ids := _visible_ids()
+	_shown_ids = ids.duplicate()
+	for id: String in ids:
+		_add_item_card(id)
+	for empty_index in maxi(GRID_SLOTS - ids.size(), 0):
+		_add_empty_slot()
 
 func _add_item_card(id: String) -> void:
 	var item: Dictionary=CATALOG[id]
@@ -205,6 +260,10 @@ func _select_item(id: String) -> void:
 		var button: Button=_item_buttons[key]; button.button_pressed=key==id
 
 func _refresh() -> void:
+	# Набор видимых ресурсов изменился (подняли новый вид) - пересобираем сетку,
+	# иначе просто обновляем числа.
+	if _visible_ids() != _shown_ids:
+		_rebuild_grid()
 	for id: String in _item_buttons:
 		var item: Dictionary=CATALOG[id]; var card: Button=_item_buttons[id]
 		var count_label: Label = card.get_node_or_null("ItemCount")

@@ -201,6 +201,8 @@ const BODY_YAW_LIMIT := 0.50
 const BODY_YAW_SHARE_SWING := 0.48
 const BODY_YAW_LIMIT_SWING := 0.70
 const DAMAGE_SPEED_MIN := 1.50  # m/s below which a touch deals no damage
+const ANIMAL_CONTACT_SPEED_MIN := 0.55
+const ANIMAL_HIT_COOLDOWN_MS := 260
 const DAMAGE_PER_MPS := 9.0
 const DAMAGE_MAX := 34.0
 ## Wind-up is what makes a blow strong. It counts the ANGLE the blade turned, and
@@ -4791,6 +4793,26 @@ func _resolve_contact(hit: Dictionary, points: PackedVector3Array, now: int, tou
 			var build_result:Dictionary=hut.call("apply_melee_hit",collider,position,speed,hit.get("_velocity",Vector3.ZERO),_weapon_id)
 			if bool(build_result.get("ok",false)):
 				_hit_ms[id_any]=now; combat_audio_event30("wood",position,clampf(float(build_result.get("damage",8.0))/42.0,0.2,1.0),"building")
+			return
+	# Дичь (волк, медведь, кабан) получает урон от клинка и кувалды.
+	# Урон считается той же силой замаха, что у прочих целей.
+	if fresh and is_instance_valid(collider) and collider.has_meta("animal_target") \
+			and _held and _swing_can_damage31() and speed > ANIMAL_CONTACT_SPEED_MIN \
+			and now - int(_hit_ms.get(id_any, -10000)) >= ANIMAL_HIT_COOLDOWN_MS:
+		var animal: Node = collider
+		if is_instance_valid(animal) and animal.has_method("take_hit"):
+			var animal_motion: Vector3 = hit.get("_velocity", Vector3.ZERO)
+			var animal_kind := "flat" if _weapon_crush else (
+				"slice" if _edge_motion(animal_motion) >= 0.72 else "stab")
+			# По дичи урон мягче, чем по человеку: зверь не должен падать с одного удара.
+			# Даже слабый контакт снимает минимум несколько HP - иначе удар
+			# одной рукой проходил впустую.
+			var cut := maxf(4.0, _impact_damage31(speed * 0.6, _strength_now(), animal_kind) * 0.45)
+			animal.call("take_hit", position, cut, _weapon_id, speed)
+			_hit_ms[id_any] = now
+			register_impact_jolt(0.55)
+			_bite_into(0.5)
+			_play_melee_hit31(position, "flesh", clampf(cut / DAMAGE_MAX, 0.1, 1.0))
 			return
 	# Battlefield trees are already exact batched damage groups.  Route only this
 	# admitted fresh blade contact to the owning group; no forest-wide scan runs.

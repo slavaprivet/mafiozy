@@ -22,6 +22,12 @@ func _draw() -> void:
 	if icon_kind == "iron":
 		_draw_iron()
 		return
+	if icon_kind == "meat":
+		_draw_meat()
+		return
+	if icon_kind == "pelt":
+		_draw_pelt()
+		return
 	var center := size * 0.5
 	draw_circle(center, minf(size.x,size.y)*0.25,Color("77817e"))
 	draw_string(ThemeDB.fallback_font,center-Vector2(5,-5),"?",HORIZONTAL_ALIGNMENT_LEFT,-1,22,Color.WHITE)
@@ -43,6 +49,39 @@ func _draw_iron() -> void:
 		# Фаска по низу и заклёпка: слиток читается как металл.
 		draw_line(at+Vector2(extent.x*0.08,extent.y*0.88),at+Vector2(extent.x*0.92,extent.y*0.88),fill.darkened(0.55),maxf(1.0,1.5*scale))
 		draw_circle(at+Vector2(extent.x*0.82,extent.y*0.48),maxf(1.0,1.6*scale),fill.lightened(0.65))
+
+## Мясо: тёмно-красный кусок с косточкой и светлым срезом.
+func _draw_meat() -> void:
+	var scale := minf(size.x/128.0,size.y/96.0)
+	var origin := Vector2((size.x-128.0*scale)*0.5,(size.y-96.0*scale)*0.5)
+	var flesh := PackedVector2Array([origin+Vector2(26,44)*scale,origin+Vector2(70,22)*scale,
+		origin+Vector2(104,46)*scale,origin+Vector2(98,74)*scale,origin+Vector2(52,80)*scale])
+	draw_colored_polygon(flesh,Color("8d2f27"))
+	var inset := PackedVector2Array([origin+Vector2(34,48)*scale,origin+Vector2(70,32)*scale,
+		origin+Vector2(94,50)*scale,origin+Vector2(88,68)*scale,origin+Vector2(54,72)*scale])
+	draw_colored_polygon(inset,Color("b34a38"))
+	draw_polyline(flesh+PackedVector2Array([flesh[0]]),Color("4c1712"),maxf(1.0,2.0*scale))
+	# Кость и жир по краю.
+	draw_line(origin+Vector2(96,30)*scale,origin+Vector2(112,18)*scale,Color("e6dcc4"),maxf(2.0,6.0*scale))
+	draw_circle(origin+Vector2(113,17)*scale,maxf(2.0,4.0*scale),Color("f2ead9"))
+
+## Шкура: растянутый меховой лоскут с лапами и светлой изнанкой.
+func _draw_pelt() -> void:
+	var scale := minf(size.x/128.0,size.y/96.0)
+	var origin := Vector2((size.x-128.0*scale)*0.5,(size.y-96.0*scale)*0.5)
+	var hide := PackedVector2Array([origin+Vector2(30,26)*scale,origin+Vector2(64,16)*scale,
+		origin+Vector2(98,28)*scale,origin+Vector2(112,52)*scale,origin+Vector2(96,76)*scale,
+		origin+Vector2(64,84)*scale,origin+Vector2(32,72)*scale,origin+Vector2(18,48)*scale])
+	draw_colored_polygon(hide,Color("6b5238"))
+	var inner := PackedVector2Array([origin+Vector2(40,34)*scale,origin+Vector2(64,26)*scale,
+		origin+Vector2(90,36)*scale,origin+Vector2(98,54)*scale,origin+Vector2(86,68)*scale,
+		origin+Vector2(62,74)*scale,origin+Vector2(40,64)*scale,origin+Vector2(30,50)*scale])
+	draw_colored_polygon(inner,Color("8a6c4a"))
+	draw_polyline(hide+PackedVector2Array([hide[0]]),Color("3d2c1b"),maxf(1.0,2.0*scale))
+	# Шерстинки.
+	for index in 7:
+		var at := origin+Vector2(44+index*7,38+((index*5)%28))*scale
+		draw_line(at,at+Vector2(0,7)*scale,Color("4a3724"),maxf(1.0,1.2*scale))
 
 func _draw_stone() -> void:
 	var scale := minf(size.x/128.0,size.y/96.0)

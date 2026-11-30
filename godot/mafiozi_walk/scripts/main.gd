@@ -33,6 +33,7 @@ const BattlefieldSite = preload("res://scripts/city/battlefield_site.gd")
 const BattlefieldProps = preload("res://scripts/city/battlefield_props.gd")
 const ResourceInventory = preload("res://scripts/inventory/resource_inventory.gd")
 const SiegeWallDressing = preload("res://scripts/city/siege_wall_dressing.gd")
+const AnimalPopulation = preload("res://scripts/animals/animal_population.gd")
 const CastleWallDefense24 = preload("res://scripts/city/castle_wall_defense24.gd")
 const FootstepsScript = preload("res://scripts/audio/footsteps.gd")  # DSH_STEPS
 const HorseMountHost = preload("res://scripts/mount/horse_mount_host.gd")  # DSH_HORSE
@@ -123,6 +124,7 @@ var catapult_status := "disabled"
 var preview_castle: Node
 var preview_battlefield: Node3D
 var preview_battlefield_props: Node3D
+var preview_animals: Node3D
 var preview_resource_inventory: CanvasLayer
 var _footsteps: Node  # DSH_STEPS
 ## DSH_CASTLE: a spawn point that is RE-ASSERTED for a few frames, because other boot steps
@@ -883,6 +885,11 @@ func _build_castle_map() -> bool:
 		field_props.bind_resource_inventory(resources)
 		field_props.bind_player(_player)
 		resources.bind_drop_handler(Callable(field_props,"drop_inventory_resource"))
+		var wild := AnimalPopulation.new() as Node3D
+		wild.name = "WildAnimals"
+		add_child(wild)
+		preview_animals = wild
+		wild.call("install", _player, battlefield, field_props)
 		var wall_dressing := SiegeWallDressing.new() as Node3D
 		wall_dressing.name = "SiegeWallDressing"
 		battlefield.add_child(wall_dressing)
