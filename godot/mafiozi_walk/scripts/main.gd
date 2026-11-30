@@ -37,6 +37,8 @@ const AnimalPopulation = preload("res://scripts/animals/animal_population.gd")
 const Chest60 = preload("res://scripts/inventory/chest60.gd")
 const Merchant60 = preload("res://scripts/trade/merchant60.gd")
 const Villager60 = preload("res://scripts/trade/villager60.gd")
+const BanditSquad60 = preload("res://scripts/enemies/bandit_squad60.gd")
+const PlayerSquad60 = preload("res://scripts/trade/player_squad60.gd")
 const CastleWallDefense24 = preload("res://scripts/city/castle_wall_defense24.gd")
 const FootstepsScript = preload("res://scripts/audio/footsteps.gd")  # DSH_STEPS
 const HorseMountHost = preload("res://scripts/mount/horse_mount_host.gd")  # DSH_HORSE
@@ -131,6 +133,9 @@ var preview_animals: Node3D
 var preview_chest60: StaticBody3D
 var preview_merchant60: CharacterBody3D
 var preview_villagers60: Array[Node3D] = []
+var preview_bandit_squad60: Node3D
+var preview_bandit_melee60: Node3D
+var preview_player_squad60: Node3D
 var preview_resource_inventory: CanvasLayer
 var _footsteps: Node  # DSH_STEPS
 ## DSH_CASTLE: a spawn point that is RE-ASSERTED for a few frames, because other boot steps
@@ -928,6 +933,40 @@ func _build_castle_map() -> bool:
 			villager.call("install", battlefield.to_global(Vector3(spot.x, ground + 0.1, spot.z)),
 				str(entry[0]), _player, preview_resource_inventory, field_props)
 			preview_villagers60.append(villager)
+		# DSH_BANDITS60: отряд из 10 лучников-разбойников за полем.
+		var squad := BanditSquad60.new() as Node3D
+		squad.name = "BanditSquad60"
+		battlefield.add_child(squad)
+		var squad_ground := 0.0
+		if battlefield.has_method("terrain_height"):
+			squad_ground = float(battlefield.call("terrain_height", 6.0, 145.0))
+		var squad_result: Dictionary = squad.call("install",
+			battlefield.to_global(Vector3(6.0, squad_ground + 0.1, 145.0)), _player)
+		preview_bandit_squad60 = squad
+		print("DSH_BANDITS ", JSON.stringify(squad_result))
+		# DSH_BANDITS60: пятёрка мечников рядом с лучниками.
+		var melee_squad := BanditSquad60.new() as Node3D
+		melee_squad.name = "BanditMeleeSquad60"
+		battlefield.add_child(melee_squad)
+		var melee_ground := 0.0
+		if battlefield.has_method("terrain_height"):
+			melee_ground = float(battlefield.call("terrain_height", 22.0, 138.0))
+		var melee_result: Dictionary = melee_squad.call("install",
+			battlefield.to_global(Vector3(22.0, melee_ground + 0.1, 138.0)), _player, "warrior")
+		preview_bandit_melee60 = melee_squad
+		print("DSH_BANDITS_MELEE ", JSON.stringify(melee_result))
+		# DSH_SQUAD: мой отряд из 12 лучников рядом с игроком.
+		var squad_node := PlayerSquad60.new() as Node3D
+		squad_node.name = "PlayerSquad60"
+		battlefield.add_child(squad_node)
+		var army_spot := Vector3(0.0, 0.0, 118.0)
+		var army_ground := 0.0
+		if battlefield.has_method("terrain_height"):
+			army_ground = float(battlefield.call("terrain_height", army_spot.x, army_spot.z))
+		var squad_res: Dictionary = squad_node.call("install",
+			battlefield.to_global(Vector3(army_spot.x, army_ground + 0.1, army_spot.z)), _player, 12)
+		preview_player_squad60 = squad_node
+		print("DSH_SQUAD ", JSON.stringify(squad_res))
 		var wall_dressing := SiegeWallDressing.new() as Node3D
 		wall_dressing.name = "SiegeWallDressing"
 		battlefield.add_child(wall_dressing)
@@ -1500,11 +1539,39 @@ func _current_door_action() -> Dictionary:
 	for merchant_node: Node in get_tree().get_nodes_in_group("merchant60"):
 		if not is_instance_valid(merchant_node) or not merchant_node.has_method("prompt"): continue
 		var merchant_action: Dictionary = merchant_node.call("prompt")
-		if not merchant_action.is_empty(): return merchant_action
+		if not merchant_action.is_empty():
+			merchant_action["target_node"] = merchant_node
+			return merchant_action
+	var camera := get_viewport().get_camera_3d()
+	var chosen_corpse: Dictionary = {}
+	var chosen_score := -1000.0
+	for corpse_node: Node in get_tree().get_nodes_in_group("corpse60"):
+		if not is_instance_valid(corpse_node) or not corpse_node.has_method("prompt"): continue
+		var corpse_action: Dictionary = corpse_node.call("prompt")
+		if corpse_action.is_empty(): continue
+		var world: Vector3 = corpse_action.get("world", (corpse_node as Node3D).global_position)
+		var distance: float = _player.global_position.distance_to(world)
+		var alignment := 1.0
+		if is_instance_valid(camera):
+			var view_dir := -camera.global_transform.basis.z.normalized()
+			alignment = view_dir.dot((world - camera.global_position).normalized())
+		if alignment < 0.48: continue
+		var score := alignment * 5.0 - distance * 0.20
+		if score > chosen_score:
+			chosen_score = score
+			chosen_corpse = corpse_action
+			chosen_corpse["target_node"] = corpse_node
+	if not chosen_corpse.is_empty(): return chosen_corpse
+	for flag_node: Node in get_tree().get_nodes_in_group("territory60"):
+		if not is_instance_valid(flag_node) or not flag_node.has_method("prompt"): continue
+		var flag_action: Dictionary = flag_node.call("prompt")
+		if not flag_action.is_empty(): return flag_action
 	for chest_node: Node in get_tree().get_nodes_in_group("chest60"):
 		if not is_instance_valid(chest_node) or not chest_node.has_method("prompt"): continue
 		var chest_action: Dictionary = chest_node.call("prompt")
-		if not chest_action.is_empty(): return chest_action
+		if not chest_action.is_empty():
+			chest_action["target_node"] = chest_node
+			return chest_action
 	if is_instance_valid(preview_palazzo):
 		var palazzo_action: Dictionary = preview_palazzo.door_action()
 		if not palazzo_action.is_empty(): return palazzo_action
@@ -1676,6 +1743,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if action.get("owner", "") == "castle_chest":
 		if preview_castle.armory_storage.open_window(): get_viewport().set_input_as_handled()
+		return
+	if str(action.get("owner", "")) == "corpse60":
+		var corpse: Node = action.get("target_node")
+		if is_instance_valid(corpse) and corpse.has_method("open_loot") \
+				and bool(corpse.call("open_loot")):
+			get_viewport().set_input_as_handled()
+		return
+	if str(action.get("owner", "")) in ["chest60", "merchant60"]:
+		var target_node: Node = action.get("target_node")
+		if is_instance_valid(target_node) and bool(target_node.call("open")):
+			get_viewport().set_input_as_handled()
 		return
 	if action.get("owner", "") == "castle":
 		preview_castle.set_gate(not preview_castle.gate_open())

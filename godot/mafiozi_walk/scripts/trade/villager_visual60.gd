@@ -15,6 +15,7 @@ var _left_arm := -1
 var _left_forearm := -1
 var _chest_bone := -1
 var _work_phase := 0.0
+var _closed_face: Node3D
 
 
 func build(role_id: String) -> bool:
@@ -54,17 +55,17 @@ func build(role_id: String) -> bool:
 		match original.resource_name:
 			"FABRIC":
 				material.vertex_color_use_as_albedo = false
-				material.albedo_color = Color("69573d") if role == "woodcutter" else Color("656578") if role == "miner" else Color("394e5a")
+				material.albedo_color = Color("69573d") if role == "woodcutter" else Color("656578") if role == "miner" else Color("26221f") if role == "bandit" else Color("394e5a")
 			"TRIM":
 				material.vertex_color_use_as_albedo = false
-				material.albedo_color = Color("8a6540") if role != "warrior" else Color("a4a9aa")
+				material.albedo_color = Color("4a3a2a") if role == "bandit" else (Color("8a6540") if role != "warrior" else Color("a4a9aa"))
 			"HAIR", "SKIN":
 				material.vertex_color_use_as_albedo = true
 				material.vertex_color_is_srgb = false
 				if original.resource_name == "SKIN":
-					material.albedo_color = Color("fff1e1") if role == "woodcutter" else Color("ead4c4") if role == "miner" else Color("d5b49d")
+					material.albedo_color = Color("fff1e1") if role == "woodcutter" else Color("ead4c4") if role == "miner" else Color("c8a888") if role == "bandit" else Color("d5b49d")
 				else:
-					material.albedo_color = Color("493b30") if role == "woodcutter" else Color("383234") if role == "miner" else Color("292b32")
+					material.albedo_color = Color("493b30") if role == "woodcutter" else Color("383234") if role == "miner" else Color("1e1a18") if role == "bandit" else Color("292b32")
 		part.set_surface_override_material(0, material)
 	for node: Node in hero.find_children("*", "AnimationPlayer", true, false):
 		(node as AnimationPlayer).stop()
@@ -133,7 +134,7 @@ func _add_medieval_clothes() -> void:
 	# Separate silhouettes keep the same player proportions while distinguishing jobs.
 	var leather := _mat("3f2b22")
 	var brass := _mat("b69356", 0.55)
-	var cloth := _mat("766041") if role == "woodcutter" else _mat("586476") if role == "miner" else _mat("344655")
+	var cloth := _mat("766041") if role == "woodcutter" else _mat("586476") if role == "miner" else _mat("2b2723") if role == "bandit" else _mat("344655")
 	var chest_attach := _attachment("chest")
 	var chest := Node3D.new()
 	chest.name = "TailoredChestOffset"
@@ -165,6 +166,12 @@ func _add_medieval_clothes() -> void:
 		_cylinder(head, "IronHelmet", 0.46, 0.72, 0.54, Vector3(0, 0.52, 0), helmet)
 		_cylinder(head, "HelmetBrim", 0.77, 0.77, 0.10, Vector3(0, 0.29, 0), helmet)
 		_box(head, "NoseGuard", Vector3(0.12, 0.49, 0.12), Vector3(0, 0.03, 0.68), helmet)
+	elif role == "bandit":
+		# Капюшон разбойника: глубокий колпак и низкие поля, лица почти не видно.
+		var hood := _mat("241f1c")
+		_cylinder(head, "BanditHood", 0.18, 0.88, 0.98, Vector3(0, 0.40, -0.04), hood)
+		_cylinder(head, "BanditHoodRim", 0.86, 0.90, 0.12, Vector3(0, 0.18, 0.03), hood)
+		_box(head, "HoodShadow", Vector3(0.62, 0.34, 0.10), Vector3(0, 0.20, 0.34), _mat("141110"))
 	elif role == "miner":
 		var hood := _mat("57525a")
 		_cylinder(head, "StonecutterHood", 0.28, 0.74, 0.63, Vector3(0, 0.58, -0.06), hood)
@@ -174,13 +181,15 @@ func _add_medieval_clothes() -> void:
 		_cylinder(head, "WoodcutterCap", 0.34, 0.69, 0.50, Vector3(0, 0.54, 0), cap)
 		_cylinder(head, "CapBrim", 0.71, 0.71, 0.08, Vector3(0, 0.31, 0), leather)
 	# A small shoulder pack follows the body's motion, rather than floating in space.
-	if role != "warrior":
+	if role != "warrior" and role != "bandit":
 		_box(chest, "CanvasSatchel", Vector3(0.56, 0.55, 0.33), Vector3(-0.73, -0.63, -0.34), leather)
 		_box(chest, "SatchelStrap", Vector3(0.09, 1.35, 0.07), Vector3(-0.13, 0.06, -0.59), brass)
 	# Footwear remains part of the skinned player model and follows the gait.
 
 
 func _add_hand_tool() -> void:
+	# Разбойники носят своё оружие (лук или меч), встроенный инструмент им не нужен.
+	if role == "bandit" or role == "squad": return
 	var hand := _attachment("hand_r")
 	var grip := Node3D.new()
 	grip.name = "HeldTool"
@@ -211,6 +220,15 @@ func _add_face_details() -> void:
 	face.name = "FaceVariant"
 	face.position.y = 0.6
 	head.add_child(face)
+	_closed_face = Node3D.new()
+	_closed_face.name = "ClosedEyes"
+	_closed_face.visible = false
+	face.add_child(_closed_face)
+	var eyelid := _mat("412f27")
+	for side in [-1.0, 1.0]:
+		var lid := _box(_closed_face, "Eyelid", Vector3(0.19, 0.045, 0.055),
+			Vector3(side * 0.17, -0.13, 0.62), eyelid)
+		lid.rotation.z = side * 0.07
 	var hair := _mat("493b30") if role == "woodcutter" else _mat("5b493d") if role == "miner" else _mat("292b32")
 	if role == "woodcutter":
 		for side in [-1.0, 1.0]:
@@ -226,6 +244,10 @@ func _add_face_details() -> void:
 	else:
 		_box(face, "WarriorCheekScar", Vector3(0.035, 0.25, 0.025),
 			Vector3(0.34, -0.10, 0.42), _mat("8b675a"))
+
+
+func close_eyes() -> void:
+	if is_instance_valid(_closed_face): _closed_face.visible = true
 
 
 func _add_cargo(_normalized: Node3D) -> void:

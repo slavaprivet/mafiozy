@@ -25,6 +25,10 @@ var _right_grid: GridContainer
 var _left_count: Label
 var _right_count: Label
 var _tab := "resource"
+var is_corpse := false
+var prompt_label := "Открыть сундук"
+var storage_title := "СУНДУК"
+var window_title := "СУНДУК"
 var _tab_buttons: Dictionary = {}
 var _hint: Label3D
 var _open := false
@@ -52,6 +56,27 @@ var _amount_target_slot := -1
 var _amount_confirm: Button
 var _lid_tween: Tween
 var _preview_viewports: Dictionary = {}
+
+
+## Складской API для поселения: положить/забрать ресурс без окна.
+func store_resource(id: String, amount: int) -> bool:
+	if amount <= 0 or not ResourceInventoryScript.CATALOG.has(id): return false
+	res_storage[id] = int(res_storage.get(id, 0)) + amount
+	if _open: refresh()
+	return true
+
+
+func take_resource(id: String, amount: int) -> bool:
+	var have := int(res_storage.get(id, 0))
+	if amount <= 0 or have < amount: return false
+	res_storage[id] = have - amount
+	if int(res_storage[id]) <= 0: res_storage.erase(id)
+	if _open: refresh()
+	return true
+
+
+func count_stored(id: String) -> int:
+	return int(res_storage.get(id, 0))
 
 
 func install(at: Vector3, player_node: Node3D, inventory_node: Node, props_node: Node) -> Dictionary:
@@ -171,7 +196,7 @@ func is_open() -> bool: return _open
 func prompt() -> Dictionary:
 	if _open or not is_instance_valid(player): return {}
 	if global_position.distance_to(player.global_position) > 2.8: return {}
-	return {"owner": "chest60", "key": "E", "label": "Открыть сундук",
+	return {"owner": "chest60", "key": "E", "label": prompt_label,
 		"world": global_position + Vector3.UP * 1.15}
 
 
@@ -191,6 +216,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if is_corpse: return # The main scene selects one focused body in a pile.
 	if not is_instance_valid(player): return
 	if not (event is InputEventKey) or not event.pressed or event.echo: return
 	var key := (event as InputEventKey).keycode
@@ -456,7 +482,7 @@ func _build_ui() -> void:
 	var head := HBoxContainer.new()
 	column.add_child(head)
 	var title := Label.new()
-	title.text = "СУНДУК"
+	title.text = window_title
 	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", Color("382b1f"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -481,7 +507,7 @@ func _build_ui() -> void:
 	right_panel.custom_minimum_size = Vector2(440, 0)
 	right_panel.add_theme_stylebox_override("panel", _style("efdfbb", "c9a86a", 12))
 	body.add_child(right_panel)
-	var right := _panel_body(right_panel, "СУНДУК", "перетащи в инвентарь · ПКМ — всё")
+	var right := _panel_body(right_panel, storage_title, "перетащи в инвентарь · ПКМ — всё")
 	_right_grid = right[0]
 	_right_count = right[1]
 	_setup_drop_targets()

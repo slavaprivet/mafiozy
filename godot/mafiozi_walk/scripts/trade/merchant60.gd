@@ -31,6 +31,8 @@ var home := Vector3.ZERO
 var price_multiplier: Dictionary = {}
 var stock: Dictionary = {}
 var item_stock: Dictionary = {}
+var health := 120.0
+var dead := false
 var coins_sold := 0
 var coins_spent := 0
 
@@ -312,6 +314,24 @@ func multiplier_text(id: String) -> String:
 
 # ---------------------------------------------------------------- окно
 
+## Торговца тоже могут загрызть.
+func take_hit(at: Vector3, damage: float, weapon: String = "beast", speed: float = 0.0) -> Dictionary:
+	if dead: return {"ok": false}
+	health = maxf(0.0, health - damage)
+
+	if health <= 0.0:
+		dead = true
+		collision_layer = 0
+		collision_mask = 0
+		set_process(false)
+		if is_instance_valid(_window): _window.visible = false
+		var tween := create_tween()
+		tween.tween_property(self, "rotation:x", -1.4, 0.7)
+		tween.parallel().tween_property(self, "position:y", -0.5, 0.7)
+		return {"ok": true, "damage": damage, "dead": true}
+	return {"ok": true, "damage": damage}
+
+
 func prompt() -> Dictionary:
 	if not is_instance_valid(player) or _open: return {}
 	if global_position.distance_to(player.global_position) > 3.0: return {}
@@ -343,6 +363,16 @@ func open() -> bool:
 	return true
 
 
+## Закрытие окна по ESC/E через _input: HUD не должен перехватывать.
+func _input(event: InputEvent) -> void:
+	if not _open: return
+	if not (event is InputEventKey) or not event.pressed or event.echo: return
+	var key := (event as InputEventKey).keycode
+	if key == KEY_ESCAPE or key == KEY_E:
+		close()
+		get_viewport().set_input_as_handled()
+
+
 func close() -> bool:
 	if not _open: return false
 	_open = false
@@ -362,7 +392,7 @@ func _style(background: String, border: String, radius: int) -> StyleBoxFlat:
 func _build_ui() -> void:
 	if is_instance_valid(_window): return
 	_ui = CanvasLayer.new()
-	_ui.layer = 28
+	_ui.layer = 60
 	add_child(_ui)
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
