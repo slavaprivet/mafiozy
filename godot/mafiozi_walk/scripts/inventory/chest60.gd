@@ -30,10 +30,12 @@ var _tab_buttons: Dictionary = {}
 var _hint: Label3D
 var _open := false
 var _lid: Node3D
-var _slider_row: HBoxContainer
+var _amount_popup: PanelContainer
+var _slider_row: VBoxContainer
 var _amount_slider: HSlider
 var _amount_label: Label
 var _amount_value: Label
+var _amount_icon: Control
 var _amount_id := ""
 var _amount_from_left := true
 var _amount_amount := 0
@@ -484,7 +486,7 @@ func _build_ui() -> void:
 	hint.add_theme_color_override("font_color", Color("4a3b28"))
 	column.add_child(hint)
 	_setup_drop_targets()
-	_build_amount_bar(column)
+	_build_amount_bar()
 	for key: String in _tab_buttons:
 		var tab: Button = _tab_buttons[key]
 		tab.modulate = Color(1, 1, 1, 1) if key == _tab else Color(1, 1, 1, 0.85)
@@ -810,32 +812,48 @@ func _drop(_at: Vector2, data: Variant, to_left: bool) -> void:
 
 # ---------------------------------------------------------------- ползунок
 
-## Маленькая полоса количества прямо в окне: выбрал ресурс — ползунок задаёт,
-## сколько перенести. Передача происходит только после подтверждения.
-func _build_amount_bar(parent: VBoxContainer) -> void:
-	_slider_row = HBoxContainer.new()
-	_slider_row.add_theme_constant_override("separation", 10)
-	_slider_row.visible = false
-	parent.add_child(_slider_row)
+## Компактная плашка появляется над исходной карточкой, а не под всем окном.
+func _build_amount_bar() -> void:
+	_amount_popup = PanelContainer.new()
+	_amount_popup.visible = false
+	_amount_popup.z_index = 60
+	_amount_popup.custom_minimum_size = Vector2(304, 0)
+	var popup_style := _style("f7ecd2", "d99027", 9)
+	popup_style.set_content_margin_all(10)
+	_amount_popup.add_theme_stylebox_override("panel", popup_style)
+	_ui.add_child(_amount_popup)
+	_slider_row = VBoxContainer.new()
+	_slider_row.add_theme_constant_override("separation", 7)
+	_amount_popup.add_child(_slider_row)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 7)
+	_slider_row.add_child(header)
+	_amount_icon = ResourceIcon.new() as Control
+	_amount_icon.custom_minimum_size = Vector2(32, 27)
+	header.add_child(_amount_icon)
 	_amount_label = Label.new()
 	_amount_label.add_theme_font_size_override("font_size", 14)
 	_amount_label.add_theme_color_override("font_color", Color("382b1f"))
-	_amount_label.custom_minimum_size = Vector2(150, 0)
-	_slider_row.add_child(_amount_label)
-	_amount_slider = HSlider.new()
-	_amount_slider.min_value = 0
-	_amount_slider.step = 1
-	_amount_slider.custom_minimum_size = Vector2(260, 22)
-	_amount_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_amount_slider.value_changed.connect(_on_amount_changed)
-	_slider_row.add_child(_amount_slider)
+	_amount_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_amount_label)
 	_amount_value = Label.new()
 	_amount_value.add_theme_font_size_override("font_size", 13)
 	_amount_value.add_theme_color_override("font_color", Color("6b563d"))
-	_amount_value.custom_minimum_size = Vector2(90, 0)
-	_slider_row.add_child(_amount_value)
+	header.add_child(_amount_value)
+	var close_popup := Button.new()
+	close_popup.text = "×"
+	close_popup.flat = true
+	close_popup.pressed.connect(_hide_amount_bar)
+	header.add_child(close_popup)
+	_amount_slider = HSlider.new()
+	_amount_slider.min_value = 0
+	_amount_slider.step = 1
+	_amount_slider.custom_minimum_size = Vector2(282, 24)
+	_amount_slider.value_changed.connect(_on_amount_changed)
+	_slider_row.add_child(_amount_slider)
 	_amount_confirm = Button.new()
 	_amount_confirm.text = "ПЕРЕНЕСТИ"
+	_amount_confirm.custom_minimum_size = Vector2(0, 30)
 	_amount_confirm.add_theme_stylebox_override("normal", _style("e6bd70", "9c6a28", 6))
 	_amount_confirm.add_theme_color_override("font_color", Color("34281d"))
 	_amount_confirm.pressed.connect(_confirm_amount)
@@ -843,17 +861,44 @@ func _build_amount_bar(parent: VBoxContainer) -> void:
 
 
 func _select_for_slider(id: String, from_left: bool, target_slot: int = -1) -> void:
-	if not is_instance_valid(_slider_row): return
+	if not is_instance_valid(_amount_popup): return
 	_amount_id = id
 	_amount_from_left = from_left
 	_amount_target_slot = target_slot
 	_amount_amount = _resource_amount(id, from_left)
+	if _amount_amount <= 0:
+		_hide_amount_bar()
+		return
 	_amount_applying = true
 	_amount_slider.max_value = maxi(_amount_amount, 1)
 	_amount_slider.value = mini(1, _amount_amount)
 	_amount_applying = false
-	_slider_row.visible = true
+	_amount_icon.call("set_kind", str(_card_data(id).get("icon", "wood")))
+	_amount_popup.visible = true
 	_update_amount_text(int(_amount_slider.value))
+	_position_amount_popup(id, from_left)
+	_position_amount_popup.call_deferred(id, from_left)
+
+
+func _position_amount_popup(id: String, from_left: bool) -> void:
+	if _amount_id != id or not is_instance_valid(_amount_popup): return
+	var grid: GridContainer = _left_grid if from_left else _right_grid
+	if not is_instance_valid(grid): return
+	var source_card: Control
+	for child: Control in grid.get_children():
+		if str(child.get("item_id")) == id:
+			source_card = child
+			break
+	if not is_instance_valid(source_card): return
+	_amount_popup.reset_size()
+	var card_rect := source_card.get_global_rect()
+	var viewport_size := get_viewport().get_visible_rect().size
+	var x := clampf(card_rect.get_center().x - _amount_popup.size.x * 0.5,
+		8.0, maxf(8.0, viewport_size.x - _amount_popup.size.x - 8.0))
+	var y := card_rect.position.y - _amount_popup.size.y - 8.0
+	if y < 8.0: y = minf(card_rect.end.y + 8.0,
+		viewport_size.y - _amount_popup.size.y - 8.0)
+	_amount_popup.position = Vector2(x, y)
 
 
 func _update_amount_text(value: int) -> void:
@@ -861,6 +906,7 @@ func _update_amount_text(value: int) -> void:
 		_amount_label.text = str(_card_data(_amount_id).get("title", _amount_id))
 	if is_instance_valid(_amount_value):
 		_amount_value.text = "%d / %d" % [value, _amount_amount]
+	if is_instance_valid(_amount_confirm): _amount_confirm.disabled = value <= 0
 
 
 func _on_amount_changed(value: float) -> void:
@@ -879,7 +925,7 @@ func _confirm_amount() -> void:
 
 
 func _hide_amount_bar() -> void:
-	if is_instance_valid(_slider_row): _slider_row.visible = false
+	if is_instance_valid(_amount_popup): _amount_popup.visible = false
 	_amount_id = ""
 	_amount_target_slot = -1
 

@@ -50,9 +50,21 @@ func run() -> void:
 	check(int((chest.get("res_storage") as Dictionary).get("wood", 0)) == 1, "one log stays in the chest")
 	check(not bool(chest.call("_transfer", "stone", 5, true)), "cannot store more stone than owned")
 	inventory.call("add_resource", "wolf_meat", 5)
+	chest.call("refresh")
+	await process_frame
 	chest.call("_select_for_slider", "wolf_meat", true)
 	var slider: HSlider = chest.get("_amount_slider")
 	check(slider != null and is_equal_approx(slider.max_value, 5.0), "the inline slider covers the whole stack")
+	await process_frame
+	var amount_popup: PanelContainer = chest.get("_amount_popup")
+	var left_grid: GridContainer = chest.get("_left_grid")
+	var source_card: Control
+	for candidate: Control in left_grid.get_children():
+		if candidate.get("item_id") == "wolf_meat": source_card = candidate
+	check(is_instance_valid(amount_popup) and amount_popup.visible, "amount chooser is visible as a popup")
+	check(is_instance_valid(source_card), "the resource source card is visible")
+	check(is_instance_valid(source_card) and amount_popup.get_global_rect().end.y <= source_card.get_global_rect().position.y,
+		"amount chooser sits above the resource being moved")
 	slider.value = 3
 	await process_frame
 	check(int((chest.get("res_storage") as Dictionary).get("wolf_meat", 0)) == 0, "slider preview does not transfer before confirmation")
@@ -61,6 +73,13 @@ func run() -> void:
 	check(int((chest.get("res_storage") as Dictionary).get("wolf_meat", 0)) == 3, "confirmation transfers exactly three")
 	check(int(inventory.call("count", "wolf_meat")) == 2, "two meat remain in inventory")
 	chest.call("_select_for_slider", "wolf_meat", false, 5)
+	await process_frame
+	var right_grid: GridContainer = chest.get("_right_grid")
+	var stored_card: Control
+	for candidate: Control in right_grid.get_children():
+		if candidate.get("item_id") == "wolf_meat": stored_card = candidate
+	check(is_instance_valid(stored_card) and amount_popup.get_global_rect().end.y <= stored_card.get_global_rect().position.y,
+		"return amount chooser sits above the chest resource")
 	slider.value = 2
 	chest.call("_confirm_amount")
 	await process_frame
@@ -74,7 +93,6 @@ func run() -> void:
 	inventory.call("add_resource", "stone", 2)
 	chest.call("refresh")
 	await process_frame
-	var left_grid: GridContainer = chest.get("_left_grid")
 	var stone_card: Control
 	for candidate: Control in left_grid.get_children():
 		if candidate.get("item_id") == "stone": stone_card = candidate
