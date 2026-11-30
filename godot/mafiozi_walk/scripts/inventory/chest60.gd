@@ -441,8 +441,8 @@ func _build_ui() -> void:
 	_ui.add_child(root)
 	_window = PanelContainer.new()
 	_window.set_anchors_preset(Control.PRESET_CENTER)
-	_window.position = Vector2(-520, -330)
-	_window.custom_minimum_size = Vector2(1040, 660)
+	_window.position = Vector2(-560, -330)
+	_window.custom_minimum_size = Vector2(1120, 660)
 	_window.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_window.visible = false
 	root.add_child(_window)

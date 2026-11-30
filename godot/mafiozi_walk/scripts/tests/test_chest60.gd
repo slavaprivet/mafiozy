@@ -38,6 +38,27 @@ func click_control(control: Control, viewport: Viewport) -> void:
 		viewport.push_input(event, true)
 
 
+func drag_control(source: Control, target: Control, viewport: Viewport) -> void:
+	var from := source.get_global_rect().get_center()
+	var to := target.get_global_rect().get_center()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = from
+	press.global_position = from
+	viewport.push_input(press, true)
+	var motion := InputEventMouseMotion.new()
+	motion.position = to
+	motion.global_position = to
+	motion.relative = to - from
+	viewport.push_input(motion, true)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.position = to
+	release.global_position = to
+	viewport.push_input(release, true)
+
+
 func _initialize() -> void: call_deferred("run")
 
 
@@ -68,6 +89,8 @@ func run() -> void:
 	check(bool(chest.call("open")), "the chest opens")
 	await process_frame
 	check(bool(chest.call("is_open")), "the chest window is open")
+	var chest_window: Control = chest.get("_window")
+	var initial_window_rect := chest_window.get_global_rect()
 	inventory.call("add_resource", "wood", 5)
 	check(int(inventory.call("count", "wood")) == 5, "wood is in the inventory")
 	check(bool(chest.call("_transfer", "wood", 3, true)), "three logs go into the chest")
@@ -85,6 +108,9 @@ func run() -> void:
 	chest.call("refresh")
 	await process_frame
 	chest.call("_select_for_slider", "wolf_meat", true)
+	await process_frame
+	check(chest_window.get_global_rect() == initial_window_rect,
+		"selecting a resource does not resize or move the chest window")
 	var slider: HSlider = chest.get("_amount_slider")
 	check(slider != null and is_equal_approx(slider.max_value, 5.0), "the inline slider covers the whole stack")
 	await process_frame
@@ -102,6 +128,8 @@ func run() -> void:
 	check(int((chest.get("res_storage") as Dictionary).get("wolf_meat", 0)) == 0, "slider preview does not transfer before confirmation")
 	chest.call("_confirm_amount")
 	await process_frame
+	check(chest_window.get_global_rect() == initial_window_rect,
+		"transferring a resource does not resize or move the chest window")
 	check(int((chest.get("res_storage") as Dictionary).get("wolf_meat", 0)) == 3, "confirmation transfers exactly three")
 	check(int(inventory.call("count", "wolf_meat")) == 2, "two meat remain in inventory")
 	chest.call("_select_for_slider", "wolf_meat", false, 5)
@@ -149,6 +177,17 @@ func run() -> void:
 		slider.value = 1
 		chest.call("_confirm_amount")
 		check(int((chest.get("_slot_positions") as Dictionary).resource.right.get("stone", -1)) == 7, "drag confirmation puts stone in slot seven")
+		await process_frame
+		for candidate: Control in left_grid.get_children():
+			if candidate.get("item_id") == "stone": stone_card = candidate
+		drag_control(stone_card, chest_grid.get_child(8), chest.get_viewport())
+		await process_frame
+		check(str(chest.get("_amount_id")) == "stone",
+			"real mouse drag from inventory to chest opens the amount chooser")
+		slider.value = 1
+		chest.call("_confirm_amount")
+		check(int((chest.get("res_storage") as Dictionary).get("stone", 0)) == 2,
+			"real mouse drag transfers the selected stone into the chest")
 	var category_buttons: Dictionary = chest.get("_tab_buttons")
 	check((category_buttons.get("armor", []) as Array).size() == 2,
 		"inventory and chest each have an armor tab")
@@ -177,6 +216,9 @@ func run() -> void:
 	check(previews.has("sword"), "sword card uses the game's three-dimensional weapon model")
 	check(model_parts(previews.get("sword")) > 0, "sword preview contains real model geometry")
 	check(bool(chest.call("_transfer", "sword", 1, true, 6)), "a weapon can be put into the selected chest slot")
+	await process_frame
+	check(chest_window.get_global_rect() == initial_window_rect,
+		"moving a weapon does not resize or move the chest window")
 	check((chest.get("item_storage") as Dictionary).has("sword"), "the sword is stored")
 	check(int((chest.get("_slot_positions") as Dictionary).weapon.right.get("sword", -1)) == 6, "the sword stays in the selected slot")
 	var weapons: Node = scene.get("preview_weapons")
@@ -204,6 +246,9 @@ func run() -> void:
 				image.save_png(capture_dir.path_join(id + ".png"))
 		chest.call("_select_tab", "armor")
 	check(bool(chest.call("_transfer", "armor_helm", 1, true)), "armor goes into the chest")
+	await process_frame
+	check(chest_window.get_global_rect() == initial_window_rect,
+		"moving armor does not resize or move the chest window")
 	check(Array(scene.get_meta("chest_stored_items", [])).has("armor_helm"), "stored armor is hidden from Q")
 	check(bool(chest.call("_transfer", "armor_helm", 1, false)), "armor can return from the chest")
 	# Второй изготовленный сундук имеет собственные ресурсы и предметы.
@@ -257,6 +302,22 @@ func run() -> void:
 	second.call("close")
 	chest.call("close")
 	check(not bool(chest.call("is_open")), "the chest closes")
+	var b_key := InputEventKey.new()
+	b_key.pressed = true
+	b_key.physical_keycode = KEY_B
+	chest.get_viewport().push_input(b_key, true)
+	await process_frame
+	var equipment: Control = weapons.get("_walk_ui")
+	check(bool(weapons.get("menu_open")) and not bool(inventory.call("is_open")),
+		"B opens the shared Q equipment screen instead of the old resource window")
+	check(is_instance_valid(equipment) and (equipment.get("resources_scroll") as Control).visible,
+		"B selects the resources tab in the shared equipment screen")
+	(equipment.get("_tab_buttons") as Dictionary)["armor"].pressed.emit()
+	check((equipment.get("armor_scroll") as Control).visible,
+		"armor is reachable from the B equipment screen")
+	chest.get_viewport().push_input(b_key, true)
+	await process_frame
+	check(not bool(weapons.get("menu_open")), "B closes the shared equipment screen")
 	print("CHEST60_RESULT ", JSON.stringify({"checks": checks, "failures": failures}))
 	scene.queue_free()
 	for frame in 3: await process_frame

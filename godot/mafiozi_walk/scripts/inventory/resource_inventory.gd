@@ -173,11 +173,29 @@ func _input(event: InputEvent) -> void:
 		_switch_to_weapons()
 		get_viewport().set_input_as_handled()
 	elif code==KEY_B:
-		if is_open(): close_window(true)
-		else: open_window()
+		if is_open():
+			close_window(true)
+		else:
+			_toggle_equipment_inventory()
 		get_viewport().set_input_as_handled()
 	elif code==KEY_ESCAPE and is_open():
 		close_window(true); get_viewport().set_input_as_handled()
+
+
+## B uses the same equipment menu as Q, with resources selected first.
+func _toggle_equipment_inventory() -> void:
+	if not is_instance_valid(_weapon_host): return
+	for chest: Node in get_tree().get_nodes_in_group("chest60"):
+		if is_instance_valid(chest) and chest.has_method("is_open") and chest.call("is_open"):
+			return
+	if bool(_weapon_host.get("menu_open")):
+		_weapon_host.call("set_menu", false)
+		return
+	_weapon_host.call("set_menu", true)
+	if not bool(_weapon_host.get("menu_open")): return
+	var equipment_menu: Node = _weapon_host.get("_walk_ui")
+	if is_instance_valid(equipment_menu) and equipment_menu.has_method("_show_tab"):
+		equipment_menu.call("_show_tab", "resources")
 
 func _build_window() -> void:
 	_build_toast()
