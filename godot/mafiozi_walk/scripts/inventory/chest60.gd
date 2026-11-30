@@ -206,6 +206,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> bool:
 	if _open: return false
+	for other: Node in get_tree().get_nodes_in_group("chest60"):
+		if other != self and other.has_method("is_open") and other.call("is_open"):
+			other.call("close")
 	_build_ui()
 	_open = true
 	_window.visible = true
@@ -286,10 +289,17 @@ func _ids_for(side_left: bool) -> Array:
 	var result: Array = []
 	for id: String in _item_ids():
 		if side_left:
-			if not item_storage.has(id): result.append(id)
+			if not _stored_in_any_chest(id): result.append(id)
 		elif item_storage.has(id):
 			result.append(id)
 	return result
+
+
+func _stored_in_any_chest(id: String) -> bool:
+	for chest: Node in get_tree().get_nodes_in_group("chest60"):
+		if is_instance_valid(chest) and (chest.get("item_storage") as Dictionary).has(id):
+			return true
+	return false
 
 
 func _resource_amount(id: String, side_left: bool) -> int:
@@ -301,7 +311,7 @@ func _resource_amount(id: String, side_left: bool) -> int:
 
 func _amount_of(id: String, side_left: bool) -> int:
 	if _tab == "resource": return _resource_amount(id, side_left)
-	if side_left: return 0 if item_storage.has(id) else 1
+	if side_left: return 0 if _stored_in_any_chest(id) else 1
 	return 1 if item_storage.has(id) else 0
 
 
@@ -384,12 +394,15 @@ func _prepare_item_storage(id: String) -> bool:
 	return true
 
 
-## Арсенал по этому списку прячет карточки, лежащие в сундуке.
+## Арсенал прячет предметы, лежащие в любом сундуке, а не только в этом.
 func _sync_kept_items() -> void:
 	var scene := get_tree().current_scene
 	if scene == null: return
 	var ids: Array = []
-	for id: String in item_storage.keys(): ids.append(id)
+	for chest: Node in get_tree().get_nodes_in_group("chest60"):
+		if not is_instance_valid(chest): continue
+		for id: String in (chest.get("item_storage") as Dictionary).keys():
+			if not ids.has(id): ids.append(id)
 	scene.set_meta("chest_stored_items", ids)
 
 

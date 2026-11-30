@@ -131,6 +131,55 @@ func run() -> void:
 	check(bool(chest.call("_transfer", "armor_helm", 1, true)), "armor goes into the chest")
 	check(Array(scene.get_meta("chest_stored_items", [])).has("armor_helm"), "stored armor is hidden from Q")
 	check(bool(chest.call("_transfer", "armor_helm", 1, false)), "armor can return from the chest")
+	# Второй изготовленный сундук имеет собственные ресурсы и предметы.
+	chest.call("_select_tab", "weapon")
+	check(bool(chest.call("_transfer", "sword", 1, true)), "first chest stores the sword again")
+	chest.call("_select_tab", "armor")
+	check(bool(chest.call("_transfer", "armor_helm", 1, true)), "first chest stores armor again")
+	var second_script: Script = load("res://scripts/inventory/chest60.gd")
+	var second: StaticBody3D = second_script.new()
+	scene.add_child(second)
+	second.call("install", player.global_position + Vector3(1.0, 0.0, 1.0),
+		player, inventory, scene.get("preview_battlefield_props"))
+	check((second.get("res_storage") as Dictionary).is_empty(), "new chest starts without resources")
+	check((second.get("item_storage") as Dictionary).is_empty(), "new chest starts without items")
+	check(bool(second.call("open")), "the second chest opens")
+	check(not bool(chest.call("is_open")), "opening another chest closes the first window")
+	second.call("_select_tab", "weapon")
+	check(not (second.call("_ids_for", true) as Array).has("sword"), "sword stored in first chest is absent from second inventory")
+	check(not bool(second.call("_transfer", "sword", 1, true)), "second chest cannot duplicate stored sword")
+	second.call("_select_tab", "armor")
+	check(not (second.call("_ids_for", true) as Array).has("armor_helm"), "armor stored in first chest is absent from second inventory")
+	check(not bool(second.call("_transfer", "armor_helm", 1, true)), "second chest cannot duplicate stored armor")
+	second.call("_select_tab", "resource")
+	check(bool(second.call("_transfer", "wood", 2, true)), "wood transfers into second chest")
+	check(int((chest.get("res_storage") as Dictionary).get("wood", 0)) == 1,
+		"first chest keeps its own wood count")
+	check(int((second.get("res_storage") as Dictionary).get("wood", 0)) == 2,
+		"second chest keeps only its deposited wood")
+	check(int(inventory.call("count", "wood"))
+		+ int((chest.get("res_storage") as Dictionary).get("wood", 0))
+		+ int((second.get("res_storage") as Dictionary).get("wood", 0)) == 5,
+		"wood total across inventory and both chests is conserved")
+	check(bool(second.call("_transfer", "wood", 1, false)), "one log returns from second chest")
+	check(int((chest.get("res_storage") as Dictionary).get("wood", 0)) == 1
+		and int((second.get("res_storage") as Dictionary).get("wood", 0)) == 1,
+		"taking from second chest does not change first chest")
+	check(bool(chest.call("open")), "first chest reopens")
+	chest.call("_select_tab", "weapon")
+	check(bool(chest.call("_transfer", "sword", 1, false)), "sword returns from first chest")
+	check(Array(scene.get_meta("chest_stored_items", [])).has("armor_helm"),
+		"armor remains globally stored after sword retrieval")
+	check(bool(second.call("open")), "second chest reopens")
+	second.call("_select_tab", "weapon")
+	check(bool(second.call("_transfer", "sword", 1, true)), "retrieved sword can move into second chest")
+	check(not (chest.get("item_storage") as Dictionary).has("sword")
+		and (second.get("item_storage") as Dictionary).has("sword"),
+		"sword exists in exactly one chest")
+	check(Array(scene.get_meta("chest_stored_items", [])).has("sword")
+		and Array(scene.get_meta("chest_stored_items", [])).has("armor_helm"),
+		"Q tracks items in both chests")
+	second.call("close")
 	chest.call("close")
 	check(not bool(chest.call("is_open")), "the chest closes")
 	print("CHEST60_RESULT ", JSON.stringify({"checks": checks, "failures": failures}))
