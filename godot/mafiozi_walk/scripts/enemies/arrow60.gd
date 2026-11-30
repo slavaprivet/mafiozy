@@ -116,11 +116,17 @@ func _stick(point: Vector3, collider: Node) -> void:
 	set_physics_process(false)
 	var scatter := Vector3(randf_range(-0.05, 0.05), randf_range(-0.05, 0.05), randf_range(-0.05, 0.05))
 	global_position = point - velocity.normalized() * 0.14 + scatter
-	# Ищем ближайший узел в дереве (игрок, житель, зверь), к которому
-	# прикрепить стрелу: тогда она поворачивается вместе с телом.
+	# Герой поворачивает VisualHeading независимо от CharacterBody3D. Если
+	# закрепить стрелу на коллайдере, при развороте она окажется с другой
+	# стороны видимой модели. Сохраняем точку удара в координатах модели.
 	var body: Node3D = null
+	if is_instance_valid(shooter):
+		var player: Node3D = shooter.get("player") as Node3D
+		if is_instance_valid(player) and is_instance_valid(collider) \
+				and (collider == player or player.is_ancestor_of(collider)):
+			body = player.get("_visual") as Node3D
 	var probe: Node = collider
-	while probe != null:
+	while body == null and probe != null:
 		if probe is Node3D and probe.is_inside_tree() and probe != get_parent():
 			body = probe as Node3D
 			break

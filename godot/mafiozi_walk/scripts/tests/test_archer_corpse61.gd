@@ -2,6 +2,7 @@ extends SceneTree
 
 const Bandit = preload("res://scripts/enemies/bandit60.gd")
 const Squad = preload("res://scripts/trade/squad_archer60.gd")
+const Arrow = preload("res://scripts/enemies/arrow60.gd")
 var checks := 0
 var failures: Array[String] = []
 
@@ -44,6 +45,18 @@ func run() -> void:
 		and bandit_nock.position.z < 0.0, "bandit visibly draws a nocked arrow")
 	check(bandit_string.global_position.distance_to(bandit_string_rest) > 0.05,
 		"bandit string moves with the draw")
+	var hero_visual: Node3D = player.get("_visual")
+	var stuck_arrow := Arrow.new() as Node3D
+	game.add_child(stuck_arrow)
+	var back_hit := hero_visual.to_global(Vector3(0.0, 1.0, 0.25))
+	stuck_arrow.launch(back_hit, -hero_visual.global_transform.basis.z, enemy, 11.0)
+	stuck_arrow.call("_stick", back_hit, player)
+	var wound_local := hero_visual.to_local(stuck_arrow.global_position)
+	hero_visual.rotate_y(PI)
+	check(stuck_arrow.get_parent() == hero_visual
+		and hero_visual.to_local(stuck_arrow.global_position).distance_to(wound_local) < 0.001,
+		"arrow stays on the struck side when hero turns")
+	hero_visual.rotate_y(-PI)
 	enemy.take_hit(at + Vector3.UP, 100, "sword", 5)
 	check(enemy.dead and enemy.is_in_group("corpse60"), "dead bandit joins lootable bodies")
 	check(is_instance_valid(enemy.get("_corpse_rig")), "dead bandit has a physical body")
