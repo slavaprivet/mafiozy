@@ -211,18 +211,18 @@ func _add_face_details() -> void:
 	face.name = "FaceVariant"
 	face.position.y = 0.6
 	head.add_child(face)
-	var hair := _mat("493b30") if role == "woodcutter" else _mat("383234") if role == "miner" else _mat("292b32")
+	var hair := _mat("493b30") if role == "woodcutter" else _mat("5b493d") if role == "miner" else _mat("292b32")
 	if role == "woodcutter":
 		for side in [-1.0, 1.0]:
-			var moustache := _cylinder(face, "WoodcutterMoustache", 0.06, 0.13, 0.30,
-				Vector3(side * 0.15, -0.09, 0.57), hair)
+			var moustache := _box(face, "WoodcutterMoustache", Vector3(0.19, 0.065, 0.10),
+				Vector3(side * 0.12, -0.34, 0.59), hair)
 			moustache.rotation.z = side * 0.40
 	elif role == "miner":
-		_cylinder(face, "StonecutterBeard", 0.34, 0.12, 0.44,
-			Vector3(0, -0.30, 0.38), hair)
+		_cylinder(face, "StonecutterBeard", 0.20, 0.12, 0.20,
+			Vector3(0, -0.65, 0.35), hair)
 		for side in [-1.0, 1.0]:
-			_cylinder(face, "StonecutterMoustache", 0.08, 0.10, 0.28,
-				Vector3(side * 0.14, -0.08, 0.56), hair)
+			_box(face, "StonecutterMoustache", Vector3(0.19, 0.065, 0.10),
+				Vector3(side * 0.12, -0.34, 0.59), hair)
 	else:
 		_box(face, "WarriorCheekScar", Vector3(0.035, 0.25, 0.025),
 			Vector3(0.34, -0.10, 0.42), _mat("8b675a"))

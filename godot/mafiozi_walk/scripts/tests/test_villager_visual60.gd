@@ -116,6 +116,10 @@ func run() -> void:
 				visual.update_pose(0.016, Vector3(1.95, 0, 0), "carry", 0.0, 0.0)
 			for frame in 3: await process_frame
 			viewport.get_texture().get_image().save_png(output.trim_suffix(".png") + "_carry.png")
+			camera.position = Vector3(0, 1.75, -1.55)
+			camera.look_at(Vector3(0, 1.55, 0))
+			for frame in 3: await process_frame
+			viewport.get_texture().get_image().save_png(output.trim_suffix(".png") + "_face.png")
 	var packed: PackedScene = load("res://scenes/castle.tscn")
 	var scene := packed.instantiate()
 	root.add_child(scene)
