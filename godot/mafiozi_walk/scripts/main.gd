@@ -1917,36 +1917,20 @@ func _physics_process(delta: float) -> void:
 		# so the target was never set and the city's own spawn kept the player.
 		var cart: Variant = preview_catapult.get("_cart")
 		if is_instance_valid(cart) and is_instance_valid(_player):
-			# A session now starts AT THE GATE. Outside the gate is the harbour wall
-			# and then the water, so the spot is on the courtyard side, four metres
-			# in, looking back at the doors.
+			# Start beyond the gate, on the dry approach beside the siege tower.
 			var gate_wall := float(preview_castle.call("wall_half"))
-			_castle_spawn_target = preview_castle.to_global(Vector3(5.0, 0.25, gate_wall - 4.5))
+			_castle_enemy_spawn_target = preview_castle.to_global(Vector3(0.0, 0.08, gate_wall + 1.2))
+			_castle_spawn_target = preview_castle.to_global(Vector3(6.0, 0.25, gate_wall + 9.2))
 			_castle_spawn_frames = 400
 			_player.global_position = _castle_spawn_target
 			_player.reset_physics_interpolation()
 			_player.velocity = Vector3.ZERO
-			_player._camera_yaw = PI
+			_player._camera_yaw = atan2(6.0, 8.0)
 			_player._heading = _player._camera_yaw
 			_player._visual.rotation.y = _player._heading + deg_to_rad(_player.visual_yaw_degrees)
 			_player._update_camera_rotation()
-			print("DSH_CASTLE_SPAWN_AT_GATE player=", _player.global_position)
-			if OS.get_cmdline_user_args().has("--castle-start-outside=1"):
-				# The player and the enemy knight both start at the main gate, exactly
-				# ten metres apart. Offset the approach by six metres to clear the
-				# siege tower; its original central gate lane remains unchanged.
-				var wall := float(preview_castle.call("wall_half"))
-				_castle_enemy_spawn_target = preview_castle.to_global(Vector3(0.0, 0.08, wall + 1.2))
-				_castle_spawn_target = preview_castle.to_global(Vector3(6.0, 0.25, wall + 9.2))
-				_player.global_position = _castle_spawn_target
-				_player.reset_physics_interpolation()
-				_player.velocity = Vector3.ZERO
-				_player._camera_yaw = atan2(6.0,8.0)
-				_player._heading = _player._camera_yaw
-				_player._visual.rotation.y = _player._heading + deg_to_rad(_player.visual_yaw_degrees)
-				_player._update_camera_rotation()
-				print("DSH_CASTLE_SPAWN_OUTSIDE player=", _player.global_position,
-					" enemy=", _castle_enemy_spawn_target)
+			print("DSH_CASTLE_SPAWN_OUTSIDE player=", _player.global_position,
+				" enemy=", _castle_enemy_spawn_target)
 	if _castle_spawn_frames > 0 and is_instance_valid(_player):
 		# Startup placement only guards against a stray city boot teleport. As soon
 		# as the player walks, the route away from the gate is intentional.

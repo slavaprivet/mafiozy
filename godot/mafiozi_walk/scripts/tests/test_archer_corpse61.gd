@@ -21,6 +21,10 @@ func run() -> void:
 	var player: Node3D = game.get("_player")
 	var inv: Node = game.get("preview_resource_inventory")
 	check(is_instance_valid(player) and is_instance_valid(inv), "scene has player and inventory")
+	var castle: Node3D = game.get("preview_castle")
+	check(is_instance_valid(castle) and player.global_position.z >
+		castle.global_position.z + float(castle.call("wall_half")) + 2.0,
+		"default spawn is beyond the castle gate")
 	player.global_position = Vector3(75.0, 0.4, 75.0)
 	var at := player.global_position + Vector3(1.5, 0, 0)
 	var enemy := Bandit.new()
@@ -30,6 +34,16 @@ func run() -> void:
 	var grip: Node = (enemy.get("_visual") as Node).find_child("BowGrip", true, false)
 	check(is_instance_valid(grip) and (enemy.get("_bow_root") as Node).get_parent() == grip,
 		"bow follows the hand")
+	check((enemy.get("_bow_root") as Node3D).global_position.distance_to((grip as Node3D).global_position) < 0.25,
+		"bandit holds the bow by its grip")
+	var bandit_string: MeshInstance3D = (enemy.get("_bow_factory") as Node).get("_string_a")
+	var bandit_string_rest := bandit_string.global_position
+	var bandit_nock: Node3D = enemy.get("_nocked")
+	enemy.call("_set_draw", 1.0)
+	check(is_instance_valid(bandit_nock) and bandit_nock.visible
+		and bandit_nock.position.z < 0.0, "bandit visibly draws a nocked arrow")
+	check(bandit_string.global_position.distance_to(bandit_string_rest) > 0.05,
+		"bandit string moves with the draw")
 	enemy.take_hit(at + Vector3.UP, 100, "sword", 5)
 	check(enemy.dead and enemy.is_in_group("corpse60"), "dead bandit joins lootable bodies")
 	check(is_instance_valid(enemy.get("_corpse_rig")), "dead bandit has a physical body")
@@ -52,6 +66,18 @@ func run() -> void:
 	ally.global_position = at + Vector3(2.0, 0, 0)
 	ally.install(ally.global_position, player)
 	check(is_instance_valid(ally.get("_bow_root")), "squad archer has bow")
+	var ally_grip: Node3D = (ally.get("_visual") as Node).find_child("BowGrip", true, false)
+	check(is_instance_valid(ally_grip)
+		and (ally.get("_bow_root") as Node3D).global_position.distance_to(ally_grip.global_position) < 0.25,
+		"ally holds the bow by its grip")
+	var ally_string: MeshInstance3D = (ally.get("_bow_factory") as Node).get("_string_a")
+	var ally_string_rest := ally_string.global_position
+	ally.call("_set_draw", 1.0)
+	var ally_nock: Node3D = ally.get("_nocked_arrow")
+	check(is_instance_valid(ally_nock) and ally_nock.visible
+		and ally_nock.position.z < 0.0, "ally visibly draws a nocked arrow")
+	check(ally_string.global_position.distance_to(ally_string_rest) > 0.05,
+		"ally string moves with the draw")
 	ally.take_hit(ally.global_position + Vector3.UP, 100, "arrow", 6)
 	check(ally.dead and ally.is_in_group("corpse60"), "dead ally becomes lootable body")
 	check(is_instance_valid(ally.get("_corpse_rig")), "dead ally has a physical body")

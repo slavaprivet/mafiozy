@@ -130,12 +130,14 @@ func _build_bow() -> void:
 	_bow_root.scale = Vector3(1.15, 1.15, 1.15)
 	_update_bow_strings(0.0)
 	_cache_arm_bones()
-	if is_instance_valid(_skeleton) and _skeleton.find_bone("hand_l") >= 0:
+	if is_instance_valid(_skeleton) and _skeleton.find_bone("hand_r") >= 0:
 		var grip := BoneAttachment3D.new()
 		grip.name = "BowGrip"
-		grip.bone_name = "hand_l"
+		grip.bone_name = "hand_r"
 		_skeleton.add_child(grip)
-		_bow_root.reparent(grip, true)
+		_bow_root.reparent(grip, false)
+		_bow_root.position = Vector3(0.0, 0.0, -0.10)
+		_bow_root.rotation = Vector3(0.0, PI, PI)
 	_nocked = _bow_factory.call("_build_arrow", _bow_root) as Node3D
 	if is_instance_valid(_nocked): _nocked.visible = false
 
@@ -151,8 +153,8 @@ func _cache_arm_bones() -> void:
 	if _visual == null: return
 	_skeleton = _visual.get("skeleton") as Skeleton3D
 	if _skeleton == null: return
-	_right_arm_bone = int(_visual.get("_right_arm"))
-	_right_forearm_bone = int(_visual.get("_right_forearm"))
+	_right_arm_bone = int(_visual.get("_left_arm"))
+	_right_forearm_bone = int(_visual.get("_left_forearm"))
 	if _right_arm_bone >= 0:
 		_right_arm_rest = _skeleton.get_bone_rest(_right_arm_bone).basis.get_rotation_quaternion()
 
