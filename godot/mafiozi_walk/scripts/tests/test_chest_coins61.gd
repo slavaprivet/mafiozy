@@ -38,7 +38,11 @@ func run() -> void:
 	root.add_child(coin_stage)
 	check(chest.call("_build_icon_model", coin_stage, "coins") and coin_stage.get_child_count() >= 3,
 		"coin card uses a three dimensional model")
-	chest.call("_select_for_slider", "coins", false)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	chest.call("_card_input", click, "coins", false, 7)
+	chest.call("_finish_drag_at", chest.get("_press_at"))
 	var popup: Control = chest.get("_amount_popup")
 	check(popup.visible, "coin slider appears when clicking chest coin")
 	var slider: HSlider = chest.get("_amount_slider")
