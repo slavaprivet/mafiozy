@@ -159,6 +159,7 @@ void fragment() {
 		choice.add_theme_stylebox_override("focus",hover_style)
 		choice.add_theme_stylebox_override("disabled",panel_style("d9c9aa","a59678",7))
 		choice.pressed.connect(func(): host.equip(id)); choice.gui_input.connect(_weapon_context.bind(id)); grid.add_child(choice)
+		if _stored_items().has(id): choice.visible = false
 		var inner := margins(10); inner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); choice.add_child(inner)
 		var content := VBoxContainer.new(); content.mouse_filter = Control.MOUSE_FILTER_IGNORE; inner.add_child(content)
 		var image: TextureRect = null
@@ -182,6 +183,21 @@ void fragment() {
 	column.add_child(label("ЛКМ  выбрать или взять     Q  закрыть     7  лук     G  выбросить",11,"66533c"))
 	crosshair = Crosshair.new(); add_child(crosshair)
 	refresh()
+
+func _stored_items() -> Array:
+	if not is_instance_valid(host) or host.get("scene") == null: return []
+	var scene: Node = host.get("scene") as Node
+	if scene == null or not scene.has_meta("chest_stored_items"): return []
+	return Array(scene.get_meta("chest_stored_items"))
+
+
+func refresh_storage_visibility() -> void:
+	var stored := _stored_items()
+	for id: String in choices:
+		var entry: Dictionary = choices[id]
+		var button: Node = entry.get("button")
+		if is_instance_valid(button): button.visible = not stored.has(id)
+	if is_instance_valid(armor_scroll) and armor_scroll.visible: _refresh_armor()
 
 ## Переключение вкладок арсенала.
 func _show_tab(tab_id: String) -> void:
@@ -219,6 +235,7 @@ func _refresh_armor() -> void:
 		armor_grid.add_child(label("Пока нет доспехов — скуй их в кузнице",12,"67533c"))
 		return
 	for id: String in pieces:
+		if _stored_items().has(id): continue
 		var card := ArsenalCard.new(); card.configure(id,menu); card.drag_dropped.connect(_armor_dragged_out)
 		card.custom_minimum_size = Vector2(190,139); card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -302,7 +319,19 @@ func pieces_has_armor(id: String) -> bool:
 	return false
 
 
+func stow_armor_for_chest(id: String) -> bool:
+	if not pieces_has_armor(id): return false
+	var slot := str({"armor_helm":"head","armor_body":"torso",
+		"armor_pants":"legs","armor_boots":"feet"}.get(id, ""))
+	var equipment := _armor_equipment()
+	if is_instance_valid(equipment) and str(equipment.call("get_equipped_armor", slot)) == "heavy_%s_forged" % slot:
+		if not bool(equipment.call("remove", slot).get("ok", false)): return false
+		_worn_armor.erase(id)
+	return true
+
+
 func _toggle_armor(id: String) -> void:
+	if _stored_items().has(id): return
 	var slot:=str({"armor_helm":"head","armor_body":"torso","armor_pants":"legs","armor_boots":"feet"}.get(id,""))
 	var equipment:=_armor_equipment()
 	if slot.is_empty() or not is_instance_valid(equipment): return

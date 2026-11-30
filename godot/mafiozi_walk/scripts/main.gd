@@ -34,6 +34,7 @@ const BattlefieldProps = preload("res://scripts/city/battlefield_props.gd")
 const ResourceInventory = preload("res://scripts/inventory/resource_inventory.gd")
 const SiegeWallDressing = preload("res://scripts/city/siege_wall_dressing.gd")
 const AnimalPopulation = preload("res://scripts/animals/animal_population.gd")
+const Chest60 = preload("res://scripts/inventory/chest60.gd")
 const CastleWallDefense24 = preload("res://scripts/city/castle_wall_defense24.gd")
 const FootstepsScript = preload("res://scripts/audio/footsteps.gd")  # DSH_STEPS
 const HorseMountHost = preload("res://scripts/mount/horse_mount_host.gd")  # DSH_HORSE
@@ -125,6 +126,7 @@ var preview_castle: Node
 var preview_battlefield: Node3D
 var preview_battlefield_props: Node3D
 var preview_animals: Node3D
+var preview_chest60: StaticBody3D
 var preview_resource_inventory: CanvasLayer
 var _footsteps: Node  # DSH_STEPS
 ## DSH_CASTLE: a spawn point that is RE-ASSERTED for a few frames, because other boot steps
@@ -890,6 +892,15 @@ func _build_castle_map() -> bool:
 		add_child(wild)
 		preview_animals = wild
 		wild.call("install", _player, battlefield, field_props)
+		var chest := Chest60.new() as StaticBody3D
+		chest.name = "FieldChest60"
+		battlefield.add_child(chest)
+		var chest_ground := 0.0
+		if battlefield.has_method("terrain_height"):
+			chest_ground = float(battlefield.call("terrain_height", 2.6, 103.0))
+		chest.call("install", battlefield.to_global(Vector3(2.6, chest_ground, 103.0)),
+			_player, preview_resource_inventory, field_props)
+		preview_chest60 = chest
 		var wall_dressing := SiegeWallDressing.new() as Node3D
 		wall_dressing.name = "SiegeWallDressing"
 		battlefield.add_child(wall_dressing)
@@ -1455,6 +1466,10 @@ func _current_door_action() -> Dictionary:
 		var nearest: Vector3 = inner if _player.global_position.distance_to(inner) <= _player.global_position.distance_to(outer) else outer
 		return {"owner": "castle", "label": "Открыть ворота" if not preview_castle.gate_open() else "Закрыть ворота",
 			"key": "E", "world": nearest + Vector3.UP * 0.9}
+	for chest_node: Node in get_tree().get_nodes_in_group("chest60"):
+		if not is_instance_valid(chest_node) or not chest_node.has_method("prompt"): continue
+		var chest_action: Dictionary = chest_node.call("prompt")
+		if not chest_action.is_empty(): return chest_action
 	if is_instance_valid(preview_palazzo):
 		var palazzo_action: Dictionary = preview_palazzo.door_action()
 		if not palazzo_action.is_empty(): return palazzo_action

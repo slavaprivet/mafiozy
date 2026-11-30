@@ -21,6 +21,7 @@ const WEAPON_DESCRIPTIONS := {
 	"armor_pants": "тяжёлые поножи: защита бёдер и колен.",
 	"armor_boots": "тяжёлые наголенники: закрывают голени и стопы.",
 }
+const Chest60Script = preload("res://scripts/inventory/chest60.gd")
 const CRAFT_RECIPES := {
 	"sword": {"title":"МЕЧ","wood":2,"iron":3,"category":"weapon"},
 	"mace": {"title":"БУЛАВА","wood":2,"iron":4,"category":"weapon"},
@@ -31,6 +32,7 @@ const CRAFT_RECIPES := {
 	"armor_body": {"title":"ТЯЖЁЛЫЙ НАГРУДНИК","wood":0,"iron":18,"category":"armor"},
 	"armor_pants": {"title":"ТЯЖЁЛЫЕ ПОНЯТИ","wood":0,"iron":14,"category":"armor"},
 	"armor_boots": {"title":"ТЯЖЁЛЫЕ НАГОЛЕННИКИ","wood":0,"iron":11,"category":"armor"},
+	"chest": {"title":"СУНДУК","wood":5,"iron":0,"category":"build"},
 }
 
 var _pieces: Array[Dictionary] = []
@@ -553,9 +555,10 @@ func _build_ui() -> void:
 	hint.add_theme_font_size_override("font_size",11); hint.add_theme_color_override("font_color",Color("7a6446")); column.add_child(hint)
 	# Вкладки: оружие или доспехи на одном столе.
 	var tabs := HBoxContainer.new(); tabs.add_theme_constant_override("separation",6); column.add_child(tabs)
-	for category: String in ["weapon","armor"]:
-		var tab := Button.new(); tab.text = "ОРУДИЕ" if category == "weapon" else "ДОСПЕХИ"
-		tab.custom_minimum_size = Vector2(150,28); tab.add_theme_font_size_override("font_size",12); _style_button(tab)
+	for category: String in ["weapon","armor","build"]:
+		var tab := Button.new()
+		tab.text = "ОРУДИЕ" if category == "weapon" else ("ДОСПЕХИ" if category == "armor" else "ПОСТРОЙКИ")
+		tab.custom_minimum_size = Vector2(140,28); tab.add_theme_font_size_override("font_size",12); _style_button(tab)
 		tab.pressed.connect(_select_category.bind(category)); tabs.add_child(tab); _tab_buttons[category] = tab
 	# Иконки оружия: наведение показывает описание, нажатие выбирает рецепт.
 	var weapons_row := HBoxContainer.new(); weapons_row.add_theme_constant_override("separation",6); column.add_child(weapons_row)
@@ -920,7 +923,12 @@ func _spawn_table_item(id: String) -> void:
 	if is_instance_valid(_table_item): _table_item.queue_free()
 	if is_instance_valid(_table_label): _table_label.queue_free()
 	var holder := Node3D.new(); holder.name = "ForgeTableItem"; add_child(holder)
-	if id.begins_with("armor_"):
+	if id == "chest":
+		holder.position = Vector3(1.9, 1.02, 0.9)
+		var box := MeshInstance3D.new()
+		var mesh := BoxMesh.new(); mesh.size = Vector3(0.54, 0.34, 0.40)
+		box.mesh = mesh; holder.add_child(box)
+	elif id.begins_with("armor_"):
 		holder.position = Vector3(1.9,1.14,0.9)
 		_build_armor_model(holder,id)
 	else:
@@ -966,7 +974,9 @@ func take_weapon() -> bool:
 	_table_weapon = ""
 	if is_instance_valid(_table_item): _table_item.queue_free(); _table_item = null
 	if is_instance_valid(_table_label): _table_label.queue_free(); _table_label = null
-	if str(CRAFT_RECIPES[id].get("category","weapon")) == "armor":
+	if id == "chest":
+		_spawn_chest_near_player()
+	elif str(CRAFT_RECIPES[id].get("category","weapon")) == "armor":
 		if not _armor_pieces.has(id): _armor_pieces.append(id)
 	elif is_instance_valid(_weapons) and _weapons.has_method("equip"):
 		_weapons.call("equip",id)
@@ -974,6 +984,24 @@ func take_weapon() -> bool:
 		_inventory.call("notify","%s в инвентаре"%str(CRAFT_RECIPES[id].title),true)
 	_refresh_ui()
 	return true
+
+
+func _spawn_chest_near_player() -> Node3D:
+	var scene: Node = get_tree().current_scene
+	if scene == null or not is_instance_valid(_player): return null
+	var chest := Chest60Script.new() as StaticBody3D
+	chest.name = "CraftedChest60"
+	scene.add_child(chest)
+	var forward: Vector3 = -_player.global_basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.01: forward = Vector3.FORWARD
+	var at: Vector3 = _player.global_position + forward.normalized() * 1.4
+	var result: Dictionary = chest.call("install", at, _player,
+		scene.get("preview_resource_inventory"), scene.get("preview_battlefield_props"))
+	if not bool(result.get("ok", false)):
+		chest.queue_free()
+		return null
+	return chest
 
 
 func interact() -> bool:

@@ -1,0 +1,110 @@
+extends SceneTree
+## Проверка сундука: открытие, перенос ресурсов туда и обратно.
+
+var checks := 0
+var failures: Array[String] = []
+
+
+func check(value: bool, label: String) -> void:
+	checks += 1
+	if not value: failures.append(label); push_error("CHEST60 " + label)
+
+
+func _initialize() -> void: call_deferred("run")
+
+
+func run() -> void:
+	var packed: PackedScene = load("res://scenes/castle.tscn")
+	var scene := packed.instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	var deadline := Time.get_ticks_msec() + 240000
+	while Time.get_ticks_msec() < deadline and scene.get("preview_ready") != true:
+		await process_frame
+	for frame in 30: await physics_frame
+	var forge_script: Script = load("res://scripts/building/player_forge.gd")
+	var recipes: Dictionary = forge_script.get_script_constant_map().get("CRAFT_RECIPES", {})
+	check(recipes.has("chest") and int(recipes.chest.wood) == 5, "the chest recipe costs 5 wood")
+	check(str(recipes.chest.get("category", "")) == "build", "the chest sits in its own build tab")
+	var chest: Node = scene.get("preview_chest60")
+	var inventory: Node = scene.get("preview_resource_inventory")
+	check(is_instance_valid(chest), "the chest is installed in the live scene")
+	check(is_instance_valid(inventory), "the resource inventory is present")
+	if not is_instance_valid(chest) or not is_instance_valid(inventory):
+		print("CHEST60_RESULT ", JSON.stringify({"checks": checks, "failures": failures}))
+		quit(1)
+		return
+	var player: Node3D = scene.get("_player")
+	chest.global_position = player.global_position + Vector3(1.0, 0.0, 0.0)
+	check(not bool(chest.call("is_open")), "the chest starts closed")
+	check(bool(chest.call("open")), "the chest opens")
+	await process_frame
+	check(bool(chest.call("is_open")), "the chest window is open")
+	inventory.call("add_resource", "wood", 5)
+	check(int(inventory.call("count", "wood")) == 5, "wood is in the inventory")
+	check(bool(chest.call("_transfer", "wood", 3, true)), "three logs go into the chest")
+	check(int(inventory.call("count", "wood")) == 2, "the inventory lost three logs")
+	check(int((chest.get("res_storage") as Dictionary).get("wood", 0)) == 3, "the chest holds three logs")
+	check(bool(chest.call("_transfer", "wood", 2, false)), "two logs come back")
+	check(int(inventory.call("count", "wood")) == 4, "the inventory got two logs back")
+	check(int((chest.get("res_storage") as Dictionary).get("wood", 0)) == 1, "one log stays in the chest")
+	check(not bool(chest.call("_transfer", "stone", 5, true)), "cannot store more stone than owned")
+	inventory.call("add_resource", "wolf_meat", 5)
+	chest.call("_select_for_slider", "wolf_meat", true)
+	var slider: HSlider = chest.get("_amount_slider")
+	check(slider != null and is_equal_approx(slider.max_value, 5.0), "the inline slider covers the whole stack")
+	slider.value = 3
+	await process_frame
+	check(int((chest.get("res_storage") as Dictionary).get("wolf_meat", 0)) == 0, "slider preview does not transfer before confirmation")
+	chest.call("_confirm_amount")
+	await process_frame
+	check(int((chest.get("res_storage") as Dictionary).get("wolf_meat", 0)) == 3, "confirmation transfers exactly three")
+	check(int(inventory.call("count", "wolf_meat")) == 2, "two meat remain in inventory")
+	chest.call("_select_for_slider", "wolf_meat", false, 5)
+	slider.value = 2
+	chest.call("_confirm_amount")
+	await process_frame
+	check(int((chest.get("res_storage") as Dictionary).get("wolf_meat", 0)) == 1, "two meat return from chest")
+	check(int(inventory.call("count", "wolf_meat")) == 4, "four meat in inventory after return")
+	check(int((chest.get("_slot_positions") as Dictionary).resource.left.get("wolf_meat", -1)) == 5, "returned stack occupies selected inventory slot")
+	check(bool(chest.call("_transfer", "wolf_meat", 1, true, 4)), "resource enters selected chest slot")
+	check(int((chest.get("_slot_positions") as Dictionary).resource.right.get("wolf_meat", -1)) == 4, "chest slot index is preserved")
+	var chest_grid: GridContainer = chest.get("_right_grid")
+	check(str(chest_grid.get_child(4).get("item_id")) == "wolf_meat", "selected chest cell shows the transferred resource")
+	inventory.call("add_resource", "stone", 2)
+	chest.call("refresh")
+	await process_frame
+	var left_grid: GridContainer = chest.get("_left_grid")
+	var stone_card: Control
+	for candidate: Control in left_grid.get_children():
+		if candidate.get("item_id") == "stone": stone_card = candidate
+	check(is_instance_valid(stone_card), "stone card is visible for dragging")
+	if is_instance_valid(stone_card):
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT
+		press.pressed = true
+		chest.call("_card_input", press, "stone", true, 2)
+		chest.call("_finish_drag_at", chest_grid.get_child(7).get_global_rect().get_center())
+		check(str(chest.get("_amount_id")) == "stone", "dragging stone opens amount choice")
+		check(int(chest.get("_amount_target_slot")) == 7, "drag gesture targets the hovered chest slot")
+		slider.value = 1
+		chest.call("_confirm_amount")
+		check(int((chest.get("_slot_positions") as Dictionary).resource.right.get("stone", -1)) == 7, "drag confirmation puts stone in slot seven")
+	chest.call("_select_tab", "weapon")
+	await process_frame
+	check(bool(chest.call("_transfer", "sword", 1, true, 6)), "a weapon can be put into the selected chest slot")
+	check((chest.get("item_storage") as Dictionary).has("sword"), "the sword is stored")
+	check(int((chest.get("_slot_positions") as Dictionary).weapon.right.get("sword", -1)) == 6, "the sword stays in the selected slot")
+	var weapons: Node = scene.get("preview_weapons")
+	check(not bool(weapons.call("equip", "sword").get("ok", false)), "stored sword cannot be equipped from Q")
+	check(bool(chest.call("_transfer", "sword", 1, false)), "the sword can be taken back")
+	check(not (chest.get("item_storage") as Dictionary).has("sword"), "the sword is back in the arsenal list")
+	chest.call("_select_tab", "armor")
+	await process_frame
+	check(bool(chest.call("_transfer", "armor_helm", 1, true)), "armor goes into the chest")
+	check(Array(scene.get_meta("chest_stored_items", [])).has("armor_helm"), "stored armor is hidden from Q")
+	check(bool(chest.call("_transfer", "armor_helm", 1, false)), "armor can return from the chest")
+	chest.call("close")
+	check(not bool(chest.call("is_open")), "the chest closes")
+	print("CHEST60_RESULT ", JSON.stringify({"checks": checks, "failures": failures}))
+	quit(0 if failures.is_empty() else 1)

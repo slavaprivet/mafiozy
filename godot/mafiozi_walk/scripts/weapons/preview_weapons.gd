@@ -240,6 +240,9 @@ func end_catapult_stone_carry() -> void:
 	_refresh_ui()
 
 func equip(id: String) -> Dictionary:
+	if id != "none" and is_instance_valid(scene) and scene.has_meta("chest_stored_items") \
+			and Array(scene.get_meta("chest_stored_items")).has(id):
+		return {"ok": false, "reason": "stored_in_chest"}
 	if _catapult_stone_carry: return {"ok":false,"reason":"hands_occupied_by_stone"}
 	if not _equip_allowed(): return {"ok":false,"reason":"inactive"}
 	if is_instance_valid(castle_storage_owner) and id in castle_storage_owner.MEDIEVAL \
