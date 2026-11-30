@@ -27,6 +27,17 @@ func model_parts(viewport: SubViewport) -> int:
 	return viewport.find_children("*", "MeshInstance3D", true, false).size()
 
 
+func click_control(control: Control, viewport: Viewport) -> void:
+	var at := control.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = at
+		event.global_position = at
+		viewport.push_input(event, true)
+
+
 func _initialize() -> void: call_deferred("run")
 
 
@@ -138,6 +149,29 @@ func run() -> void:
 		slider.value = 1
 		chest.call("_confirm_amount")
 		check(int((chest.get("_slot_positions") as Dictionary).resource.right.get("stone", -1)) == 7, "drag confirmation puts stone in slot seven")
+	var category_buttons: Dictionary = chest.get("_tab_buttons")
+	check((category_buttons.get("armor", []) as Array).size() == 2,
+		"inventory and chest each have an armor tab")
+	(category_buttons["armor"][0] as Button).pressed.emit()
+	check(str(chest.get("_tab")) == "armor", "inventory armor tab switches the shared category")
+	check(str(((chest.get("_right_grid") as GridContainer).get_child(0).get_child(0) as Label).text) == "ПУСТО",
+		"resource contents disappear from chest while armor tab is selected")
+	(category_buttons["resource"][1] as Button).pressed.emit()
+	check(str(chest.get("_tab")) == "resource", "chest resource tab switches both panels")
+	check((chest.call("_ids_for", false) as Array).has("wood"),
+		"chest resources reappear only in their own tab")
+	click_control(category_buttons["armor"][1] as Button, chest.get_viewport())
+	await process_frame
+	check(str(chest.get("_tab")) == "armor", "mouse click on chest armor tab changes both panels")
+	if DisplayServer.get_name() != "headless" and OS.get_environment("MAFIOZI_CHEST_CAPTURE") != "":
+		for frame in 3: await process_frame
+		var capture_dir := OS.get_environment("MAFIOZI_CHEST_CAPTURE")
+		DirAccess.make_dir_recursive_absolute(capture_dir)
+		chest.get_viewport().get_texture().get_image().save_png(capture_dir.path_join("armor_tab.png"))
+	(category_buttons["weapon"][1] as Button).pressed.emit()
+	check(str(chest.get("_tab")) == "weapon", "chest weapon tab switches both panels")
+	check(str(((chest.get("_right_grid") as GridContainer).get_child(0).get_child(0) as Label).text) == "ПУСТО",
+		"the weapon tab does not show stored resources")
 	chest.call("_select_tab", "weapon")
 	await process_frame
 	check(previews.has("sword"), "sword card uses the game's three-dimensional weapon model")

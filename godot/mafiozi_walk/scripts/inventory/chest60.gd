@@ -244,16 +244,25 @@ func _animate_lid(opening: bool) -> void:
 # ---------------------------------------------------------------- вкладки
 
 func _select_tab(tab_id: String) -> void:
-	if tab_id == _tab: return
+	if tab_id == _tab:
+		_update_tab_buttons()
+		return
 	_drag_id = ""
 	_dragging = false
 	_hide_ghost()
 	_hide_amount_bar()
 	_tab = tab_id
-	for key: String in _tab_buttons:
-		var tab: Button = _tab_buttons[key]
-		tab.modulate = Color(1, 1, 1, 1) if key == tab_id else Color(1, 1, 1, 0.85)
+	_update_tab_buttons()
 	refresh()
+
+
+func _update_tab_buttons() -> void:
+	for key: String in _tab_buttons:
+		for tab: Button in _tab_buttons[key]:
+			var active := key == _tab
+			tab.modulate = Color.WHITE if active else Color(1, 1, 1, 0.8)
+			tab.add_theme_stylebox_override("normal",
+				_style("fff0ce", "c98631", 7) if active else _style("e6d7b9", "b9a073", 7))
 
 
 func _item_ids() -> Array:
@@ -424,7 +433,7 @@ func _style(background: String, border: String, radius: int) -> StyleBoxFlat:
 func _build_ui() -> void:
 	if is_instance_valid(_window): return
 	_ui = CanvasLayer.new()
-	_ui.layer = 29
+	_ui.layer = 80
 	add_child(_ui)
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -457,25 +466,6 @@ func _build_ui() -> void:
 	close_button.custom_minimum_size = Vector2(34, 34)
 	close_button.pressed.connect(func() -> void: close())
 	head.add_child(close_button)
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 8)
-	column.add_child(tabs)
-	var labels := {"weapon": "ОРУДИЕ", "armor": "БРОНЯ", "resource": "РЕСУРСЫ"}
-	for tab_id: String in ["weapon", "armor", "resource"]:
-		var tab := Button.new()
-		tab.text = str(labels[tab_id])
-		tab.custom_minimum_size = Vector2(150, 34)
-		tab.add_theme_font_size_override("font_size", 13)
-		tab.add_theme_stylebox_override("normal", _style("efdfbb", "b9a073", 8))
-		var pressed_style := _style("f7e6c4", "d99027", 8)
-		tab.add_theme_stylebox_override("hover", pressed_style)
-		tab.add_theme_stylebox_override("pressed", pressed_style)
-		# Тёмный текст, иначе на пергаменте подпись сливается с фоном.
-		for color_key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			tab.add_theme_color_override(color_key, Color("382b1f"))
-		tab.pressed.connect(_select_tab.bind(tab_id))
-		tabs.add_child(tab)
-		_tab_buttons[tab_id] = tab
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 20)
@@ -494,16 +484,9 @@ func _build_ui() -> void:
 	var right := _panel_body(right_panel, "СУНДУК", "перетащи в инвентарь · ПКМ — всё")
 	_right_grid = right[0]
 	_right_count = right[1]
-	var hint := Label.new()
-	hint.text = "ЛКМ по ресурсу — выбрать количество · перетаскивание — в нужную ячейку · E / Esc — закрыть"
-	hint.add_theme_font_size_override("font_size", 12)
-	hint.add_theme_color_override("font_color", Color("4a3b28"))
-	column.add_child(hint)
 	_setup_drop_targets()
 	_build_amount_bar()
-	for key: String in _tab_buttons:
-		var tab: Button = _tab_buttons[key]
-		tab.modulate = Color(1, 1, 1, 1) if key == _tab else Color(1, 1, 1, 0.85)
+	_update_tab_buttons()
 
 
 func _panel_body(panel: PanelContainer, title_text: String, hint_text: String) -> Array:
@@ -519,6 +502,25 @@ func _panel_body(panel: PanelContainer, title_text: String, hint_text: String) -
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", Color("382b1f"))
 	box.add_child(title)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	box.add_child(tabs)
+	var labels := {"weapon": "ОРУДИЕ", "armor": "БРОНЯ", "resource": "РЕСУРСЫ"}
+	for tab_id: String in ["weapon", "armor", "resource"]:
+		var tab := Button.new()
+		tab.text = str(labels[tab_id])
+		tab.custom_minimum_size = Vector2(112, 30)
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.add_theme_font_size_override("font_size", 12)
+		var hover_style := _style("fff1d0", "d99027", 7)
+		tab.add_theme_stylebox_override("hover", hover_style)
+		tab.add_theme_stylebox_override("pressed", hover_style)
+		for color_key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			tab.add_theme_color_override(color_key, Color("382b1f"))
+		tab.pressed.connect(_select_tab.bind(tab_id))
+		tabs.add_child(tab)
+		if not _tab_buttons.has(tab_id): _tab_buttons[tab_id] = []
+		_tab_buttons[tab_id].append(tab)
 	var hint := Label.new()
 	hint.text = hint_text
 	hint.add_theme_font_size_override("font_size", 12)
