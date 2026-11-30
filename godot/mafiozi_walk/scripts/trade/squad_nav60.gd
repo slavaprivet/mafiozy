@@ -10,6 +10,7 @@ var origin := Vector3.ZERO
 var size := 0
 var blocked := PackedByteArray()
 var heights := PackedFloat32Array()
+var _path_grid: AStarGrid2D
 var _timer := 0.0
 var _centre := Vector3.ZERO
 var follow_target: Node3D
@@ -49,6 +50,16 @@ func rebuild(center: Vector3) -> void:
 				is_wall = not (collider is CharacterBody3D)
 			# A roof can be the first downward hit. It is an obstacle, not new ground.
 			blocked[index] = 1 if is_wall or ground > center.y + 0.9 else 0
+	# Native AStarGrid2D avoids scanning the entire open set in GDScript for
+	# every follower during the same physics tick.
+	_path_grid = AStarGrid2D.new()
+	_path_grid.region = Rect2i(0, 0, size, size)
+	_path_grid.cell_size = Vector2(CELL, CELL)
+	_path_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_path_grid.update()
+	for index in blocked.size():
+		if blocked[index] != 0:
+			_path_grid.set_point_solid(Vector2i(index % size, index / size))
 
 
 func _process(delta: float) -> void:
@@ -92,46 +103,12 @@ func find_path(from: Vector3, to: Vector3) -> Array:
 	if not walkable(start):
 		start = _nearest_walkable(start)
 	if start == goal: return []
-	var count := size * size
-	var open: Array[Vector2i] = [start]
-	var came := {}
-	var cost := {start: 0.0}
-	var heuristic := func(cell: Vector2i) -> float:
-		return Vector2(float(cell.x - goal.x), float(cell.y - goal.y)).length() as float
-	var steps := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
-		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
-	var guard := 0
-	while not open.is_empty() and guard < count * 2:
-		guard += 1
-		var best_index := 0
-		var best_score := 1.0e9
-		for index in open.size():
-			var cell := open[index]
-			var score: float = float(cost.get(cell, 1.0e9)) + float(heuristic.call(cell))
-			if score < best_score:
-				best_score = score
-				best_index = index
-		var current: Vector2i = open[best_index]
-		if current == goal:
-			var path: Array = []
-			var cursor: Vector2i = goal
-			while came.has(cursor):
-				path.push_front(world_of(cursor))
-				cursor = came[cursor]
-			return path
-		open.remove_at(best_index)
-		for step: Vector2i in steps:
-			var next: Vector2i = current + step
-			if not walkable(next): continue
-			if step.x != 0 and step.y != 0:
-				if not walkable(current + Vector2i(step.x, 0)) or not walkable(current + Vector2i(0, step.y)):
-					continue
-			var next_cost: float = float(cost.get(current, 1.0e9)) + (1.41 if step.x != 0 and step.y != 0 else 1.0)
-			if next_cost < float(cost.get(next, 1.0e9)):
-				came[next] = current
-				cost[next] = next_cost
-				if not open.has(next): open.append(next)
-	return []
+	if _path_grid == null: return []
+	var ids := _path_grid.get_id_path(start, goal)
+	var path: Array = []
+	for index in range(1, ids.size()):
+		path.append(world_of(ids[index]))
+	return path
 
 
 func _nearest_walkable(cell: Vector2i) -> Vector2i:
