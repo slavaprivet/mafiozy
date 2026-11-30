@@ -279,7 +279,8 @@ func _ids_for(side_left: bool) -> Array:
 	if _tab == "resource":
 		var ids: Array = []
 		for id: String in ResourceInventoryScript.CATALOG.keys():
-			if _resource_amount(id, side_left) > 0 or (side_left and BASE_IDS.has(id)):
+			if _resource_amount(id, side_left) > 0 or (side_left and BASE_IDS.has(id)) \
+					or _positions(side_left).has(id):
 				ids.append(id)
 		return ids
 	var result: Array = []
@@ -360,7 +361,9 @@ func _transfer(id: String, amount: int, from_left: bool, target_slot: int = -1) 
 		_sync_kept_items()
 		_notify_arsenal()
 	_place_in_slot(id, not from_left, target_slot)
-	if _amount_of(id, from_left) <= 0:
+	# Ресурс остаётся на своём месте с «× 0», чтобы ячейка не исчезала
+	# после переноса всей пачки. Орудие и броня по-прежнему уходят из списка.
+	if _tab != "resource" and _amount_of(id, from_left) <= 0:
 		_positions(from_left).erase(id)
 	refresh()
 	return true

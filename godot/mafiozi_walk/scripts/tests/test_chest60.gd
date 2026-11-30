@@ -90,6 +90,15 @@ func run() -> void:
 	check(int((chest.get("_slot_positions") as Dictionary).resource.right.get("wolf_meat", -1)) == 4, "chest slot index is preserved")
 	var chest_grid: GridContainer = chest.get("_right_grid")
 	check(str(chest_grid.get_child(4).get("item_id")) == "wolf_meat", "selected chest cell shows the transferred resource")
+	check(bool(chest.call("_transfer", "wolf_meat", 3, true)), "remaining meat goes into chest")
+	check(int(inventory.call("count", "wolf_meat")) == 0, "inventory meat count reaches zero")
+	check(str((chest.get("_left_grid") as GridContainer).get_child(5).get("item_id")) == "wolf_meat"
+		and int((chest.get("_left_grid") as GridContainer).get_child(5).get("amount")) == 0,
+		"inventory keeps the resource card with zero count")
+	check(bool(chest.call("_transfer", "wolf_meat", 5, false)), "all meat returns from chest")
+	check(str((chest.get("_right_grid") as GridContainer).get_child(4).get("item_id")) == "wolf_meat"
+		and int((chest.get("_right_grid") as GridContainer).get_child(4).get("amount")) == 0,
+		"chest keeps the resource card with zero count")
 	inventory.call("add_resource", "stone", 2)
 	chest.call("refresh")
 	await process_frame
