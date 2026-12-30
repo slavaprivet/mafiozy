@@ -1,0 +1,237 @@
+{
+  "scope": "Read-only bounded header/offset inspection. Serialized intervals include alignment; not GPU allocation, full-file verification, inference or RAM/VRAM-fit acceptance.",
+  "path": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "observed_file_bytes": 3032091584,
+  "expected_file_bytes": 3032091584,
+  "complete_at_observation": true,
+  "full_file_sha256_checked": false,
+  "header_bytes": 10968000,
+  "header_sha256": "9d3780328e245ec6ce3c5f22d5f94975949b442ca1204b0fbcbdfb72b553dfba",
+  "metadata": {
+    "general.architecture": "qwen35",
+    "general.name": "Qwen3.5-4B",
+    "qwen35.block_count": 32,
+    "qwen35.context_length": 262144,
+    "qwen35.embedding_length": 2560,
+    "qwen35.feed_forward_length": 9216,
+    "qwen35.attention.head_count": 16,
+    "qwen35.attention.head_count_kv": 4,
+    "qwen35.rope.dimension_sections": [
+      11,
+      11,
+      10,
+      0
+    ],
+    "qwen35.rope.freq_base": 10000000.0,
+    "qwen35.attention.layer_norm_rms_epsilon": 9.999999974752427e-07,
+    "qwen35.attention.key_length": 256,
+    "qwen35.attention.value_length": 256,
+    "qwen35.ssm.conv_kernel": 4,
+    "qwen35.ssm.state_size": 128,
+    "qwen35.ssm.group_count": 16,
+    "qwen35.ssm.time_step_rank": 32,
+    "qwen35.ssm.inner_size": 4096,
+    "qwen35.attention.recurrent_layers": [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false
+    ],
+    "qwen35.full_attention_interval": 4,
+    "qwen35.rope.dimension_count": 64,
+    "tokenizer.ggml.tokens": {
+      "array_length": 248320,
+      "element_type": 8
+    },
+    "general.quantization_version": 2,
+    "general.file_type": 15
+  },
+  "tensor_count": 426,
+  "blocks": {
+    "0": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "1": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "2": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "3": {
+      "serialized_bytes_including_alignment": 78829568,
+      "tensor_count": 11
+    },
+    "4": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "5": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "6": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "7": {
+      "serialized_bytes_including_alignment": 78829568,
+      "tensor_count": 11
+    },
+    "8": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "9": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "10": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "11": {
+      "serialized_bytes_including_alignment": 78829568,
+      "tensor_count": 11
+    },
+    "12": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "13": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "14": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "15": {
+      "serialized_bytes_including_alignment": 78829568,
+      "tensor_count": 11
+    },
+    "16": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "17": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "18": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "19": {
+      "serialized_bytes_including_alignment": 78829568,
+      "tensor_count": 11
+    },
+    "20": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "21": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "22": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "23": {
+      "serialized_bytes_including_alignment": 78829568,
+      "tensor_count": 11
+    },
+    "24": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "25": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "26": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "27": {
+      "serialized_bytes_including_alignment": 78829568,
+      "tensor_count": 11
+    },
+    "28": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "29": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "30": {
+      "serialized_bytes_including_alignment": 84704000,
+      "tensor_count": 14
+    },
+    "31": {
+      "serialized_bytes_including_alignment": 78829568,
+      "tensor_count": 11
+    }
+  },
+  "shared_tensors": [
+    {
+      "name": "output_norm.weight",
+      "shape": [
+        2560
+      ],
+      "ggml_type": 0,
+      "offset": 0,
+      "serialized_bytes_including_alignment": 10240
+    },
+    {
+      "name": "token_embd.weight",
+      "shape": [
+        2560,
+        248320
+      ],
+      "ggml_type": 12,
+      "offset": 10240,
+      "serialized_bytes_including_alignment": 357580800
+    }
+  ],
+  "last_n_layers_serialized_bytes": {
+    "0": 0,
+    "8": 665883136,
+    "12": 998824704,
+    "16": 1331766272,
+    "20": 1664707840,
+    "24": 1997649408
+  }
+}

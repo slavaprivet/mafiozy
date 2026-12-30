@@ -1,0 +1,93 @@
+{
+  "generated_utc": "2026-12-30T21:12:50.558394+00:00",
+  "scope": "Provisional header-based planning only. Serialized repeated-layer weights are not GPU allocation; no actual9B load/fit/quality acceptance. No source-model bytes reconstructed.",
+  "checks_against_actual_4B_runtime": {
+    "runtime_weight_bytes_equal_header_intervals": true,
+    "runtime_embedding_matches": true,
+    "runtime_vocabulary_matches": true,
+    "runtime_training_context_matches": true
+  },
+  "input_header_sha256": {
+    "4B": "9d3780328e245ec6ce3c5f22d5f94975949b442ca1204b0fbcbdfb72b553dfba",
+    "9B_partial": "46dc04415fb6edffbfa0e01c752621181c42a20736a8f2d3811bbe43905a3615"
+  },
+  "proposed_initial_9B_trial": {
+    "implemented": false,
+    "requires_full_file_sha_receipt": true,
+    "threads": 4,
+    "batch_threads": 6,
+    "context": 4096,
+    "batch_tokens": 64,
+    "microbatch_tokens": 64,
+    "slots": 1,
+    "active_profile_changed": false,
+    "gpu_layers_including_output": 12,
+    "repeating_gpu_layers": 11
+  },
+  "limits": [
+    "9B full file incomplete and full hash unchecked",
+    "Non-block output/embedding, runtime buffers/cache, driver and game allocations are additional",
+    "Observed4B GPU2782MiB without game and peak3473MiB with game are historical bounded samples, not a9B model prediction",
+    "Actual host RAM and full game trial still required"
+  ],
+  "repeating_only_intervals_for_reference": [
+    {
+      "gpu_repeated_layers": 8,
+      "4B_serialized_MiB": 635.04,
+      "9B_serialized_MiB": 1028.13
+    },
+    {
+      "gpu_repeated_layers": 12,
+      "4B_serialized_MiB": 952.55,
+      "9B_serialized_MiB": 1516.93
+    },
+    {
+      "gpu_repeated_layers": 16,
+      "4B_serialized_MiB": 1270.07,
+      "9B_serialized_MiB": 2005.74
+    },
+    {
+      "gpu_repeated_layers": 24,
+      "4B_serialized_MiB": 1905.11,
+      "9B_serialized_MiB": 2997.77
+    }
+  ],
+  "profiles": [
+    {
+      "ngl_parameter": 8,
+      "repeating_layers_on_gpu": 7,
+      "output_on_gpu": true,
+      "4B_estimated_serialized_GPU_weights_MiB": 895.28,
+      "9B_estimated_serialized_GPU_weights_MiB": 1690.18
+    },
+    {
+      "ngl_parameter": 12,
+      "repeating_layers_on_gpu": 11,
+      "output_on_gpu": true,
+      "4B_estimated_serialized_GPU_weights_MiB": 1212.8,
+      "9B_estimated_serialized_GPU_weights_MiB": 2191.36
+    },
+    {
+      "ngl_parameter": 16,
+      "repeating_layers_on_gpu": 15,
+      "output_on_gpu": true,
+      "4B_estimated_serialized_GPU_weights_MiB": 1530.32,
+      "9B_estimated_serialized_GPU_weights_MiB": 2680.16
+    },
+    {
+      "ngl_parameter": 24,
+      "repeating_layers_on_gpu": 23,
+      "output_on_gpu": true,
+      "4B_estimated_serialized_GPU_weights_MiB": 2165.35,
+      "9B_estimated_serialized_GPU_weights_MiB": 3672.2
+    }
+  ],
+  "b13368_mapping": {
+    "sources": [
+      "https://raw.githubusercontent.com/ggml-org/llama.cpp/b13368/src/llama-model.cpp",
+      "https://raw.githubusercontent.com/ggml-org/llama.cpp/b13368/src/models/qwen35.cpp",
+      "https://raw.githubusercontent.com/ggml-org/llama.cpp/b13368/common/arg.cpp"
+    ],
+    "rule": "For32 blocks and positive explicit ngl, this version assigns output plus last ngl-1 repeating blocks. Input embedding stays CPU; Qwen35 duplicates tied input embedding for output if no separate output.weight exists. Estimates include output norm/head but exclude cache/compute/driver/game allocation."
+  }
+}
