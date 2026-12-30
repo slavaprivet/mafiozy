@@ -253,6 +253,11 @@ func _build_model() -> void:
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player) or dead: return
+	var conversation := get_node_or_null("NpcConversation01")
+	if conversation != null and conversation.call("is_open"):
+		velocity = Vector3.ZERO
+		_animate(delta)
+		return
 	_timer += delta
 	_bob += delta
 	_attack_cd = maxf(0.0, _attack_cd - delta)
@@ -766,6 +771,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open_dialog() -> void:
+	var conversation := get_node_or_null("NpcConversation01")
+	if conversation != null:
+		conversation.call("open")
+		return
 	_build_dialog()
 	var lines: Array[String] = []
 	lines.append("%s из поселения." % role_title())

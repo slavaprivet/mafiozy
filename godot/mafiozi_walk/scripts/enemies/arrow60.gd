@@ -91,10 +91,15 @@ func _physics_process(delta: float) -> void:
 		global_position = point
 		_stuck = true
 		var victim: Node = collider
-		while is_instance_valid(victim) and not victim.has_method("take_hit"):
+		while is_instance_valid(victim) and not victim.has_method("take_hit") and not victim.has_method("take_arrow_hit"):
 			if victim == get_tree().current_scene: break
 			victim = victim.get_parent()
-		if is_instance_valid(victim) and victim.has_method("take_hit"):
+		if is_instance_valid(victim) and victim.has_method("take_arrow_hit"):
+			# The horse owns an arrow-specific API; its generic take_hit uses a
+			# different argument order from villagers and infantry.
+			victim.call("take_arrow_hit", point, velocity.length(), velocity.normalized(),
+				hit.get("normal", Vector3.UP), shooter)
+		elif is_instance_valid(victim) and victim.has_method("take_hit"):
 			victim.call("take_hit", point, damage, "arrow", 6.0)
 		elif is_instance_valid(shooter):
 			var player: Node = shooter.get("player")
