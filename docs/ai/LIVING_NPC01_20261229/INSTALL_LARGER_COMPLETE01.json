@@ -1,0 +1,46 @@
+{
+  "runtime": "llama.cpp b13368 Windows CPU x64",
+  "model": "Qwen3.5-9B-Q4_K_M.gguf",
+  "variant": "larger",
+  "files": [
+    {
+      "path": "D:\\KnightLocalAI\\llama-b13368-bin-win-cpu-x64.zip",
+      "source": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-cpu-x64.zip",
+      "bytes": 27446602,
+      "sha256": "6ddc1b22f4d41c191097cb1474e6ccc64d76f006c2b178cb04c61e64cddc103f",
+      "verified": true
+    },
+    {
+      "path": "D:\\KnightLocalAI\\Qwen3.5-9B-Q4_K_M.gguf",
+      "source": "https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/1379f25c6b505a3fc737bd7818cb09389cf807c1/Qwen3.5-9B-Q4_K_M.gguf",
+      "bytes": 5627044256,
+      "sha256": "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13",
+      "verified": true
+    }
+  ],
+  "staging_disk": {
+    "free_bytes": 5161656320,
+    "remaining_bytes": 839325497,
+    "reserve_bytes": 2147483648
+  },
+  "attribution": [
+    {
+      "path": "D:\\KnightLocalAI\\larger-LICENSE",
+      "source": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE",
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+    },
+    {
+      "path": "D:\\KnightLocalAI\\larger-README.md",
+      "source": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/README.md",
+      "sha256": "c5f5a8c2dddab69cfbf05279235aa5fddb137939a06539c4c7637aa900fef6d0"
+    },
+    {
+      "path": "D:\\KnightLocalAI\\larger-QUANTIZATION.md",
+      "source": "https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/1379f25c6b505a3fc737bd7818cb09389cf807c1/README.md",
+      "sha256": "96c83488a77028fe35234a401cb6166102701e3ae4593d692e7ec5f53eb5a6a9"
+    }
+  ],
+  "server": "D:\\KnightLocalAI\\llama-b13368\\llama-server.exe",
+  "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+  "model_file": "D:\\KnightLocalAI\\Qwen3.5-9B-Q4_K_M.gguf"
+}

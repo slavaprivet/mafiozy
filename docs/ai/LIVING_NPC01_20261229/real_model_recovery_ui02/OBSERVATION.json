@@ -1,0 +1,3481 @@
+{
+  "checks": [
+    {
+      "case": "unhired_has_no_active_order_in_context",
+      "passed": true
+    },
+    {
+      "case": "actual_visual_portrait",
+      "diagnostics": {
+        "copied_scripts": 0,
+        "source_visual_instance": 829113276801,
+        "update_mode": 1,
+        "visual_meshes": 28
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Расскажи тремя предложениями, как ты выбираешь и валишь дерево, обрабатываешь ветки и заботишься об инструменте.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_stream_before_process_stop",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "real_outage_releases_pending_service",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "real_outage_visible_error",
+      "detail": {
+        "failure": "Поток ответа прервался. Можно повторить сообщение.",
+        "status": "Поток ответа прервался. Можно повторить сообщение."
+      },
+      "passed": true
+    },
+    {
+      "case": "real_partial_not_committed",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "failed_question_not_cleared",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "offline_entry_and_send_usable",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "actual_model_restarted_ready",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "same_shared_service_after_model_restart",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "new_draft_preserved_during_outage",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "no_late_partial_history_commit",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Зовут меня Мирослав, и я лесоруб.\nСадусь на дерево, чтобы проверить его крепость.",
+        "status": "Ответ за 10.5 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "reopen_through_E",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "successful_history_survives_reopen_after_restart",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "selected_source_files_stable",
+      "passed": true
+    }
+  ],
+  "elapsed_seconds": 300.159131,
+  "events": [
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 29433
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 29443
+    },
+    {
+      "data": {
+        "id": 1
+      },
+      "kind": "preparation_started",
+      "ms": 29444
+    },
+    {
+      "data": {
+        "id": 1
+      },
+      "kind": "preparation_cancelled",
+      "ms": 30577
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 30585
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 30594
+    },
+    {
+      "data": {
+        "id": 2
+      },
+      "kind": "preparation_started",
+      "ms": 30594
+    },
+    {
+      "data": {
+        "failure": "Запрос отменён.",
+        "id": 2,
+        "stats": {
+          "bytes": 0,
+          "elapsed_ms": 1912,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": true,
+          "streaming": true,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 32506
+    },
+    {
+      "data": {
+        "id": 3
+      },
+      "kind": "request_started",
+      "ms": 32507
+    },
+    {
+      "data": {
+        "failure": "Поток ответа прервался. Можно повторить сообщение.",
+        "id": 3,
+        "stats": {
+          "bytes": 998,
+          "elapsed_ms": 9023,
+          "first_token_ms": 8783,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "streaming": true,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "request_finished",
+      "ms": 41529
+    },
+    {
+      "data": {
+        "id": 4
+      },
+      "kind": "request_started",
+      "ms": 60873
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 4,
+        "stats": {
+          "bytes": 7938,
+          "elapsed_ms": 10466,
+          "first_token_ms": 8599,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "streaming": true,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 29.0,
+            "prompt_tokens": 470.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 499.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 71338
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 71497
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 71587
+    },
+    {
+      "data": {
+        "reason": "Разговор прерван: ты получил ранение."
+      },
+      "kind": "unavailable",
+      "ms": 151384
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 151393
+    }
+  ],
+  "final_actor_state": {
+    "голоден": false,
+    "жив": false,
+    "занятие": "Лесоруб",
+    "здоровье": 0.0,
+    "имя": "Мирослав",
+    "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+    "нанят": false,
+    "приказ": null,
+    "состояние": "не нанят"
+  },
+  "history": [
+    {
+      "content": "Как тебя зовут и чем ты занимаешься?",
+      "role": "user"
+    },
+    {
+      "content": "Зовут меня Мирослав, и я лесоруб.\nСадусь на дерево, чтобы проверить его крепость.",
+      "role": "assistant"
+    }
+  ],
+  "last_response": {
+    "bytes": 7938,
+    "elapsed_ms": 10466,
+    "first_token_ms": 8599,
+    "http_code": 200,
+    "model": "npc-local",
+    "preparation": false,
+    "streaming": true,
+    "truncated": false,
+    "usage": {
+      "completion_tokens": 29.0,
+      "prompt_tokens": 470.0,
+      "prompt_tokens_details": {
+        "cached_tokens": 0.0
+      },
+      "total_tokens": 499.0
+    }
+  },
+  "player_dead": true,
+  "scope": "Actual castle graphical observation; not manual user acceptance",
+  "turns": [
+    {
+      "message": "Как тебя зовут и чем ты занимаешься?",
+      "passed": true,
+      "reply": "Зовут меня Мирослав, и я лесоруб.\nСадусь на дерево, чтобы проверить его крепость.",
+      "stats": {
+        "bytes": 7938,
+        "elapsed_ms": 10466,
+        "first_token_ms": 8599,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "streaming": true,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 29.0,
+          "prompt_tokens": 470.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 0.0
+          },
+          "total_tokens": 499.0
+        }
+      }
+    }
+  ],
+  "windows": [
+    {
+      "frames": 1132,
+      "max_ms": 232.759,
+      "memory_static": 738187487.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 14.301,
+      "p95_ms": 20.782,
+      "scene_reloading": false,
+      "seconds": 15.011405
+    },
+    {
+      "frames": 1779,
+      "max_ms": 63.693,
+      "memory_static": 734795627.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 10.508,
+      "p95_ms": 15.068,
+      "scene_reloading": false,
+      "seconds": 30.007661
+    },
+    {
+      "frames": 1483,
+      "max_ms": 219.353,
+      "memory_static": 735287253.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 11.753,
+      "p95_ms": 19.803,
+      "scene_reloading": false,
+      "seconds": 45.007244
+    },
+    {
+      "frames": 1866,
+      "max_ms": 54.495,
+      "memory_static": 732447253.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 3.679,
+      "p95_ms": 14.238,
+      "scene_reloading": false,
+      "seconds": 60.005703
+    },
+    {
+      "frames": 1837,
+      "max_ms": 138.385,
+      "memory_static": 732539045.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 3.537,
+      "p95_ms": 14.199,
+      "scene_reloading": false,
+      "seconds": 75.007804
+    },
+    {
+      "frames": 1784,
+      "max_ms": 94.611,
+      "memory_static": 733115401.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 12.362,
+      "p95_ms": 14.366,
+      "scene_reloading": false,
+      "seconds": 90.008123
+    },
+    {
+      "frames": 1835,
+      "max_ms": 114.034,
+      "memory_static": 736705697.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 3.615,
+      "p95_ms": 14.396,
+      "scene_reloading": false,
+      "seconds": 105.001704
+    },
+    {
+      "frames": 2100,
+      "max_ms": 106.966,
+      "memory_static": 738572385.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 3.513,
+      "p95_ms": 14.297,
+      "scene_reloading": false,
+      "seconds": 120.001176
+    },
+    {
+      "frames": 2151,
+      "max_ms": 52.338,
+      "memory_static": 742653025.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 3.847,
+      "p95_ms": 13.837,
+      "scene_reloading": false,
+      "seconds": 135.006739
+    },
+    {
+      "frames": 2160,
+      "max_ms": 29.965,
+      "memory_static": 741721065.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 4.165,
+      "p95_ms": 13.58,
+      "scene_reloading": false,
+      "seconds": 150.006434
+    },
+    {
+      "frames": 2154,
+      "max_ms": 42.584,
+      "memory_static": 741164449.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 4.347,
+      "p95_ms": 13.352,
+      "scene_reloading": false,
+      "seconds": 165.00024
+    },
+    {
+      "frames": 2157,
+      "max_ms": 26.03,
+      "memory_static": 741624633.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 4.634,
+      "p95_ms": 13.086,
+      "scene_reloading": false,
+      "seconds": 180.007876
+    },
+    {
+      "frames": 2158,
+      "max_ms": 20.384,
+      "memory_static": 739679121.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 3.841,
+      "p95_ms": 14.097,
+      "scene_reloading": false,
+      "seconds": 195.000589
+    },
+    {
+      "frames": 2159,
+      "max_ms": 23.934,
+      "memory_static": 739342069.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 4.095,
+      "p95_ms": 14.051,
+      "scene_reloading": false,
+      "seconds": 210.000964
+    },
+    {
+      "frames": 2160,
+      "max_ms": 24.465,
+      "memory_static": 739446257.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 4.185,
+      "p95_ms": 13.863,
+      "scene_reloading": false,
+      "seconds": 225.00803
+    },
+    {
+      "frames": 2156,
+      "max_ms": 45.626,
+      "memory_static": 739534221.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 4.052,
+      "p95_ms": 14.059,
+      "scene_reloading": false,
+      "seconds": 240.007089
+    },
+    {
+      "frames": 2157,
+      "max_ms": 42.747,
+      "memory_static": 739550985.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 4.531,
+      "p95_ms": 13.838,
+      "scene_reloading": false,
+      "seconds": 255.001762
+    },
+    {
+      "frames": 2160,
+      "max_ms": 25.796,
+      "memory_static": 739637237.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 5.006,
+      "p95_ms": 13.549,
+      "scene_reloading": false,
+      "seconds": 270.005052
+    },
+    {
+      "frames": 2161,
+      "max_ms": 19.733,
+      "memory_static": 739733581.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 5.011,
+      "p95_ms": 13.556,
+      "scene_reloading": false,
+      "seconds": 285.012233
+    }
+  ],
+  "world_health_events": [
+    {
+      "chat_open": true,
+      "health": {
+        "npc": 100.0,
+        "player": 100.0
+      },
+      "model_busy": true,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 190.433242797852,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(2.877919, 0.105874, 1042.732)"
+        },
+        {
+          "distance_m": 190.862533569336,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_5_archer",
+          "position": "(2.652505, 0.106326, 1045.0)"
+        },
+        {
+          "distance_m": 191.867828369141,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_7_archer",
+          "position": "(4.787001, 0.112311, 1041.267)"
+        }
+      ],
+      "player_position": "(-180.0, 0.000492, 989.6235)",
+      "previous_health": {},
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 0.094252,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 100.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 1,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": true,
+      "health": {
+        "npc": 100.0,
+        "player": 89.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 36.7672004699707,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_2_archer",
+          "position": "(-143.2449, 0.005828, 990.5687)"
+        },
+        {
+          "distance_m": 36.8216743469238,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_9_archer",
+          "position": "(-143.2624, 0.005794, 992.1105)"
+        },
+        {
+          "distance_m": 36.8770523071289,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_8_archer",
+          "position": "(-143.2961, 0.005842, 993.1929)"
+        }
+      ],
+      "player_position": "(-180.0, 0.000492, 989.6235)",
+      "previous_health": {
+        "npc": 100.0,
+        "player": 100.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 120.643461,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 89.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.885416666666667,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 3,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.885416666666667,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 100.0,
+        "player": 78.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 36.850341796875,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_9_archer",
+          "position": "(-143.2624, 0.005794, 992.1105)"
+        },
+        {
+          "distance_m": 36.9058723449707,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_8_archer",
+          "position": "(-143.2961, 0.005842, 993.1929)"
+        },
+        {
+          "distance_m": 36.9209671020508,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-143.412, 0.005792, 994.3499)"
+        }
+      ],
+      "player_position": "(-180.0282, 0.000492, 989.6161)",
+      "previous_health": {
+        "npc": 100.0,
+        "player": 89.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 123.434057,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 78.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.770833333333333,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 5,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.770833333333333,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 89.0,
+        "player": 78.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 32.5784339904785,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-148.2338, 0.005836, 996.6263)"
+        },
+        {
+          "distance_m": 32.6529502868652,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_archer",
+          "position": "(-147.867, 0.005845, 995.1427)"
+        },
+        {
+          "distance_m": 32.7269401550293,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-147.5877, 0.005842, 993.7802)"
+        }
+      ],
+      "player_position": "(-180.0479, 0.000492, 989.6108)",
+      "previous_health": {
+        "npc": 100.0,
+        "player": 78.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 160.772903,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 78.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.770833333333333,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 5,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.770833333333333,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 78.0,
+        "player": 78.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 32.5784339904785,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-148.2338, 0.005836, 996.6263)"
+        },
+        {
+          "distance_m": 32.6529502868652,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_archer",
+          "position": "(-147.867, 0.005845, 995.1427)"
+        },
+        {
+          "distance_m": 32.7269401550293,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-147.5877, 0.005842, 993.7802)"
+        }
+      ],
+      "player_position": "(-180.0479, 0.000492, 989.6108)",
+      "previous_health": {
+        "npc": 89.0,
+        "player": 78.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 161.028003,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 78.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.770833333333333,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 5,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.770833333333333,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 67.0,
+        "player": 78.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 32.2193298339844,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-148.6005, 0.005836, 996.6213)"
+        },
+        {
+          "distance_m": 32.2867774963379,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_archer",
+          "position": "(-148.231, 0.005823, 995.0988)"
+        },
+        {
+          "distance_m": 32.3622131347656,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-147.9446, 0.00584, 993.6964)"
+        }
+      ],
+      "player_position": "(-180.0479, 0.000492, 989.6108)",
+      "previous_health": {
+        "npc": 78.0,
+        "player": 78.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 161.278411,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 78.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.770833333333333,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 5,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.770833333333333,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 67.0,
+        "player": 67.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 31.6027317047119,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-148.7339, 0.005828, 993.5301)"
+        },
+        {
+          "distance_m": 31.6131954193115,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-149.2594, 0.005834, 996.5875)"
+        },
+        {
+          "distance_m": 31.8370170593262,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_9_archer",
+          "position": "(-148.2646, 0.005842, 990.3844)"
+        }
+      ],
+      "player_position": "(-180.0921, 0.000492, 989.606)",
+      "previous_health": {
+        "npc": 67.0,
+        "player": 78.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 164.327086,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 67.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.65625,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 7,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.65625,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 67.0,
+        "player": 56.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 31.6367530822754,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-148.7339, 0.005828, 993.5301)"
+        },
+        {
+          "distance_m": 31.6472148895264,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-149.2594, 0.005834, 996.5875)"
+        },
+        {
+          "distance_m": 31.8707046508789,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_9_archer",
+          "position": "(-148.2646, 0.005842, 990.3844)"
+        }
+      ],
+      "player_position": "(-180.1256, 0.000492, 989.6001)",
+      "previous_health": {
+        "npc": 67.0,
+        "player": 67.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 164.578842,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 56.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.541666666666667,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 9,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.541666666666667,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 67.0,
+        "player": 45.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 31.6970157623291,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-148.7339, 0.005828, 993.5301)"
+        },
+        {
+          "distance_m": 31.7076416015625,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-149.2594, 0.005834, 996.5875)"
+        },
+        {
+          "distance_m": 31.9302062988281,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_9_archer",
+          "position": "(-148.2646, 0.005842, 990.3844)"
+        }
+      ],
+      "player_position": "(-180.1848, 0.000492, 989.588)",
+      "previous_health": {
+        "npc": 67.0,
+        "player": 56.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 164.828979,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 45.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.427083333333333,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 11,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.427083333333333,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 67.0,
+        "player": 34.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 31.7697620391846,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-148.7339, 0.005828, 993.5301)"
+        },
+        {
+          "distance_m": 31.780237197876,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-149.2594, 0.005834, 996.5875)"
+        },
+        {
+          "distance_m": 31.9661884307861,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_9_archer",
+          "position": "(-148.3006, 0.005842, 990.3776)"
+        }
+      ],
+      "player_position": "(-180.2568, 0.000492, 989.577)",
+      "previous_health": {
+        "npc": 67.0,
+        "player": 45.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 167.618353,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 34.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.3125,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 13,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.3125,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 67.0,
+        "player": 12.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 31.8339824676514,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-148.7339, 0.005828, 993.5301)"
+        },
+        {
+          "distance_m": 31.8441390991211,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-149.2594, 0.005834, 996.5875)"
+        },
+        {
+          "distance_m": 31.976749420166,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_8_archer",
+          "position": "(-148.4399, 0.005842, 992.0464)"
+        }
+      ],
+      "player_position": "(-180.3205, 0.000492, 989.5691)",
+      "previous_health": {
+        "npc": 67.0,
+        "player": 34.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 167.883017,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 12.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.0833333333333333,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 17,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.0833333333333333,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 67.0,
+        "player": 0.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 31.9861679077148,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-148.8066, 0.00581, 993.5204)"
+        },
+        {
+          "distance_m": 31.9977893829346,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-149.3328, 0.005816, 996.5872)"
+        },
+        {
+          "distance_m": 32.0365104675293,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_9_archer",
+          "position": "(-148.5168, 0.005842, 990.3364)"
+        }
+      ],
+      "player_position": "(-180.5432, 0.029363, 989.5325)",
+      "previous_health": {
+        "npc": 67.0,
+        "player": 12.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 168.136039,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 0.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 19,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 45.0,
+        "player": 0.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 32.5394973754883,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-150.1024, 0.005842, 996.5645)"
+        },
+        {
+          "distance_m": 32.7409362792969,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_archer",
+          "position": "(-149.5807, 0.005822, 994.9646)"
+        },
+        {
+          "distance_m": 32.9297485351563,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-149.17, 0.005842, 993.4714)"
+        }
+      ],
+      "player_position": "(-181.8502, -0.309583, 989.4375)",
+      "previous_health": {
+        "npc": 67.0,
+        "player": 0.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 171.443779,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 0.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 19,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 34.0,
+        "player": 0.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 32.5395393371582,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-150.1024, 0.005842, 996.5645)"
+        },
+        {
+          "distance_m": 32.7409477233887,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_archer",
+          "position": "(-149.5807, 0.005822, 994.9646)"
+        },
+        {
+          "distance_m": 32.9297256469727,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-149.17, 0.005842, 993.4714)"
+        }
+      ],
+      "player_position": "(-181.8501, -0.309544, 989.4368)",
+      "previous_health": {
+        "npc": 45.0,
+        "player": 0.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 174.481594,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 0.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 19,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 23.0,
+        "player": 0.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 32.5396118164063,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-150.1024, 0.005842, 996.5645)"
+        },
+        {
+          "distance_m": 32.7410202026367,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_archer",
+          "position": "(-149.5807, 0.005822, 994.9646)"
+        },
+        {
+          "distance_m": 32.929801940918,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-149.17, 0.005842, 993.4714)"
+        }
+      ],
+      "player_position": "(-181.8502, -0.30948, 989.4368)",
+      "previous_health": {
+        "npc": 34.0,
+        "player": 0.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 174.735171,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 0.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 19,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 1.0,
+        "player": 0.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 32.3694000244141,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-150.7614, 0.005829, 996.53)"
+        },
+        {
+          "distance_m": 32.3932571411133,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_archer",
+          "position": "(-150.4205, 0.005836, 994.8871)"
+        },
+        {
+          "distance_m": 32.4067993164063,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-150.1876, 0.005806, 993.3349)"
+        }
+      ],
+      "player_position": "(-182.375, -0.295374, 989.5822)",
+      "previous_health": {
+        "npc": 23.0,
+        "player": 0.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 177.760895,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 0.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 19,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 0.0,
+        "player": 0.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 32.1036720275879,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_6_archer",
+          "position": "(-151.0905, 0.005829, 996.5063)"
+        },
+        {
+          "distance_m": 32.1686019897461,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_archer",
+          "position": "(-150.7123, 0.005816, 994.8575)"
+        },
+        {
+          "distance_m": 32.1882781982422,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_archer",
+          "position": "(-150.4781, 0.005829, 993.2947)"
+        }
+      ],
+      "player_position": "(-182.4642, -0.309779, 989.7064)",
+      "previous_health": {
+        "npc": 1.0,
+        "player": 0.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 178.02069,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 0.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 19,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.0,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    }
+  ]
+}

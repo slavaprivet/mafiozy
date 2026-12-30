@@ -1,0 +1,23 @@
+{
+  "scope": "Direct exact-owned process stop for actual in-flight SSE failure test; no foreign process touched.",
+  "stream_marker": {
+    "actual_partial": "Я выбира",
+    "pending_id": 3,
+    "scope": "Actual genuine partial before external owned-model interruption",
+    "stats": {
+      "bytes": 756,
+      "elapsed_ms": 8896,
+      "first_token_ms": 8783,
+      "http_code": 200,
+      "model": "npc-local",
+      "preparation": false,
+      "streaming": true,
+      "truncated": false,
+      "usage": {}
+    },
+    "unix_seconds": 1798668057.163
+  },
+  "old_started_utc": "2026-12-30T21:53:30.5441927Z",
+  "old_pid": 4636,
+  "stopped_utc": "2026-12-30T22:00:57.4715532Z"
+}

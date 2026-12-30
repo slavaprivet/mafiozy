@@ -1,0 +1,17 @@
+{
+  "actual_partial": "Я выбира",
+  "pending_id": 3,
+  "scope": "Actual genuine partial before external owned-model interruption",
+  "stats": {
+    "bytes": 756,
+    "elapsed_ms": 8896,
+    "first_token_ms": 8783,
+    "http_code": 200,
+    "model": "npc-local",
+    "preparation": false,
+    "streaming": true,
+    "truncated": false,
+    "usage": {}
+  },
+  "unix_seconds": 1798668057.163
+}

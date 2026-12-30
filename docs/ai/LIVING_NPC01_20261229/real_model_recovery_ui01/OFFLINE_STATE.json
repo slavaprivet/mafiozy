@@ -1,0 +1,95 @@
+{
+  "events": [
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 34131
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 34142
+    },
+    {
+      "data": {
+        "id": 1
+      },
+      "kind": "preparation_started",
+      "ms": 34143
+    },
+    {
+      "data": {
+        "id": 1
+      },
+      "kind": "preparation_cancelled",
+      "ms": 35242
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 35250
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 35260
+    },
+    {
+      "data": {
+        "id": 2
+      },
+      "kind": "preparation_started",
+      "ms": 35260
+    },
+    {
+      "data": {
+        "failure": "Запрос отменён.",
+        "id": 2,
+        "stats": {
+          "bytes": 0,
+          "elapsed_ms": 2146,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": true,
+          "streaming": true,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 37406
+    },
+    {
+      "data": {
+        "id": 3
+      },
+      "kind": "request_started",
+      "ms": 37408
+    },
+    {
+      "data": {
+        "failure": "Поток ответа прервался. Можно повторить сообщение.",
+        "id": 3,
+        "stats": {
+          "bytes": 998,
+          "elapsed_ms": 7574,
+          "first_token_ms": 7343,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "streaming": true,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "request_finished",
+      "ms": 44980
+    }
+  ],
+  "failure": "Поток ответа прервался. Можно повторить сообщение.",
+  "history": [],
+  "status": "Поток ответа прервался. Можно повторить сообщение."
+}

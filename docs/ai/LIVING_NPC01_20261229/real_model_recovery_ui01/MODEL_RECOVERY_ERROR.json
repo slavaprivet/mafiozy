@@ -1,0 +1,6 @@
+{
+  "failure": "Actual model restart wrapper failed; inspect same owned process before retry.",
+  "instruction": "Inspect exact native process/health; never start another instance on timeout alone.",
+  "observed_utc": "2026-12-30T21:53:36.2488577Z",
+  "old_model_stopped": true
+}

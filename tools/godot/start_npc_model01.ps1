@@ -177,3 +177,4 @@ if ($ModelVariant -ne 'current' -and -not $TrialLarger) {
 }
 Write-Output "Local model ready on 127.0.0.1:$port (PID $($serverProcess.Id))."
 if ($TrialLarger) { Write-Output 'Experimental9B trial only; normal INSTALL_RECEIPT.json preserved. Actual game/resource/semantic acceptance is still required.' }
+exit 0
