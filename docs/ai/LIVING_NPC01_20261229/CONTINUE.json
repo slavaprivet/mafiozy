@@ -1,0 +1,31 @@
+{
+  "status": "in_progress_not_accepted",
+  "goal_status": "active",
+  "authoritative_handoff": "RESUME_20261230_2342.md",
+  "updated_utc": "2026-12-30T20:42:12.443424+00:00",
+  "source": "D:/MafioziCombat31/living_npc01_20261229",
+  "branch": "codex/living-npc-chat01-20261229",
+  "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
+  "source_checkpoint": "a09e62d01036e5609b02b22188d06f5cfd7ac8fa",
+  "staging_checkpoint": "c447075254eff1b96b8448bbcb0af5bf67a2d18c",
+  "user_scope": "Continue stage1 only, report actual results. DeepSeek disabled: do not invoke. No later stages.",
+  "active_model": "Qwen3.5-4B Q4_K_M Vulkan24/CPU4/batch6. Actual health and model_path confirmed23:42; revalidate identity before any stop.",
+  "download": {
+    "session_id": 18851,
+    "observed_live": "2026-12-30T23:40+03:00",
+    "actual_open_file_bytes_at_2342": 2682178151,
+    "expected_bytes": 5627044256,
+    "state": "single writer, staging only, incomplete, unverified, never duplicate on observation timeout"
+  },
+  "graphical_jobs": "None active; GUI4491/72120 and monitors96594/42237 terminal/collected. Scheduler idle23:42.",
+  "verified": "preparation_ui01 300.18768s/48 checks and prepare_latency_ui01 300.306066s/22 checks,12 genuine played replies total, stderr0, selected source stable and rehashed after commit. Native InputEvents, not human acceptance.",
+  "limits": "Semantic quality incomplete; no universal latency/FPS guarantee. Initial lifecycle cold first11.6s remains recorded. No durable memory/chat actions.",
+  "evidence": [
+    "PREFILL_REVIEW01.md",
+    "ACTIVITY_STATE_REVIEW01.md",
+    "HISTORY_BATCH_REVIEW01.md",
+    "RUN_STAGE1_RU.md",
+    "MODEL9B_STAGE01.md"
+  ],
+  "preserve": "Desktop branch and foreign WIP, production, user windows. No push/merge/deletion."
+}

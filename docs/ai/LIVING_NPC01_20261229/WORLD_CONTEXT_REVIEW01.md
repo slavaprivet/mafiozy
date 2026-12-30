@@ -13,6 +13,12 @@ inspected: actual matching woodcutter portrait, readable cards and entry visible
 Full-response median5333.5ms, first-token median1920ms. Concurrent download and
 the game's AI/combat were running; this is not a clean FPS acceptance.
 
+Resource monitor completed38 samples over380s: minimum free RAM3005240KiB;
+peak game working set3348631552 bytes and model4547112960 bytes. Peak private
+bytes were4139831296 and2625929216 respectively. Peaks need not be simultaneous,
+and working sets cannot simply be summed as unique physical memory. The next
+candidate still needs its own actual loaded/in-game resource measurements.
+
 Manual semantic result remains **FAIL**, despite green fixture checks:
 turn2 invented a specific northern riverbank; turn3 answered the visitor-name
 question with 'Я представился — Яромир'; turn8 implied following despite no
