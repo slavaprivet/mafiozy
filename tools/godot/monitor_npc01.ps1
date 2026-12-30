@@ -1,4 +1,5 @@
-param([Parameter(Mandatory=$true)][string]$OutputFile, [int]$Seconds = 600)
+param([Parameter(Mandatory=$true)][string]$OutputFile, [int]$Seconds = 600,
+    [switch]$IncludeGpu)
 $ErrorActionPreference = 'Stop'
 $deadline = [DateTime]::UtcNow.AddSeconds($Seconds)
 while ([DateTime]::UtcNow -lt $deadline) {
@@ -15,7 +16,16 @@ while ([DateTime]::UtcNow -lt $deadline) {
         } catch { }
     })
     $os = Get-CimInstance Win32_OperatingSystem
+    $gpuSample = $null
+    if ($IncludeGpu) {
+        if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
+            $gpuRows = @(nvidia-smi --query-gpu=index,name,memory.used,memory.total,utilization.gpu --format=csv,noheader,nounits 2>$null)
+            $gpuSample = @{ fields = @('index','name','memory_used_mib','memory_total_mib','utilization_percent');
+                csv_rows = $gpuRows; exit_code = $LASTEXITCODE }
+        } else { $gpuSample = @{ error = 'nvidia-smi unavailable' } }
+    }
     @{ utc = [DateTime]::UtcNow.ToString('o'); processes = $rows;
+        gpu_sample = $gpuSample;
         free_ram_kib = $os.FreePhysicalMemory; total_ram_kib = $os.TotalVisibleMemorySize } |
         ConvertTo-Json -Compress -Depth 4 | Add-Content -LiteralPath $OutputFile -Encoding utf8
     Start-Sleep -Seconds 10

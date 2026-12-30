@@ -1,0 +1,31 @@
+{
+  "health": {
+    "status": "ok"
+  },
+  "gpu_sample": "NVIDIA GeForce GTX 980, 2782 MiB, 4096 MiB",
+  "loaded_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "utc": "2026-12-30T16:09:27.1194439Z",
+  "record": {
+    "batch_threads": 6,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "threads": 4,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "pid": 15536,
+    "batch_tokens": 128,
+    "cache_ram_mib": 256,
+    "started_utc": "2026-12-30T16:08:34.0340637Z",
+    "gpu_layers": 24,
+    "backend": "vulkan",
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "microbatch_tokens": 128,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "context": 4096
+  },
+  "scope": "Fresh process/listener/health/loaded-path proof; no speed or semantic acceptance",
+  "process": {
+    "command": "\"D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe\" -m \"D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf\" --alias npc-local --host 127.0.0.1 --port 8086 -c 4096 -t 4 -tb 6 -ngl 24 -np 1 --no-webui --no-slots --jinja --cache-ram 256 --no-cache-idle-slots -b 128 -ub 128",
+    "created": "2026-12-30T16:08:34.0340630Z",
+    "path": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "pid": 15536
+  }
+}
