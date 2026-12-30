@@ -1,0 +1,15 @@
+{
+  "passed": false,
+  "stop_calls": 0,
+  "launcher_sha256": "e07a5faff148ce1abb5dfb2493e9e3882e917dbfc77c497587908412901454d0",
+  "scope": "Real expendable process; fixture-only redirected listener/health, native CIM identity; Restart stops intercepted before replacement startup.",
+  "fixture_port": 49793,
+  "health_calls": 1,
+  "fixture_pid": 22780,
+  "failure": "Response status code does not indicate success: 503 (Service Unavailable).",
+  "harness_sha256": "a4f4109cd00e764b12c8fb1cebb08a54861bfcc98bad801e35755dd7eeff636f",
+  "case": "unhealthy_stop",
+  "fixture_stopped": false,
+  "fixture_started_utc": "2026-12-30T20:57:24.8056779Z",
+  "launcher": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\launcher_recovery_old01\\START_OLD.ps1"
+}

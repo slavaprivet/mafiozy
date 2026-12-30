@@ -68,24 +68,13 @@ $model = if ($receipt.PSObject.Properties.Name -contains 'model_file') { $receip
 $port = 8086
 $listener = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
 if ($listener.Count -gt 0) {
+    if ($listener.Count -ne 1) { throw 'Ambiguous port 8086 listeners; all processes preserved.' }
     $live = Get-CimInstance Win32_Process -Filter "ProcessId=$($listener[0].OwningProcess)"
     $knownServer = $live.ExecutablePath -eq $receipt.server -or
         ($null -ne $vulkanReceipt -and $live.ExecutablePath -eq $vulkanReceipt.server)
     if (-not $knownServer) { throw 'Port 8086 belongs to another process; preserved.' }
-    $health = Invoke-RestMethod "http://127.0.0.1:$port/health" -TimeoutSec 5
-    if ($health.status -ne 'ok') { throw 'Existing model process is not ready; preserved.' }
-    $matchingTarget = $live.ExecutablePath -eq $selectedServer -and
-        $live.CommandLine.IndexOf($model, [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
-        $live.CommandLine -match "(?:^|\s)-ngl\s+$GpuLayers(?:\s|$)" -and
-        $live.CommandLine -match "(?:^|\s)-t\s+$Threads(?:\s|$)"
-    if ($matchingTarget -and -not $Restart -and -not $StopOnly) {
-        if ($ModelVariant -ne 'current') {
-            Copy-Item -LiteralPath $receiptPath -Destination (Join-Path $RuntimeRoot 'INSTALL_RECEIPT.json')
-        }
-        Write-Output "Existing matching model ready on 127.0.0.1:$port (PID $($live.ProcessId))."
-        exit 0
-    }
-    if (-not $Restart -and -not $StopOnly) { throw 'A different model/backend/profile is running; use -Restart for the recorded owned server.' }
+    # Ownership is a native process identity check, not an HTTP readiness check.
+    # A hung/loading owned server must still be stoppable with explicit flags.
     $old = Get-Content -LiteralPath (Join-Path $RuntimeRoot 'SERVER.json') -Raw | ConvertFrom-Json
     $ownedProcess = Get-Process -Id $live.ProcessId -ErrorAction Stop
     if ($old.pid -ne $live.ProcessId -or $old.server -ne $live.ExecutablePath -or
@@ -93,6 +82,20 @@ if ($listener.Count -gt 0) {
         $live.CommandLine.IndexOf([string]$old.model, [StringComparison]::OrdinalIgnoreCase) -lt 0) {
         throw 'Existing model is not the exact recorded owned process; preserved.'
     }
+    $matchingTarget = $live.ExecutablePath -eq $selectedServer -and
+        $live.CommandLine.IndexOf($model, [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
+        $live.CommandLine -match "(?:^|\s)-ngl\s+$GpuLayers(?:\s|$)" -and
+        $live.CommandLine -match "(?:^|\s)-t\s+$Threads(?:\s|$)"
+    if ($matchingTarget -and -not $Restart -and -not $StopOnly) {
+        $health = Invoke-RestMethod "http://127.0.0.1:$port/health" -TimeoutSec 5
+        if ($health.status -ne 'ok') { throw 'Existing recorded model is not ready; inspect logs or explicitly restart it.' }
+        if ($ModelVariant -ne 'current') {
+            Copy-Item -LiteralPath $receiptPath -Destination (Join-Path $RuntimeRoot 'INSTALL_RECEIPT.json')
+        }
+        Write-Output "Existing matching model ready on 127.0.0.1:$port (PID $($live.ProcessId))."
+        exit 0
+    }
+    if (-not $Restart -and -not $StopOnly) { throw 'A different model/backend/profile is running; use -Restart for the recorded owned server.' }
     Stop-Process -Id $ownedProcess.Id -ErrorAction Stop
     if (-not $ownedProcess.WaitForExit(5000)) { throw 'Owned model has not exited; no replacement started.' }
     $stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfff')

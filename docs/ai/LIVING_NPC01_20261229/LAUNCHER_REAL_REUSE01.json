@@ -1,0 +1,9 @@
+{
+  "health": "ok",
+  "scope": "Actual healthy4B launcher reuse; no StopOnly/Restart used against real model",
+  "identity_and_receipts_preserved": true,
+  "model_path": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "pid": 15536,
+  "started": "2026-12-30T16:08:34.0340630Z",
+  "observed_utc": "2026-12-30T20:56:07.5007883Z"
+}

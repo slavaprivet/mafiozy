@@ -1,0 +1,15 @@
+{
+  "failure": "Ambiguous port 8086 listeners; all processes preserved.",
+  "fixture_pid": 4740,
+  "case": "multiple_listeners",
+  "stop_calls": 0,
+  "launcher_sha256": "92e833f13a3044cca41ce4011d958353a67c87a1be368e49a3b30d80ded1b4f1",
+  "health_calls": 0,
+  "fixture_stopped": false,
+  "launcher": "D:\\MafioziCombat31\\living_npc01_20261229\\tools\\godot\\start_npc_model01.ps1",
+  "fixture_port": 49810,
+  "harness_sha256": "a4f4109cd00e764b12c8fb1cebb08a54861bfcc98bad801e35755dd7eeff636f",
+  "passed": true,
+  "fixture_started_utc": "2026-12-30T20:57:30.0594162Z",
+  "scope": "Real expendable process; fixture-only redirected listener/health, native CIM identity; Restart stops intercepted before replacement startup."
+}
