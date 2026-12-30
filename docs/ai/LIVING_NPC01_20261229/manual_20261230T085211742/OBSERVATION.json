@@ -1,0 +1,424 @@
+{
+  "checks": [
+    {
+      "case": "actual_visual_portrait",
+      "diagnostics": {
+        "copied_scripts": 0,
+        "source_visual_instance": 828123421055,
+        "update_mode": 1,
+        "visual_meshes": 28
+      },
+      "passed": true
+    }
+  ],
+  "elapsed_seconds": 299.981639,
+  "events": [
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 29031
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 29042
+    },
+    {
+      "data": {
+        "id": 1
+      },
+      "kind": "request_started",
+      "ms": 57827
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 1,
+        "stats": {
+          "bytes": 10814,
+          "elapsed_ms": 12932,
+          "first_token_ms": 8396,
+          "http_code": 200,
+          "model": "npc-local",
+          "streaming": true,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 42.0,
+            "prompt_tokens": 570.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 3.0
+            },
+            "total_tokens": 612.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 70757
+    },
+    {
+      "data": {
+        "appearance": "parchment"
+      },
+      "kind": "appearance_changed",
+      "ms": 72445
+    },
+    {
+      "data": {
+        "id": 2
+      },
+      "kind": "request_started",
+      "ms": 87208
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 2,
+        "stats": {
+          "bytes": 4700,
+          "elapsed_ms": 2296,
+          "first_token_ms": 581,
+          "http_code": 200,
+          "model": "npc-local",
+          "streaming": true,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 16.0,
+            "prompt_tokens": 634.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 611.0
+            },
+            "total_tokens": 650.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 89502
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 100712
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 106550
+    },
+    {
+      "data": {
+        "id": 3
+      },
+      "kind": "request_started",
+      "ms": 125341
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 3,
+        "stats": {
+          "bytes": 14506,
+          "elapsed_ms": 7043,
+          "first_token_ms": 735,
+          "http_code": 200,
+          "model": "npc-local",
+          "streaming": true,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 56.0,
+            "prompt_tokens": 678.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 649.0
+            },
+            "total_tokens": 734.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 132382
+    },
+    {
+      "data": {
+        "id": 4
+      },
+      "kind": "request_started",
+      "ms": 268228
+    },
+    {
+      "data": {
+        "id": 4
+      },
+      "kind": "request_cancelled",
+      "ms": 273385
+    }
+  ],
+  "final_actor_state": {
+    "голоден": false,
+    "жив": true,
+    "занятие": "Лесоруб",
+    "здоровье": 100.0,
+    "имя": "Мирослав",
+    "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+    "нанят": false,
+    "приказ": "работать",
+    "состояние": "не нанят"
+  },
+  "history": [
+    {
+      "content": "Привет, Мирослав. Меня зовут Яромир. Чем ты занимаешься?",
+      "role": "user"
+    },
+    {
+      "content": "Меня зовут Мирослав. Я лесоруб. Работаю по приказу, не нанят, но живу и иду в лес.",
+      "role": "assistant"
+    },
+    {
+      "content": "Как меня зовут? А как зовут тебя?",
+      "role": "user"
+    },
+    {
+      "content": "Меня зовут Мирос и я лесоруб.",
+      "role": "assistant"
+    },
+    {
+      "content": "Расскажи, как правильно подготовить топор к работе и выбрать дерево.",
+      "role": "user"
+    },
+    {
+      "content": "Топор нужно острить, смочить в воде и подержать в руках. Дерево выбирают по толщине и вибрации — не на сухом месте, а в живом лесу.",
+      "role": "assistant"
+    }
+  ],
+  "last_response": {
+    "bytes": 14506,
+    "elapsed_ms": 7043,
+    "first_token_ms": 735,
+    "http_code": 200,
+    "model": "npc-local",
+    "streaming": true,
+    "truncated": false,
+    "usage": {
+      "completion_tokens": 56.0,
+      "prompt_tokens": 678.0,
+      "prompt_tokens_details": {
+        "cached_tokens": 649.0
+      },
+      "total_tokens": 734.0
+    }
+  },
+  "player_dead": false,
+  "scope": "Actual castle graphical observation; not manual user acceptance",
+  "turns": [],
+  "windows": [
+    {
+      "frames": 1473,
+      "max_ms": 56.033,
+      "memory_static": 737061315.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 13.258,
+      "p95_ms": 15.798,
+      "scene_reloading": false,
+      "seconds": 15.003234
+    },
+    {
+      "frames": 1447,
+      "max_ms": 29.256,
+      "memory_static": 733114673.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 13.258,
+      "p95_ms": 16.114,
+      "scene_reloading": false,
+      "seconds": 30.01294
+    },
+    {
+      "frames": 806,
+      "max_ms": 58.82,
+      "memory_static": 734010979.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 16.125,
+      "p95_ms": 35.414,
+      "scene_reloading": false,
+      "seconds": 45.000586
+    },
+    {
+      "frames": 1637,
+      "max_ms": 49.974,
+      "memory_static": 738815595.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 12.082,
+      "p95_ms": 15.863,
+      "scene_reloading": false,
+      "seconds": 60.001662
+    },
+    {
+      "frames": 1841,
+      "max_ms": 51.085,
+      "memory_static": 740641435.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 4.867,
+      "p95_ms": 13.68,
+      "scene_reloading": false,
+      "seconds": 75.000629
+    },
+    {
+      "frames": 1978,
+      "max_ms": 50.569,
+      "memory_static": 738709287.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.79,
+      "p95_ms": 13.113,
+      "scene_reloading": false,
+      "seconds": 90.000385
+    },
+    {
+      "frames": 1967,
+      "max_ms": 20.383,
+      "memory_static": 737524451.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 5.029,
+      "p95_ms": 13.156,
+      "scene_reloading": false,
+      "seconds": 105.002152
+    },
+    {
+      "frames": 2150,
+      "max_ms": 15.954,
+      "memory_static": 737005559.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.783,
+      "p95_ms": 12.863,
+      "scene_reloading": false,
+      "seconds": 120.003355
+    },
+    {
+      "frames": 2158,
+      "max_ms": 14.508,
+      "memory_static": 737103379.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.79,
+      "p95_ms": 12.671,
+      "scene_reloading": false,
+      "seconds": 135.003956
+    },
+    {
+      "frames": 2160,
+      "max_ms": 14.07,
+      "memory_static": 737186087.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 5.143,
+      "p95_ms": 12.511,
+      "scene_reloading": false,
+      "seconds": 150.004578
+    },
+    {
+      "frames": 2135,
+      "max_ms": 31.7,
+      "memory_static": 737263683.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.82,
+      "p95_ms": 12.363,
+      "scene_reloading": false,
+      "seconds": 165.003683
+    },
+    {
+      "frames": 2131,
+      "max_ms": 31.675,
+      "memory_static": 737358595.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.8,
+      "p95_ms": 12.293,
+      "scene_reloading": false,
+      "seconds": 180.002357
+    },
+    {
+      "frames": 2145,
+      "max_ms": 27.173,
+      "memory_static": 737450979.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.799,
+      "p95_ms": 12.357,
+      "scene_reloading": false,
+      "seconds": 195.004779
+    },
+    {
+      "frames": 2128,
+      "max_ms": 50.068,
+      "memory_static": 737552891.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.798,
+      "p95_ms": 12.291,
+      "scene_reloading": false,
+      "seconds": 210.008748
+    },
+    {
+      "frames": 2111,
+      "max_ms": 31.501,
+      "memory_static": 737651863.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.896,
+      "p95_ms": 12.316,
+      "scene_reloading": false,
+      "seconds": 225.007607
+    },
+    {
+      "frames": 2024,
+      "max_ms": 48.004,
+      "memory_static": 738043337.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 4.98,
+      "p95_ms": 12.898,
+      "scene_reloading": false,
+      "seconds": 240.00913
+    },
+    {
+      "frames": 1999,
+      "max_ms": 62.107,
+      "memory_static": 738066785.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 5.06,
+      "p95_ms": 13.01,
+      "scene_reloading": false,
+      "seconds": 255.002958
+    },
+    {
+      "frames": 2126,
+      "max_ms": 38.54,
+      "memory_static": 738162433.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.878,
+      "p95_ms": 12.231,
+      "scene_reloading": false,
+      "seconds": 270.002164
+    },
+    {
+      "frames": 2137,
+      "max_ms": 24.518,
+      "memory_static": 738256137.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 4.915,
+      "p95_ms": 12.302,
+      "scene_reloading": false,
+      "seconds": 285.002989
+    }
+  ]
+}

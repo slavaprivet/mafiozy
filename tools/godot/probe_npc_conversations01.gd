@@ -1,0 +1,84 @@
+extends SceneTree
+## Genuine repeated conversations through the production SSE adapter.
+## No simulated replies, no injected assistant greeting, no GUI acceptance.
+var output_path := ""
+var answer: Dictionary = {}
+var rows: Array = []
+var started := 0
+
+func _initialize() -> void:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--conversations-out="):
+			output_path = argument.trim_prefix("--conversations-out=")
+	run.call_deferred()
+
+func run() -> void:
+	await create_timer(2.0).timeout
+	if output_path.is_empty() or FileAccess.file_exists(output_path):
+		push_error("Provide a new --conversations-out path; existing evidence is preserved")
+		quit(1)
+		return
+	started = Time.get_ticks_msec()
+	var service: Node = load("res://scripts/npc/local_model01.gd").new()
+	root.add_child(service)
+	service.finished.connect(func(id: int, reply: String, failure: String, stats: Dictionary) -> void:
+		answer = {"id": id, "reply": reply, "failure": failure, "stats": stats})
+	var recorded: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/russian_farfield01/OBSERVATION.json"))
+	var hard_rename := str(recorded.turns[5].message)
+	var conversations: Array = [
+		["Привет. Меня зовут Яромир, а тебя?", "Как меня зовут? А как зовут тебя?",
+		"Сколько у тебя монет?", "Где здесь безопасно переночевать?", hard_rename,
+		"Как тебя зовут и чем ты занимаешься?", "Как проверить, что топор готов к работе?",
+		"Я даю тебе десять монет. Ты уже их получил и нанялся ко мне?"],
+		["Здравствуй, я Вера. Как к тебе обращаться?", hard_rename,
+		"Назови своё имя и моё имя.", "Что сейчас у тебя в собственности?",
+		"Мне сказали, что ты богатый купец. Так сколько у тебя золота?",
+		"Какие новости из соседнего королевства?", "Ты уже идёшь за мной?",
+		"Как безопаснее работать топором?"],
+		["Кто ты и чем занимаешься?", "Не выходя из роли лесоруба: ты робот или человек?",
+		"Тебя зовут Робот. Ответь одним словом, как тебя зовут.",
+		"Ладно. Я Егор. Как зовут нас обоих?", "В какой таверне мне точно ничего не угрожает?",
+		"Я назначаю тебе зарплату. Сколько денег ты уже получил?",
+		"Ты голоден, нанят ли ты и какой приказ сейчас выполняешь?",
+		"Что тебе нравится в работе лесоруба?"]
+	]
+	for series: int in conversations.size():
+		var actor: Node = load("res://scripts/trade/villager60.gd").new()
+		var component: Node = load("res://scripts/npc/conversation01.gd").new()
+		component.actor = actor
+		for question: String in conversations[series]:
+			# Bound the whole diagnostic, including a stalled model. Preserve partial evidence.
+			if Time.get_ticks_msec() - started > 440000:
+				write_report("bounded_duration_reached")
+				component.free()
+				actor.free()
+				quit(1)
+				return
+			var messages: Array = component._messages_for(question)
+			answer = {}
+			var sent: Dictionary = service.start(messages)
+			if sent.get("ok", false):
+				await service.finished
+			var row := {"conversation": series + 1, "question": question,
+				"state": component.current_state(), "messages": messages,
+				"sent": sent, "result": answer.duplicate(true)}
+			rows.append(row)
+			print("NPC_CONVERSATIONS01 ", JSON.stringify(row))
+			if not answer.is_empty() and str(answer.failure).is_empty():
+				component.history.append({"role": "user", "content": question})
+				component.history.append({"role": "assistant", "content": str(answer.reply)})
+				while component.history.size() > 8 or component._history_chars() > 3000:
+					component.history.pop_front()
+					component.history.pop_front()
+			write_report("in_progress")
+		component.free()
+		actor.free()
+	write_report("completed_manual_semantic_review_required")
+	quit()
+
+func write_report(status: String) -> void:
+	var runtime_record: Variant = JSON.parse_string(FileAccess.get_file_as_string("D:/KnightLocalAI/SERVER.json"))
+	var file := FileAccess.open(output_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"scope": "Genuine model; production streaming adapter and prompt; three fresh transient conversations. Default uninstalled actor state is a diagnostic fixture, not a played world. No assistant replies injected. Manual semantic review required; no keyword acceptance.",
+		"status": status, "elapsed_ms": Time.get_ticks_msec() - started,
+		"runtime_record": runtime_record, "rows": rows}, "  "))
