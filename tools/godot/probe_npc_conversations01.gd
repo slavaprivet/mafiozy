@@ -7,6 +7,8 @@ var rows: Array = []
 var started := 0
 var readable_prompt := false
 var quoted_user_roles := false
+var english_prompt := false
+var source_at_start: Dictionary = {}
 
 func _initialize() -> void:
 	for argument: String in OS.get_cmdline_user_args():
@@ -14,6 +16,7 @@ func _initialize() -> void:
 			output_path = argument.trim_prefix("--conversations-out=")
 		if argument == "--readable-prompt": readable_prompt = true
 		if argument == "--quoted-user-roles": quoted_user_roles = true
+		if argument == "--english-prompt": english_prompt = true
 	run.call_deferred()
 
 func run() -> void:
@@ -23,6 +26,8 @@ func run() -> void:
 		quit(1)
 		return
 	started = Time.get_ticks_msec()
+	for path: String in [get_script().resource_path, "res://scripts/npc/conversation01.gd", "res://scripts/npc/local_model01.gd"]:
+		source_at_start[path] = FileAccess.get_sha256(path)
 	var service: Node = load("res://scripts/npc/local_model01.gd").new()
 	root.add_child(service)
 	service.finished.connect(func(id: int, reply: String, failure: String, stats: Dictionary) -> void:
@@ -48,7 +53,11 @@ func run() -> void:
 	]
 	for series: int in conversations.size():
 		var actor: Node = load("res://scripts/trade/villager60.gd").new()
-		var component: Node = load("D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_readable_prompt01.gd" if readable_prompt else "res://scripts/npc/conversation01.gd").new()
+		var component_path := "res://scripts/npc/conversation01.gd"
+		if readable_prompt: component_path = "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_readable_prompt01.gd"
+		if english_prompt: component_path = "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_english_prompt01.gd"
+		var component: Node = load(component_path).new()
+		source_at_start[component_path] = FileAccess.get_sha256(component_path)
 		component.actor = actor
 		for question: String in conversations[series]:
 			# Bound the whole diagnostic, including a stalled model. Preserve partial evidence.
@@ -74,11 +83,7 @@ func run() -> void:
 			rows.append(row)
 			print("NPC_CONVERSATIONS01 ", JSON.stringify(row))
 			if not answer.is_empty() and str(answer.failure).is_empty():
-				component.history.append({"role": "user", "content": question})
-				component.history.append({"role": "assistant", "content": str(answer.reply)})
-				while component.history.size() > 8 or component._history_chars() > 3000:
-					component.history.pop_front()
-					component.history.pop_front()
+				component.remember_turn(question, str(answer.reply))
 			write_report("in_progress")
 		component.free()
 		actor.free()
@@ -89,6 +94,7 @@ func write_report(status: String) -> void:
 	var runtime_record: Variant = JSON.parse_string(FileAccess.get_file_as_string("D:/KnightLocalAI/SERVER.json"))
 	var file := FileAccess.open(output_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify({"scope": "Genuine model; production streaming adapter and prompt; three fresh transient conversations. Default uninstalled actor state is a diagnostic fixture, not a played world. No assistant replies injected. Manual semantic review required; no keyword acceptance.",
-		"prompt_variant": ("readable_diagnostic" if readable_prompt else "production") + ("_quoted_user_roles" if quoted_user_roles else ""),
+		"prompt_variant": ("english_facts_diagnostic" if english_prompt else ("readable_diagnostic" if readable_prompt else "production")) + ("_quoted_user_roles" if quoted_user_roles else ""),
+		"history_policy": "production_batched6_keep4_chars3000", "selected_source_at_start": source_at_start,
 		"status": status, "elapsed_ms": Time.get_ticks_msec() - started,
 		"runtime_record": runtime_record, "rows": rows}, "  "))

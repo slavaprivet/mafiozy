@@ -74,7 +74,7 @@ Hardware observed: Windows 10, Intel i9-10900F (10 cores/20 threads), 16 GiB RAM
 GTX 980 (4 GiB). No Ollama/LM Studio command or model-server listener discovered.
 User explicitly authorized installing a local engine and small model.
 
-## Implementation update, 30 December 2026
+## Morning implementation update, 30 December 2026
 
 The transport now polls HTTPClient and decodes bounded SSE incrementally. Byte
 buffers retain incomplete UTF-8 lines; at most two 4 KiB reads run per frame.
@@ -99,3 +99,27 @@ The second diagnostic's fresh greeting is a labelled synthetic input fixture,
 not an actual played exchange. No generated reply is replaced by a canned one.
 The tested alternative prompts are not integrated merely because some answers
 improved. The stage and full sandbox remain unfinished.
+
+## Evening runtime and transient-context candidate
+
+Qwen3.5-4B Q4_K_M was fully hash verified and loaded on the pinned llama.cpp
+runtime. CPU4 and Vulkan12/24 diagnostics were followed by actual300s castle
+observations. Vulkan24 fits the sampled GTX980 workload and substantially
+improves decode throughput; cache warmth/text length confound overall latency
+comparisons. Modern names are more consistent in sampled conversations, but
+unsupported property/money/craft claims remain. See MODERN_REVIEW01.md for raw
+conditions and failures. No general FPS or semantic acceptance.
+
+A source candidate now retains four to six successful transient pairs, evicting
+in batches back to four, subject to the same3000-character cap. Six pairs plus
+system/current-user fit the existing14-message service bound. The intent is to
+reuse the prefix on more turns without shrinking the previous four-pair window.
+It is not durable memory. Genuine24-turn headless evidence supports the bounded
+request shape; actual GUI/lifecycle validation is still in progress. Consult
+HISTORY_BATCH_REVIEW01.md and the latest handoff before treating it as verified.
+
+The batched-context candidate subsequently completed300s actual GUI,300s native
+lifecycle and genuine long-input boundary checks:45/35/26 checks respectively,
+stderr0, selected game source stable. It is retained for these functional bounds;
+broader NPC semantic acceptance is still absent. The English-template diagnostic
+was also rejected and did not change the played NPC's Russian system prompt.

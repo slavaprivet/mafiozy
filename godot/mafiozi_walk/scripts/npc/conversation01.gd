@@ -10,6 +10,8 @@ const NPC_ID := "miroslav_01"
 const NPC_NAME := "Мирослав"
 const PERSONALITY := "Спокойный, любознательный, осторожный. Ценит честность и свободу, любит лес."
 const MAX_HISTORY_CHARS := 3000
+const MAX_HISTORY_PAIRS := 6 # Six pairs plus system/current user fit the service's 14-message limit.
+const RETAIN_HISTORY_PAIRS := 4
 
 class ChatWindow extends Window:
 	func _input(event: InputEvent) -> void:
@@ -209,16 +211,27 @@ func _reply(id: int, reply: String, failure: String, stats: Dictionary) -> void:
 		_log.call("fail_turn", card, false)
 		_status.text = failure
 		return
-	history.append({"role": "user", "content": user_text})
-	history.append({"role": "assistant", "content": reply})
-	while history.size() > 8 or _history_chars() > MAX_HISTORY_CHARS:
-		history.pop_front()
-		history.pop_front()
+	remember_turn(user_text, reply)
 	_log.call("finish_turn", card, reply, float(stats.get("elapsed_ms", 0)) / 1000.0)
 	if _entry.text.strip_edges() == user_text: _entry.clear()
 	_status.text = "Ответ за %.1f с · локальная модель" % (float(stats.get("elapsed_ms", 0)) / 1000.0)
 	if stats.get("truncated", false): _status.text += " · достигнут предел длины ответа"
 	_entry.grab_focus.call_deferred()
+
+
+func remember_turn(user_text: String, reply: String) -> void:
+	# Called only for a completed accepted reply. Evict in batches so most later
+	# requests retain the same prefix; keep at least the previous four-pair window
+	# unless the unchanged character budget requires a smaller context.
+	history.append({"role": "user", "content": user_text})
+	history.append({"role": "assistant", "content": reply})
+	if history.size() > MAX_HISTORY_PAIRS * 2:
+		while history.size() > RETAIN_HISTORY_PAIRS * 2:
+			history.pop_front()
+			history.pop_front()
+	while not history.is_empty() and _history_chars() > MAX_HISTORY_CHARS:
+		history.pop_front()
+		history.pop_front()
 
 
 func _history_chars() -> int:
