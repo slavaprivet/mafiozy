@@ -1,0 +1,685 @@
+{
+  "checks": [
+    {
+      "case": "genuine_transport_1",
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_2",
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_3",
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_4",
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_5",
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_6",
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_7",
+      "passed": true
+    }
+  ],
+  "elapsed_ms": 56689,
+  "rows": [
+    {
+      "accepted": {
+        "ok": true,
+        "request_id": 1
+      },
+      "delay_after_prepare_seconds": -1.0,
+      "failure": "",
+      "preparation": {},
+      "preparing_at_real_send": false,
+      "reply": "Меня зовут Мирослав, я лесоруб. Прямо сейчас разговариваю с тобой у костра.",
+      "reset": {
+        "elapsed_ms": 631,
+        "http_code": 200,
+        "ok": true,
+        "request": {
+          "cache_prompt": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "max_tokens": 1,
+          "messages": [
+            {
+              "content": "Count one.",
+              "role": "user"
+            }
+          ],
+          "model": "npc-local",
+          "reasoning_effort": "none",
+          "stream": false,
+          "temperature": 0.35
+        },
+        "request_error": 0,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0.0,
+              "message": {
+                "content": "1",
+                "role": "assistant"
+              }
+            }
+          ],
+          "created": 1798662730.0,
+          "id": "chatcmpl-6Tc0fB9KdviGofKlgoRMl81l2S1KD7ak",
+          "model": "npc-local",
+          "object": "chat.completion",
+          "system_fingerprint": "b13368-7b923e60a",
+          "timings": {
+            "cache_n": 0.0,
+            "predicted_ms": 0.001,
+            "predicted_n": 1.0,
+            "predicted_per_second": 0.0,
+            "predicted_per_token_ms": 0.0,
+            "prompt_ms": 518.679,
+            "prompt_n": 15.0,
+            "prompt_per_second": 28.919620805932,
+            "prompt_per_token_ms": 34.5786
+          },
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 15.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 16.0
+          }
+        }
+      },
+      "stats": {
+        "bytes": 8406,
+        "elapsed_ms": 7467,
+        "first_token_ms": 6000,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "streaming": true,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 31.0,
+          "prompt_tokens": 476.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 0.0
+          },
+          "total_tokens": 507.0
+        }
+      }
+    },
+    {
+      "accepted": {
+        "ok": true,
+        "request_id": 3
+      },
+      "delay_after_prepare_seconds": 0.1,
+      "failure": "",
+      "preparation": {
+        "ok": true,
+        "request_id": 2
+      },
+      "preparing_at_real_send": true,
+      "reply": "Зовут меня Мирослав. Сейчас разговариваю с тобой в лесу.",
+      "reset": {
+        "elapsed_ms": 401,
+        "http_code": 200,
+        "ok": true,
+        "request": {
+          "cache_prompt": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "max_tokens": 1,
+          "messages": [
+            {
+              "content": "Count one.",
+              "role": "user"
+            }
+          ],
+          "model": "npc-local",
+          "reasoning_effort": "none",
+          "stream": false,
+          "temperature": 0.35
+        },
+        "request_error": 0,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0.0,
+              "message": {
+                "content": "1",
+                "role": "assistant"
+              }
+            }
+          ],
+          "created": 1798662738.0,
+          "id": "chatcmpl-oBomppBZ46v4RslsVaKjAhrXJCjjdYen",
+          "model": "npc-local",
+          "object": "chat.completion",
+          "system_fingerprint": "b13368-7b923e60a",
+          "timings": {
+            "cache_n": 0.0,
+            "predicted_ms": 0.001,
+            "predicted_n": 1.0,
+            "predicted_per_second": 0.0,
+            "predicted_per_token_ms": 0.0,
+            "prompt_ms": 330.885,
+            "prompt_n": 15.0,
+            "prompt_per_second": 45.332970669568,
+            "prompt_per_token_ms": 22.059
+          },
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 15.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 16.0
+          }
+        }
+      },
+      "stats": {
+        "bytes": 6217,
+        "elapsed_ms": 6950,
+        "first_token_ms": 5916,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "streaming": true,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 22.0,
+          "prompt_tokens": 476.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 256.0
+          },
+          "total_tokens": 498.0
+        }
+      }
+    },
+    {
+      "accepted": {
+        "ok": true,
+        "request_id": 5
+      },
+      "delay_after_prepare_seconds": 0.8,
+      "failure": "",
+      "preparation": {
+        "ok": true,
+        "request_id": 4
+      },
+      "preparing_at_real_send": true,
+      "reply": "Зовут меня Мирослав, лесоруб. Сейчас просто разговариваю с тобой.",
+      "reset": {
+        "elapsed_ms": 401,
+        "http_code": 200,
+        "ok": true,
+        "request": {
+          "cache_prompt": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "max_tokens": 1,
+          "messages": [
+            {
+              "content": "Count one.",
+              "role": "user"
+            }
+          ],
+          "model": "npc-local",
+          "reasoning_effort": "none",
+          "stream": false,
+          "temperature": 0.35
+        },
+        "request_error": 0,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0.0,
+              "message": {
+                "content": "1",
+                "role": "assistant"
+              }
+            }
+          ],
+          "created": 1798662746.0,
+          "id": "chatcmpl-gYZF8k7DeFoqkmABY2W7zARcfzbfLXyV",
+          "model": "npc-local",
+          "object": "chat.completion",
+          "system_fingerprint": "b13368-7b923e60a",
+          "timings": {
+            "cache_n": 0.0,
+            "predicted_ms": 0.001,
+            "predicted_n": 1.0,
+            "predicted_per_second": 0.0,
+            "predicted_per_token_ms": 0.0,
+            "prompt_ms": 337.748,
+            "prompt_n": 15.0,
+            "prompt_per_second": 44.4118099885121,
+            "prompt_per_token_ms": 22.5165333333333
+          },
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 15.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 16.0
+          }
+        }
+      },
+      "stats": {
+        "bytes": 6712,
+        "elapsed_ms": 6316,
+        "first_token_ms": 5199,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "streaming": true,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 24.0,
+          "prompt_tokens": 476.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 256.0
+          },
+          "total_tokens": 500.0
+        }
+      }
+    },
+    {
+      "accepted": {
+        "ok": true,
+        "request_id": 7
+      },
+      "delay_after_prepare_seconds": 2.0,
+      "failure": "",
+      "preparation": {
+        "ok": true,
+        "request_id": 6
+      },
+      "preparing_at_real_send": true,
+      "reply": "Зовут меня Мирослав, я лесоруб. Прямо сейчас я просто разговариваю с тобой.",
+      "reset": {
+        "elapsed_ms": 401,
+        "http_code": 200,
+        "ok": true,
+        "request": {
+          "cache_prompt": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "max_tokens": 1,
+          "messages": [
+            {
+              "content": "Count one.",
+              "role": "user"
+            }
+          ],
+          "model": "npc-local",
+          "reasoning_effort": "none",
+          "stream": false,
+          "temperature": 0.35
+        },
+        "request_error": 0,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0.0,
+              "message": {
+                "content": "One",
+                "role": "assistant"
+              }
+            }
+          ],
+          "created": 1798662753.0,
+          "id": "chatcmpl-58NiPRp6XW4GxO5yXyexYQ8qbKDfjKnn",
+          "model": "npc-local",
+          "object": "chat.completion",
+          "system_fingerprint": "b13368-7b923e60a",
+          "timings": {
+            "cache_n": 0.0,
+            "predicted_ms": 0.001,
+            "predicted_n": 1.0,
+            "predicted_per_second": 0.0,
+            "predicted_per_token_ms": 0.0,
+            "prompt_ms": 330.19,
+            "prompt_n": 15.0,
+            "prompt_per_second": 45.4283897150126,
+            "prompt_per_token_ms": 22.0126666666667
+          },
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 15.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 16.0
+          }
+        }
+      },
+      "stats": {
+        "bytes": 7692,
+        "elapsed_ms": 5584,
+        "first_token_ms": 4250,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "streaming": true,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 28.0,
+          "prompt_tokens": 476.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 335.0
+          },
+          "total_tokens": 504.0
+        }
+      }
+    },
+    {
+      "accepted": {
+        "ok": true,
+        "request_id": 9
+      },
+      "delay_after_prepare_seconds": 4.0,
+      "failure": "",
+      "preparation": {
+        "ok": true,
+        "request_id": 8
+      },
+      "preparing_at_real_send": true,
+      "reply": "Зовут меня Мирослав, лесоруб. Прямо сейчас разговариваю с тобой у костра.",
+      "reset": {
+        "elapsed_ms": 384,
+        "http_code": 200,
+        "ok": true,
+        "request": {
+          "cache_prompt": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "max_tokens": 1,
+          "messages": [
+            {
+              "content": "Count one.",
+              "role": "user"
+            }
+          ],
+          "model": "npc-local",
+          "reasoning_effort": "none",
+          "stream": false,
+          "temperature": 0.35
+        },
+        "request_error": 0,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0.0,
+              "message": {
+                "content": "1",
+                "role": "assistant"
+              }
+            }
+          ],
+          "created": 1798662761.0,
+          "id": "chatcmpl-K8TQTdumJ5Fi9yLukWK7Q3Ypx6GMYUo5",
+          "model": "npc-local",
+          "object": "chat.completion",
+          "system_fingerprint": "b13368-7b923e60a",
+          "timings": {
+            "cache_n": 0.0,
+            "predicted_ms": 0.001,
+            "predicted_n": 1.0,
+            "predicted_per_second": 0.0,
+            "predicted_per_token_ms": 0.0,
+            "prompt_ms": 327.394,
+            "prompt_n": 15.0,
+            "prompt_per_second": 45.8163558281459,
+            "prompt_per_token_ms": 21.8262666666667
+          },
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 15.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 16.0
+          }
+        }
+      },
+      "stats": {
+        "bytes": 7688,
+        "elapsed_ms": 3316,
+        "first_token_ms": 2016,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "streaming": true,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 28.0,
+          "prompt_tokens": 476.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 447.0
+          },
+          "total_tokens": 504.0
+        }
+      }
+    },
+    {
+      "accepted": {
+        "ok": true,
+        "request_id": 11
+      },
+      "delay_after_prepare_seconds": 8.0,
+      "failure": "",
+      "preparation": {
+        "ok": true,
+        "request_id": 10
+      },
+      "preparing_at_real_send": false,
+      "reply": "Меня зовут Мирослав, я лесоруб. Прямо сейчас разговариваю с тобой у костра.",
+      "reset": {
+        "elapsed_ms": 401,
+        "http_code": 200,
+        "ok": true,
+        "request": {
+          "cache_prompt": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "max_tokens": 1,
+          "messages": [
+            {
+              "content": "Count one.",
+              "role": "user"
+            }
+          ],
+          "model": "npc-local",
+          "reasoning_effort": "none",
+          "stream": false,
+          "temperature": 0.35
+        },
+        "request_error": 0,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0.0,
+              "message": {
+                "content": "1",
+                "role": "assistant"
+              }
+            }
+          ],
+          "created": 1798662769.0,
+          "id": "chatcmpl-Lggtj7m2WOhMeIjXfOwq8eghGTsTClFK",
+          "model": "npc-local",
+          "object": "chat.completion",
+          "system_fingerprint": "b13368-7b923e60a",
+          "timings": {
+            "cache_n": 0.0,
+            "predicted_ms": 0.001,
+            "predicted_n": 1.0,
+            "predicted_per_second": 0.0,
+            "predicted_per_token_ms": 0.0,
+            "prompt_ms": 340.802,
+            "prompt_n": 15.0,
+            "prompt_per_second": 44.0138262099401,
+            "prompt_per_token_ms": 22.7201333333333
+          },
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 15.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 16.0
+          }
+        }
+      },
+      "stats": {
+        "bytes": 8399,
+        "elapsed_ms": 1950,
+        "first_token_ms": 484,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "streaming": true,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 31.0,
+          "prompt_tokens": 476.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 447.0
+          },
+          "total_tokens": 507.0
+        }
+      }
+    },
+    {
+      "accepted": {
+        "ok": true,
+        "request_id": 12
+      },
+      "delay_after_prepare_seconds": -1.0,
+      "failure": "",
+      "preparation": {},
+      "preparing_at_real_send": false,
+      "reply": "Зовут меня Мирослав. Сейчас просто разговариваю с тобой.",
+      "reset": {
+        "elapsed_ms": 410,
+        "http_code": 200,
+        "ok": true,
+        "request": {
+          "cache_prompt": false,
+          "chat_template_kwargs": {
+            "enable_thinking": false
+          },
+          "max_tokens": 1,
+          "messages": [
+            {
+              "content": "Count one.",
+              "role": "user"
+            }
+          ],
+          "model": "npc-local",
+          "reasoning_effort": "none",
+          "stream": false,
+          "temperature": 0.35
+        },
+        "request_error": 0,
+        "response": {
+          "choices": [
+            {
+              "finish_reason": "length",
+              "index": 0.0,
+              "message": {
+                "content": "One",
+                "role": "assistant"
+              }
+            }
+          ],
+          "created": 1798662779.0,
+          "id": "chatcmpl-9cwTYiyBjpP7Ev3WFyFQl4Ncf2qD0gDf",
+          "model": "npc-local",
+          "object": "chat.completion",
+          "system_fingerprint": "b13368-7b923e60a",
+          "timings": {
+            "cache_n": 0.0,
+            "predicted_ms": 0.001,
+            "predicted_n": 1.0,
+            "predicted_per_second": 0.0,
+            "predicted_per_token_ms": 0.0,
+            "prompt_ms": 341.209,
+            "prompt_n": 15.0,
+            "prompt_per_second": 43.9613257563546,
+            "prompt_per_token_ms": 22.7472666666667
+          },
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 15.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 16.0
+          }
+        }
+      },
+      "stats": {
+        "bytes": 5733,
+        "elapsed_ms": 6916,
+        "first_token_ms": 5999,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "streaming": true,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 20.0,
+          "prompt_tokens": 476.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 0.0
+          },
+          "total_tokens": 496.0
+        }
+      }
+    }
+  ],
+  "runtime_record": {
+    "backend": "vulkan",
+    "batch_threads": 6.0,
+    "batch_tokens": 128.0,
+    "cache_ram_mib": 256.0,
+    "context": 4096.0,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "gpu_layers": 24.0,
+    "microbatch_tokens": 128.0,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "pid": 15536.0,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "started_utc": "2026-12-30T16:08:34.0340637Z",
+    "threads": 4.0
+  },
+  "scope": "Actual production prepare/start SSE early-send timing after controlled unrelated noncached slot displacement. Negative delay is no-preparation control. Reset costs excluded. No server restart or graphical scene. Measures whether cancelling preparation actually protects latency; transport PASS alone does not accept performance.",
+  "service_sha256": "26f08b7a84dfb90f5a9f3ce036eba387db1f7d0722e77116faba6ba53df303a1",
+  "status": "completed_manual_review_required"
+}

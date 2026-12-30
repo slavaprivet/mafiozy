@@ -37,6 +37,8 @@ var _send: Button
 var _cancel: Button
 var _theme_button: Button
 var _pending_id := 0
+var _preparation_id := 0
+var _prepared_once := false
 var _pending_text := ""
 var _pending_card := 0
 var _restore_capture := false
@@ -155,6 +157,14 @@ func open() -> void:
 	_window.popup_centered(Vector2i(960, 620))
 	_record("opened")
 	_entry.grab_focus.call_deferred()
+	if history.is_empty() and not _prepared_once:
+		# Prepare the exact current system prefix while the visitor writes. This
+		# diagnostic greeting and its one-token result never enter history or UI.
+		var prepared: Dictionary = service.prepare(_messages_for("Привет."))
+		if prepared.get("ok", false):
+			_preparation_id = int(prepared.request_id)
+			_record("preparation_started", {"id": _preparation_id})
+			_status.text = "Локальная модель подготавливается · сообщение можно отправить сразу."
 
 
 func close() -> void:
@@ -198,6 +208,14 @@ func _partial(id: int, text: String, _stats: Dictionary) -> void:
 
 
 func _reply(id: int, reply: String, failure: String, stats: Dictionary) -> void:
+	if id == _preparation_id:
+		_preparation_id = 0
+		_prepared_once = failure.is_empty()
+		_record("preparation_finished", {"id": id, "failure": failure, "stats": stats})
+		if is_open() and _pending_id == 0:
+			_status.text = "Напиши сообщение Мирославу · локальная модель готова." if failure.is_empty() \
+				else "Напиши сообщение · первый ответ может занять больше времени."
+		return
 	if id != _pending_id: return
 	var user_text := _pending_text
 	var card := _pending_card
@@ -254,6 +272,7 @@ func _set_busy(value: bool) -> void:
 
 
 func _cancel_request() -> void:
+	_cancel_preparation()
 	var id := _pending_id
 	var card := _pending_card
 	_pending_id = 0 # Invalidate before cancel emits synchronously.
@@ -264,6 +283,13 @@ func _cancel_request() -> void:
 	if id != 0: _record("request_cancelled", {"id": id})
 	_set_busy(false)
 	if is_instance_valid(_status): _status.text = "Запрос отменён. Можно написать снова."
+
+
+func _cancel_preparation() -> void:
+	var id := _preparation_id
+	_preparation_id = 0
+	if id != 0 and is_instance_valid(service): service.cancel(id)
+	if id != 0: _record("preparation_cancelled", {"id": id})
 
 
 func _process(delta: float) -> void:
@@ -284,6 +310,7 @@ func _record(kind: String, data: Dictionary = {}) -> void:
 
 
 func _exit_tree() -> void:
+	_cancel_preparation()
 	var id := _pending_id
 	_pending_id = 0
 	_pending_text = ""

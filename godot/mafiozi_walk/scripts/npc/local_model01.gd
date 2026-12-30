@@ -14,6 +14,7 @@ var timeout_seconds := 60.0
 var _client: HTTPClient
 var _serial := 0
 var _active := 0
+var _preparing := false
 var _started := 0
 var _payload := ""
 var _sent := false
@@ -36,6 +37,18 @@ func busy() -> bool:
 
 
 func start(messages: Array) -> Dictionary:
+	# A real player message always takes priority over optional prefix preparation.
+	if _preparing: cancel(_active)
+	return _start(messages, false)
+
+
+func prepare(messages: Array) -> Dictionary:
+	# Same bounded asynchronous transport; at most one generated token, discarded
+	# by the conversation component. Never displace a real request for preparation.
+	return _start(messages, true)
+
+
+func _start(messages: Array, preparation: bool) -> Dictionary:
 	if busy(): return {"ok": false, "error": "Модель занята. Повтори отправку чуть позже."}
 	if messages.is_empty() or messages.size() > 14:
 		return {"ok": false, "error": "Превышен размер контекста разговора."}
@@ -50,6 +63,7 @@ func start(messages: Array) -> Dictionary:
 		return {"ok": false, "error": "Превышен размер контекста разговора."}
 	_serial += 1
 	_active = _serial
+	_preparing = preparation
 	_started = Time.get_ticks_msec()
 	_sent = false
 	_headers_seen = false
@@ -67,7 +81,7 @@ func start(messages: Array) -> Dictionary:
 	_payload = JSON.stringify({"model": "npc-local", "messages": messages, "stream": true,
 		"stream_options": {"include_usage": true}, "temperature": 0.35,
 		"chat_template_kwargs": {"enable_thinking": false}, "reasoning_effort": "none",
-		"max_tokens": 128, "cache_prompt": true})
+		"max_tokens": 1 if preparation else 128, "cache_prompt": true})
 	_client = HTTPClient.new()
 	_client.blocking_mode_enabled = false
 	_client.read_chunk_size = 4096
@@ -75,6 +89,7 @@ func start(messages: Array) -> Dictionary:
 	if error != OK:
 		_client.close()
 		_active = 0
+		_preparing = false
 		return {"ok": false, "error": "Не удалось отправить запрос локальной модели (%d)." % error}
 	return {"ok": true, "request_id": _active}
 
@@ -215,6 +230,7 @@ func _body_complete() -> void:
 
 func _stats() -> Dictionary:
 	return {"elapsed_ms": Time.get_ticks_msec() - _started, "http_code": _code,
+		"preparation": _preparing,
 		"bytes": _bytes, "first_token_ms": _first_token_ms, "streaming": _stream,
 		"truncated": _truncated, "model": _model, "usage": _usage}
 
@@ -228,4 +244,5 @@ func _finish(failure: String = "") -> void:
 	var stats := _stats()
 	_client.close()
 	_active = 0 # Clear/close before emitting: callbacks may start another request.
+	_preparing = false
 	finished.emit(id, reply if failure.is_empty() else "", failure, stats)

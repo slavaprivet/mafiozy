@@ -1,0 +1,51 @@
+{
+  "events": [
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 82261
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 82271
+    },
+    {
+      "data": {
+        "id": 12
+      },
+      "kind": "preparation_started",
+      "ms": 82271
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 12,
+        "stats": {
+          "bytes": 1274,
+          "elapsed_ms": 603,
+          "first_token_ms": 588,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": true,
+          "streaming": true,
+          "truncated": true,
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 463.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 447.0
+            },
+            "total_tokens": 464.0
+          }
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 82874
+    }
+  ],
+  "history": [],
+  "status": "Напиши сообщение Мирославу · локальная модель готова."
+}

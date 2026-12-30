@@ -1,5 +1,14 @@
 # Living medieval world — first NPC, 29 December 2026
 
+30December late update: first open now prepares the current system prefix using
+the same bounded asynchronous connection and at most one generated token. Its
+diagnostic greeting/result never enter visible chat or transient memory. A real
+message cancels preparation before starting; preparation cannot displace normal
+requests. Close/tree exit cancel both kinds; no extra worker/slot/queue. This
+moves work into typing time and is not an instant cold-start guarantee. Exact
+mixed early-send/reopen/live evidence and limitations: PREFILL_REVIEW01.md.
+User explicitly requests stage1 only and disables DeepSeek until further notice.
+
 Status: implementation in progress; no runtime acceptance yet.
 
 Base: GitHub `slavaprivet/mafiozy` main `7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0`.
