@@ -1,8 +1,8 @@
 {
   "status": "in_progress_not_accepted",
   "goal_status": "active",
-  "authoritative_handoff": "RESUME_20261230_2342.md",
-  "updated_utc": "2026-12-30T21:15:09.486902+00:00",
+  "authoritative_handoff": "HANDOFF_20261231_0027.md",
+  "updated_utc": "2026-12-30T21:28:36.864308+00:00",
   "source": "D:/MafioziCombat31/living_npc01_20261229",
   "branch": "codex/living-npc-chat01-20261229",
   "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
@@ -12,9 +12,9 @@
   "active_model": "Qwen3.5-4B Q4_K_M Vulkan24/CPU4/batch6. Actual health and model_path confirmed23:42; revalidate identity before any stop.",
   "download": {
     "session_id": 18851,
-    "observed_live": "2026-12-31T00:14+03:00",
-    "actual_open_file_bytes": 3600730727,
-    "open_file_observed_at": "2026-12-31T00:14:12+03:00",
+    "observed_live": "2026-12-31T00:26+03:00",
+    "actual_open_file_bytes": 4179544679,
+    "open_file_observed_at": "2026-12-31T00:26:51+03:00",
     "expected_bytes": 5627044256,
     "state": "single live writer, staging only, incomplete and unverified; cap ~00:39, resume only after terminal result"
   },
@@ -30,7 +30,8 @@
     "MODEL_COMPARISON01.md",
     "MODERN_OBSERVED_REVIEW01.md",
     "LAUNCHER_RECOVERY01.md",
-    "GPU_HEADER_REVIEW01.md"
+    "GPU_HEADER_REVIEW01.md",
+    "LARGER_TRIAL_LAUNCH01.md"
   ],
   "preserve": "Desktop branch and foreign WIP, production, user windows. No push/merge/deletion.",
   "qa_checkpoint": "fd6f8bae4a85db6fe896f7ef93a32f465f2b8f33",
@@ -40,12 +41,12 @@
     "manual_review": "18 PASS,3 FAIL,3 UNCLEAR. No semantic acceptance. See MODERN_OBSERVED_REVIEW01.json."
   },
   "next": "Poll exact downloader; after full hash/receipt compare verified9B on frozen observed-state corpus and real game if memory/quality promising. No more random4B prompt/sampler variants.",
-  "launcher_checkpoint": "7580c9f4002b7bd53fc76f058bb5f5615c4c7a42",
+  "launcher_checkpoint": "480b37aa0f211032f078066dc28338d6293dde72",
   "launcher_recovery": "Old HTTP503 owned-process stop defect reproduced;9 redirected-port/native-process cases PASS; restart intercepted before replacement; actual healthy4B reuse preserved PID/creation/receipt/record. No real model stop.",
   "header_checkpoint": "91678ed9bcb536f9a61aea195f403bdb49c737e6",
   "header_inspection": "Bounded read-only ~11MB headers; actual4B runtime independently matched four fields.9B partial still not full-hash verified/loaded. b13368 positive ngl includes output plus ngl-1 repeating blocks.",
   "provisional_9B_profile": {
-    "implemented": false,
+    "implemented": true,
     "ngl_including_output": 12,
     "repeating_blocks": 11,
     "threads": 4,
@@ -54,6 +55,8 @@
     "batch_tokens": 64,
     "microbatch_tokens": 64,
     "slots": 1,
-    "acceptance": "No actual9B fit or quality acceptance; full hash/receipt required first"
-  }
+    "acceptance": "No actual9B fit or quality acceptance; full hash/receipt required first",
+    "actual_9B_startup_verified": false
+  },
+  "launcher_trial": "Explicit -TrialLarger requires complete pinned9B/receipt, explicit backend/GPU<=12; b64/ub64, context4096, one slot. Never promotes normal receipt. 11 preflight guards +9 process-control checks passed; real4B reuse identity/receipts preserved. Real9B startup still untested."
 }
