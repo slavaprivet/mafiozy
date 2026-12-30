@@ -4,6 +4,7 @@ import hashlib
 import http.client
 import json
 from pathlib import Path
+import shutil
 import time
 import urllib.request
 import urllib.error
@@ -26,6 +27,9 @@ MODELS = {
     'modern': ('Qwen3.5-4B-Q4_K_M.gguf',
      'https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/8d43d974efc48399cb58957ad49c8b26bf5a109c/Qwen3.5-4B-Q4_K_M.gguf',
      3032091584, '217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14'),
+    'larger': ('Qwen3.5-9B-Q4_K_M.gguf',
+     'https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/1379f25c6b505a3fc737bd7818cb09389cf807c1/Qwen3.5-9B-Q4_K_M.gguf',
+     5627044256, 'cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13'),
 }
 
 
@@ -90,10 +94,24 @@ def main():
     parser.add_argument('--stage-only', action='store_true',
                         help='Verify/install a candidate without changing the active receipt or running server')
     args = parser.parse_args()
+    if args.model == 'larger' and not args.stage_only:
+        parser.error('The larger candidate is staging-only: use --stage-only; memory/in-game acceptance is unproven')
     files = [RUNTIME, MODELS[args.model]]
     ROOT.mkdir(parents=True, exist_ok=True)
     receipt = {'runtime': 'llama.cpp b13368 Windows CPU x64',
                'model': MODELS[args.model][0], 'variant': args.model, 'files': []}
+    if args.model == 'larger':
+        name, _, size, expected = MODELS[args.model]
+        target = ROOT / name
+        partial = target.with_suffix(target.suffix + '.partial')
+        complete = target.is_file() and target.stat().st_size == size and sha(target) == expected
+        remaining = 0 if complete else max(0, size - (partial.stat().st_size if partial.exists() else 0))
+        free = shutil.disk_usage(ROOT).free
+        reserve = 2 * 1024 ** 3
+        if free < remaining + reserve:
+            raise RuntimeError('Insufficient staging space with 2GiB reserve; existing files and active profile preserved')
+        receipt['staging_disk'] = {'free_bytes': free, 'remaining_bytes': remaining, 'reserve_bytes': reserve}
+        print('Staging larger candidate only:', json.dumps(receipt['staging_disk']), flush=True)
     for name, url, size, expected in files:
         target = ROOT / name
         partial = target.with_suffix(target.suffix + '.partial')
@@ -123,12 +141,18 @@ def main():
     if args.model == 'modern':
         base = ('https://huggingface.co/Qwen/Qwen3.5-4B/resolve/'
                 '851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/')
-    for name in ['LICENSE', 'README.md']:
+    if args.model == 'larger':
+        base = ('https://huggingface.co/Qwen/Qwen3.5-9B/resolve/'
+                'c202236235762e1c871ad0ccb60c8ee5ba337b9a/')
+    for name in ['LICENSE', 'README.md'] + (['QUANTIZATION.md'] if args.model == 'larger' else []):
         # The Russian finetune declares Apache-2.0 in its card; retain that card
         # and the upstream Apache license. Never silently omit attribution.
         url = ('https://huggingface.co/Vikhrmodels/QVikhr-3-4B-Instruction/resolve/'
                'b2a4232a1f3e5833ee0c48450374201f4a07eab7/README.md') \
             if args.model == 'russian' and name == 'README.md' else base + name
+        if args.model == 'larger' and name == 'QUANTIZATION.md':
+            url = ('https://huggingface.co/lmstudio-community/Qwen3.5-9B-GGUF/resolve/'
+                   '1379f25c6b505a3fc737bd7818cb09389cf807c1/README.md')
         with urllib.request.urlopen(url, timeout=60) as response:
             (ROOT / (args.model + '-' + name)).write_bytes(response.read(256 * 1024))
         receipt.setdefault('attribution', []).append({

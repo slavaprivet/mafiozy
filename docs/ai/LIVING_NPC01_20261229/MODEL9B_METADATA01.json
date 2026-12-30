@@ -1,0 +1,24 @@
+{
+  "source": "https://huggingface.co/api/models/lmstudio-community/Qwen3.5-9B-GGUF?blobs=true",
+  "repo": "lmstudio-community/Qwen3.5-9B-GGUF",
+  "revision": "1379f25c6b505a3fc737bd7818cb09389cf807c1",
+  "card": {
+    "base_model": "Qwen/Qwen3.5-9B",
+    "license": "apache-2.0",
+    "tags": [
+      "gguf"
+    ]
+  },
+  "file": [
+    {
+      "rfilename": "Qwen3.5-9B-Q4_K_M.gguf",
+      "blobId": "3c3f26952f689d24abbd950098c99a02781f14da",
+      "size": 5627044256,
+      "lfs": {
+        "sha256": "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13",
+        "size": 5627044256,
+        "pointerSize": 135
+      }
+    }
+  ]
+}
