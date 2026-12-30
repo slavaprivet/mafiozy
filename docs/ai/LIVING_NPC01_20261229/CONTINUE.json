@@ -2,7 +2,7 @@
   "status": "in_progress_not_accepted",
   "goal_status": "active",
   "authoritative_handoff": "RESUME_20261230_2342.md",
-  "updated_utc": "2026-12-30T20:42:12.443424+00:00",
+  "updated_utc": "2026-12-30T20:50:19.424875+00:00",
   "source": "D:/MafioziCombat31/living_npc01_20261229",
   "branch": "codex/living-npc-chat01-20261229",
   "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
@@ -12,10 +12,11 @@
   "active_model": "Qwen3.5-4B Q4_K_M Vulkan24/CPU4/batch6. Actual health and model_path confirmed23:42; revalidate identity before any stop.",
   "download": {
     "session_id": 18851,
-    "observed_live": "2026-12-30T23:40+03:00",
-    "actual_open_file_bytes_at_2342": 2682178151,
+    "observed_live": "2026-12-30T23:49+03:00",
+    "actual_open_file_bytes": 2837367399,
+    "open_file_observed_at": "2026-12-30T23:49:31+03:00",
     "expected_bytes": 5627044256,
-    "state": "single writer, staging only, incomplete, unverified, never duplicate on observation timeout"
+    "state": "single live writer, staging only, incomplete and unverified; cap ~00:39, resume only after terminal result"
   },
   "graphical_jobs": "None active; GUI4491/72120 and monitors96594/42237 terminal/collected. Scheduler idle23:42.",
   "verified": "preparation_ui01 300.18768s/48 checks and prepare_latency_ui01 300.306066s/22 checks,12 genuine played replies total, stderr0, selected source stable and rehashed after commit. Native InputEvents, not human acceptance.",
@@ -25,7 +26,16 @@
     "ACTIVITY_STATE_REVIEW01.md",
     "HISTORY_BATCH_REVIEW01.md",
     "RUN_STAGE1_RU.md",
-    "MODEL9B_STAGE01.md"
+    "MODEL9B_STAGE01.md",
+    "MODEL_COMPARISON01.md",
+    "MODERN_OBSERVED_REVIEW01.md"
   ],
-  "preserve": "Desktop branch and foreign WIP, production, user windows. No push/merge/deletion."
+  "preserve": "Desktop branch and foreign WIP, production, user windows. No push/merge/deletion.",
+  "qa_checkpoint": "fd6f8bae4a85db6fe896f7ef93a32f465f2b8f33",
+  "headless_baseline": {
+    "evidence": "MODERN_OBSERVED_CONVERSATIONS01.json",
+    "state": "session21699 terminal exit0/collected;24 genuine replies,46.772s diagnostic/48.653413s child, stderr0, sources stable and rehashed after commit; actual recorded actor-state fixture, not played world",
+    "manual_review": "18 PASS,3 FAIL,3 UNCLEAR. No semantic acceptance. See MODERN_OBSERVED_REVIEW01.json."
+  },
+  "next": "Poll exact downloader; after full hash/receipt compare verified9B on frozen observed-state corpus and real game if memory/quality promising. No more random4B prompt/sampler variants."
 }
