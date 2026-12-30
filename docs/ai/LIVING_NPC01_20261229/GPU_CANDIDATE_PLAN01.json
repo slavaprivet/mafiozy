@@ -12,7 +12,7 @@
     "9B_partial": "46dc04415fb6edffbfa0e01c752621181c42a20736a8f2d3811bbe43905a3615"
   },
   "proposed_initial_9B_trial": {
-    "implemented": false,
+    "implemented": true,
     "requires_full_file_sha_receipt": true,
     "threads": 4,
     "batch_threads": 6,
@@ -22,7 +22,9 @@
     "slots": 1,
     "active_profile_changed": false,
     "gpu_layers_including_output": 12,
-    "repeating_gpu_layers": 11
+    "repeating_gpu_layers": 11,
+    "actual_9B_startup_verified": false,
+    "guard_evidence": "larger_trial_guards01/REPORT.json"
   },
   "limits": [
     "9B full file incomplete and full hash unchecked",

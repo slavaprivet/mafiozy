@@ -1,0 +1,156 @@
+{
+  "launcher_sha256": "94379083ee302ff9a44b34277c29a5a7bc1ff153e08f55c22cced211ecd3625c",
+  "scope": "Preflight rejection tests only, isolated synthetic receipt roots; no model inference or valid9B launch tested. Unexpected listener/start/stop operations blocked.",
+  "passed": true,
+  "unexpected_control_calls": 0,
+  "cases": [
+    {
+      "expected_fragment": "requires explicit -TrialLarger",
+      "arguments": {
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\no_trial_flag",
+        "Restart": true,
+        "ModelVariant": "larger",
+        "GpuLayers": 12,
+        "Backend": "vulkan"
+      },
+      "passed": true,
+      "failure": "Larger model requires explicit -TrialLarger; normal profile preserved.",
+      "case": "no_trial_flag"
+    },
+    {
+      "expected_fragment": "requires explicit -ModelVariant larger",
+      "arguments": {
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\implicit_variant",
+        "Restart": true,
+        "Backend": "vulkan",
+        "GpuLayers": 12,
+        "TrialLarger": true
+      },
+      "passed": true,
+      "failure": "TrialLarger requires explicit -ModelVariant larger.",
+      "case": "implicit_variant"
+    },
+    {
+      "expected_fragment": "requires an explicit cpu/vulkan",
+      "arguments": {
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\implicit_backend",
+        "Restart": true,
+        "ModelVariant": "larger",
+        "GpuLayers": 12,
+        "TrialLarger": true
+      },
+      "passed": true,
+      "failure": "TrialLarger requires an explicit cpu/vulkan backend.",
+      "case": "implicit_backend"
+    },
+    {
+      "expected_fragment": "requires explicit GPU layers",
+      "arguments": {
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\implicit_gpu_layers",
+        "Restart": true,
+        "ModelVariant": "larger",
+        "TrialLarger": true,
+        "Backend": "vulkan"
+      },
+      "passed": true,
+      "failure": "TrialLarger requires explicit GPU layers; do not inherit the 4B profile.",
+      "case": "implicit_gpu_layers"
+    },
+    {
+      "expected_fragment": "capped at 12",
+      "arguments": {
+        "ModelVariant": "larger",
+        "Backend": "vulkan",
+        "GpuLayers": 24,
+        "TrialLarger": true,
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\unproved_gpu24",
+        "Restart": true
+      },
+      "passed": true,
+      "failure": "Initial larger trial is capped at 12 GPU layers until actual allocation is verified.",
+      "case": "unproved_gpu24"
+    },
+    {
+      "expected_fragment": "Invalid GPU layer configuration",
+      "arguments": {
+        "ModelVariant": "larger",
+        "Backend": "cpu",
+        "GpuLayers": 1,
+        "TrialLarger": true,
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\cpu_with_gpu_layers",
+        "Restart": true
+      },
+      "passed": true,
+      "failure": "Invalid GPU layer configuration; no process changed.",
+      "case": "cpu_with_gpu_layers"
+    },
+    {
+      "expected_fragment": "Run install_npc_model01.py first",
+      "arguments": {
+        "ModelVariant": "larger",
+        "Backend": "cpu",
+        "GpuLayers": 0,
+        "TrialLarger": true,
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\missing_cpu_receipt",
+        "Restart": true
+      },
+      "passed": true,
+      "failure": "Run install_npc_model01.py first.",
+      "case": "missing_cpu_receipt"
+    },
+    {
+      "expected_fragment": "Run install_npc_model01.py first",
+      "arguments": {
+        "ModelVariant": "larger",
+        "Backend": "vulkan",
+        "GpuLayers": 12,
+        "TrialLarger": true,
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\missing_vulkan_receipt",
+        "Restart": true
+      },
+      "passed": true,
+      "failure": "Run install_npc_model01.py first.",
+      "case": "missing_vulkan_receipt"
+    },
+    {
+      "expected_fragment": "receipt variant mismatch",
+      "arguments": {
+        "ModelVariant": "larger",
+        "Backend": "cpu",
+        "GpuLayers": 0,
+        "TrialLarger": true,
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\wrong_receipt_variant",
+        "Restart": true
+      },
+      "passed": true,
+      "failure": "Larger trial receipt variant mismatch.",
+      "case": "wrong_receipt_variant"
+    },
+    {
+      "expected_fragment": "requires the complete pinned9B",
+      "arguments": {
+        "ModelVariant": "larger",
+        "Backend": "cpu",
+        "GpuLayers": 0,
+        "TrialLarger": true,
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\partial_model",
+        "Restart": true
+      },
+      "passed": true,
+      "failure": "Larger trial requires the complete pinned9B model and verified installer receipt; partial files are not loadable.",
+      "case": "partial_model"
+    },
+    {
+      "expected_fragment": "cannot become the normal profile",
+      "arguments": {
+        "RuntimeRoot": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\larger_trial_guards01\\larger_as_normal_receipt",
+        "Restart": true,
+        "Backend": "cpu",
+        "GpuLayers": 0
+      },
+      "passed": true,
+      "failure": "A larger receipt cannot become the normal profile without explicit trial.",
+      "case": "larger_as_normal_receipt"
+    }
+  ]
+}

@@ -1,9 +1,16 @@
-param([string]$RuntimeRoot = 'D:/KnightLocalAI', [switch]$Restart, [switch]$StopOnly,
+param([string]$RuntimeRoot = 'D:/KnightLocalAI', [switch]$Restart, [switch]$StopOnly, [switch]$TrialLarger,
     [ValidateRange(1,8)][int]$Threads = 4,
-    [ValidateSet('current','small','balanced','russian','modern')][string]$ModelVariant = 'current',
+    [ValidateSet('current','small','balanced','russian','modern','larger')][string]$ModelVariant = 'current',
     [ValidateSet('current','cpu','vulkan')][string]$Backend = 'current',
     [ValidateRange(0,40)][int]$GpuLayers = 0)
 $ErrorActionPreference = 'Stop'
+if ($ModelVariant -eq 'larger' -and -not $TrialLarger) { throw 'Larger model requires explicit -TrialLarger; normal profile preserved.' }
+if ($TrialLarger) {
+    if ($ModelVariant -ne 'larger') { throw 'TrialLarger requires explicit -ModelVariant larger.' }
+    if ($Backend -notin @('cpu','vulkan')) { throw 'TrialLarger requires an explicit cpu/vulkan backend.' }
+    if ($Backend -eq 'vulkan' -and -not $PSBoundParameters.ContainsKey('GpuLayers')) { throw 'TrialLarger requires explicit GPU layers; do not inherit the 4B profile.' }
+    if ($GpuLayers -gt 12) { throw 'Initial larger trial is capped at 12 GPU layers until actual allocation is verified.' }
+}
 $serverRecordPath = Join-Path $RuntimeRoot 'SERVER.json'
 $recorded = if (Test-Path -LiteralPath $serverRecordPath) {
     Get-Content -LiteralPath $serverRecordPath -Raw | ConvertFrom-Json
@@ -27,6 +34,18 @@ $receiptPath = Join-Path $RuntimeRoot 'INSTALL_RECEIPT.json'
 if ($ModelVariant -ne 'current') { $receiptPath = Join-Path $RuntimeRoot "INSTALL_$ModelVariant.json" }
 if (-not (Test-Path -LiteralPath $receiptPath)) { throw 'Run install_npc_model01.py first.' }
 $receipt = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
+if ([string]$receipt.variant -eq 'larger' -and -not $TrialLarger) { throw 'A larger receipt cannot become the normal profile without explicit trial.' }
+if ($TrialLarger) {
+    if ([string]$receipt.variant -ne 'larger') { throw 'Larger trial receipt variant mismatch.' }
+    $trialModel = [IO.Path]::GetFullPath([string]$receipt.model_file)
+    $trialPins = @($receipt.files | Where-Object { [IO.Path]::GetFullPath([string]$_.path) -eq $trialModel })
+    if ([IO.Path]::GetFileName($trialModel) -ne 'Qwen3.5-9B-Q4_K_M.gguf' -or
+        -not (Test-Path -LiteralPath $trialModel) -or
+        (Get-Item -LiteralPath $trialModel).Length -ne 5627044256 -or $trialPins.Count -ne 1 -or
+        $trialPins[0].sha256 -ne 'cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13') {
+        throw 'Larger trial requires the complete pinned9B model and verified installer receipt; partial files are not loadable.'
+    }
+}
 foreach ($file in $receipt.files) {
     if (-not (Test-Path -LiteralPath $file.path)) { throw "Missing pinned file: $($file.path)" }
     if ((Get-FileHash -LiteralPath $file.path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $file.sha256) {
@@ -86,10 +105,16 @@ if ($listener.Count -gt 0) {
         $live.CommandLine.IndexOf($model, [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
         $live.CommandLine -match "(?:^|\s)-ngl\s+$GpuLayers(?:\s|$)" -and
         $live.CommandLine -match "(?:^|\s)-t\s+$Threads(?:\s|$)"
+    if ($TrialLarger) {
+        $matchingTarget = $matchingTarget -and $live.CommandLine -match '(?:^|\s)-b\s+64(?:\s|$)' -and
+            $live.CommandLine -match '(?:^|\s)-ub\s+64(?:\s|$)' -and
+            $live.CommandLine -match '(?:^|\s)-c\s+4096(?:\s|$)' -and
+            $live.CommandLine -match '(?:^|\s)-np\s+1(?:\s|$)'
+    }
     if ($matchingTarget -and -not $Restart -and -not $StopOnly) {
         $health = Invoke-RestMethod "http://127.0.0.1:$port/health" -TimeoutSec 5
         if ($health.status -ne 'ok') { throw 'Existing recorded model is not ready; inspect logs or explicitly restart it.' }
-        if ($ModelVariant -ne 'current') {
+        if ($ModelVariant -ne 'current' -and -not $TrialLarger) {
             Copy-Item -LiteralPath $receiptPath -Destination (Join-Path $RuntimeRoot 'INSTALL_RECEIPT.json')
         }
         Write-Output "Existing matching model ready on 127.0.0.1:$port (PID $($live.ProcessId))."
@@ -111,10 +136,10 @@ $arguments = @('-m', ('"' + $model + '"'), '--alias', 'npc-local', '--host', '12
     '--port', "$port", '-c', '4096', '-t', "$Threads", '-tb', "$batchThreads", '-ngl', "$GpuLayers", '-np', '1',
     '--no-webui', '--no-slots', '--jinja', '--cache-ram', '256', '--no-cache-idle-slots')
 $batchTokens = $null
-if ([string]$receipt.variant -eq 'modern') {
+if ([string]$receipt.variant -in @('modern','larger')) {
     # Bound hybrid-model prefill buffers on the user's 16GiB machine.
-    $batchTokens = 128
-    $arguments += @('-b', '128', '-ub', '128')
+    $batchTokens = if ($TrialLarger) { 64 } else { 128 }
+    $arguments += @('-b', "$batchTokens", '-ub', "$batchTokens")
 }
 $serverProcess = Start-Process -FilePath $selectedServer -ArgumentList $arguments -WindowStyle Hidden `
     -PassThru -RedirectStandardOutput (Join-Path $RuntimeRoot 'server.stdout.log') `
@@ -127,6 +152,7 @@ $serverProcess.PriorityClass = 'BelowNormal'
     endpoint = "http://127.0.0.1:$port/v1/chat/completions";
     model = $model; threads = $Threads; batch_threads = $batchThreads; cache_ram_mib = 256;
     batch_tokens = $batchTokens; microbatch_tokens = $batchTokens;
+    trial_larger = [bool]$TrialLarger;
     gpu_layers = $GpuLayers; context = 4096 } |
     ConvertTo-Json | Set-Content -LiteralPath $serverRecordPath -Encoding utf8
 $ready = $false
@@ -144,9 +170,10 @@ $readyListener = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAct
 if ($readyListener.Count -ne 1 -or $readyListener[0].OwningProcess -ne $serverProcess.Id) {
     throw 'Health response was not from the newly started recorded process; processes preserved.'
 }
-if ($ModelVariant -ne 'current') {
+if ($ModelVariant -ne 'current' -and -not $TrialLarger) {
     # Promote only after a verified candidate process reports healthy. A staged
     # download alone must never change the normal launcher to an untested file.
     Copy-Item -LiteralPath $receiptPath -Destination (Join-Path $RuntimeRoot 'INSTALL_RECEIPT.json')
 }
 Write-Output "Local model ready on 127.0.0.1:$port (PID $($serverProcess.Id))."
+if ($TrialLarger) { Write-Output 'Experimental9B trial only; normal INSTALL_RECEIPT.json preserved. Actual game/resource/semantic acceptance is still required.' }

@@ -48,8 +48,9 @@ this supports a cautious first trial, not a memory-fit guarantee. Host RAM remai
 unproven; mapped weights/caches/working sets are not disjoint physical RAM.
 
 Proposed first trial AFTER full pinned SHA/receipt: ngl12, CPU4/batch6 threads,
-context4096, batch64/microbatch64, one slot. No new launcher profile implemented
-or active receipt promoted. If actual allocation is too high, reject/lower the
+context4096, batch64/microbatch64, one slot. Explicit guarded TrialLarger mode is
+now implemented (LARGER_TRIAL_LAUNCH01.md); actual9B startup is still untested and
+no active receipt promoted. If actual allocation is too high, reject/lower the
 profile before a real-game trial; preserve explicit4B Vulkan24/b128 rollback.
 No auxiliary vision/MTP model or runtime upgrade. Actual genuine conversations
 and full castle resource measurements remain required by MODEL_COMPARISON01.md.

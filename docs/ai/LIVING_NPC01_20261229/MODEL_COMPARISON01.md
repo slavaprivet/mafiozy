@@ -63,7 +63,8 @@ No semantic acceptance from HTTP200, substring presence or a model judging itsel
    files/receipt and explicit rollback profile Vulkan24/threads4/batch128.
 3. Only one loaded model at once on16GB RAM/GTX9804GB. Larger profile must be
    explicitly bounded and separately verified; do not inherit4B GPU24. Launcher
-   currently has no larger support. Any future trial must preserve the tested
+   now has explicit TrialLarger mode, full-file/hash preconditions and no receipt
+   promotion; see LARGER_TRIAL_LAUNCH01.md. Real9B startup remains untested. Trial must preserve the tested
    active receipt until actual acceptance, and restore explicit4B profile after
    rejection. Read actual allocation/free memory; do not sum overlapping working
    sets as unique RAM or assert fit from model-file size.

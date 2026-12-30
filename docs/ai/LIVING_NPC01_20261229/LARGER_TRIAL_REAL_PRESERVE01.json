@@ -1,0 +1,9 @@
+{
+  "pid": 15536,
+  "started_utc": "2026-12-30T16:08:34.0340637Z",
+  "identity_and_receipts_preserved": true,
+  "model_path": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "observed_utc": "2026-12-30T21:21:49.4944767Z",
+  "health": "ok",
+  "scope": "Actual normal4B readiness/reuse after trial-only launcher change. No9B loaded."
+}
