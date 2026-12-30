@@ -18,6 +18,9 @@ var clearing := false
 var checks: Array = []
 var turns: Array = []
 var source_before: Dictionary = {}
+var world_health_events: Array = []
+var previous_health: Dictionary = {}
+var next_health_sample := 0
 
 
 func _initialize() -> void:
@@ -115,6 +118,7 @@ func run() -> void:
 	var report := {"elapsed_seconds": float(Time.get_ticks_usec() - started) / 1000000.0,
 		"windows": windows, "history": conversation.history,
 		"last_response": conversation.last_stats, "events": conversation.events, "checks": checks,
+		"world_health_events": world_health_events,
 		"final_actor_state": conversation.current_state(), "player_dead": scene.get("preview_dead"), "turns": turns,
 		"scope": "Actual castle graphical observation; not manual user acceptance"}
 	write_json("OBSERVATION.json", report)
@@ -127,6 +131,9 @@ func run() -> void:
 func sample_frame() -> void:
 	if started == 0: return
 	var now := Time.get_ticks_usec()
+	if now >= next_health_sample:
+		next_health_sample = now + 250000
+		record_world_health(now)
 	samples.append(float(now - previous) / 1000.0)
 	previous = now
 	var boundary := int((now - started) / 15000000)
@@ -143,6 +150,32 @@ func sample_frame() -> void:
 	windows.append(data)
 	print("NPC_CHAT01_SAMPLE ", JSON.stringify(data))
 	samples.clear()
+
+
+func record_world_health(now: int) -> void:
+	if not is_instance_valid(conversation) or not is_instance_valid(scene): return
+	var health: Dictionary = conversation._health_snapshot()
+	if health == previous_health: return
+	var row := {"seconds": float(now - started) / 1000000.0,
+		"health": health, "previous_health": previous_health,
+		"chat_open": conversation.is_open(), "model_busy": conversation.service.busy(),
+		"scope": "Read-only health-change context; proximity does not identify the damage producer"}
+	var player: Node3D = conversation.player
+	if is_instance_valid(player):
+		row["player_position"] = str(player.global_position)
+		var nearby: Array = []
+		for foe: Node in get_nodes_in_group("bandit60"):
+			if not foe is Node3D or bool(foe.get("dead")): continue
+			var distance := player.global_position.distance_to((foe as Node3D).global_position)
+			nearby.append({"path": str(foe.get_path()), "distance_m": distance,
+				"position": str((foe as Node3D).global_position)})
+		nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.distance_m) < float(b.distance_m))
+		row["nearest_live_bandits"] = nearby.slice(0, 3)
+	if scene.get("hero_vitals") != null:
+		row["vitals"] = scene.get("hero_vitals").call("snapshot")
+	world_health_events.append(row)
+	previous_health = health.duplicate()
+	print("NPC_CHAT01_WORLD_HEALTH ", JSON.stringify(row))
 
 
 func write_json(filename: String, data: Dictionary) -> void:
