@@ -1,0 +1,84 @@
+{
+  "mode": "headless",
+  "performance_accepted": false,
+  "command": [
+    "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+    "--headless",
+    "--path",
+    "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+    "--script",
+    "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_conversations01.gd",
+    "--",
+    "--conversations-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/MODERN_OBSERVED_CONVERSATIONS01.json",
+    "--observed-state=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/activity_state01/OBSERVATION.json"
+  ],
+  "passed": true,
+  "lease": {
+    "id": "d9f9aecf546b4a839b814968c8717506",
+    "owner": {
+      "pid": 2876,
+      "creation_filetime": "134431371016685064"
+    },
+    "mode": "headless",
+    "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk",
+    "access": "read",
+    "children": [
+      {
+        "pid": 12632,
+        "creation_filetime": "134431371025900838",
+        "command_line": "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe --headless --path D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk --script D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_conversations01.gd -- --conversations-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/MODERN_OBSERVED_CONVERSATIONS01.json --observed-state=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/activity_state01/OBSERVATION.json",
+        "command": [
+          "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+          "--headless",
+          "--path",
+          "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+          "--script",
+          "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_conversations01.gd",
+          "--",
+          "--conversations-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/MODERN_OBSERVED_CONVERSATIONS01.json",
+          "--observed-state=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/activity_state01/OBSERVATION.json"
+        ],
+        "executable": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+        "executable_path": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+        "mode": "headless",
+        "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk",
+        "affinity_mask": 3,
+        "logical_cpu_limit": 2
+      }
+    ],
+    "deadline": 71478.9437702,
+    "queued_at": 71358.9437702,
+    "ticket": 6362,
+    "inventory_before": [],
+    "editor_identities": [],
+    "queue_wait_seconds": 0.4074518999987049
+  },
+  "child": {
+    "pid": 12632,
+    "creation_filetime": "134431371025900838",
+    "command_line": "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe --headless --path D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk --script D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_conversations01.gd -- --conversations-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/MODERN_OBSERVED_CONVERSATIONS01.json --observed-state=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/activity_state01/OBSERVATION.json",
+    "command": [
+      "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+      "--headless",
+      "--path",
+      "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+      "--script",
+      "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_conversations01.gd",
+      "--",
+      "--conversations-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/MODERN_OBSERVED_CONVERSATIONS01.json",
+      "--observed-state=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/activity_state01/OBSERVATION.json"
+    ],
+    "executable": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+    "executable_path": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+    "mode": "headless",
+    "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk",
+    "affinity_mask": 3,
+    "logical_cpu_limit": 2
+  },
+  "exit_code": 0,
+  "elapsed_seconds": 48.65341340001032,
+  "errors": [],
+  "stderr_bytes": 0,
+  "perf_environment_clean": false,
+  "scope": "Child execution only; owner fixture assertions/source pins and performance comparison remain required"
+}

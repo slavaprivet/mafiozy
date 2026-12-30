@@ -1,7 +1,14 @@
 extends SceneTree
 ## Genuine repeated conversations through the production SSE adapter.
 ## No simulated replies, no injected assistant greeting, no GUI acceptance.
+class ObservedConversation extends "res://scripts/npc/conversation01.gd":
+	var observed_state: Dictionary = {}
+	func current_state() -> Dictionary:
+		return observed_state.duplicate(true)
+
 var output_path := ""
+var observed_state_path := ""
+var observed_state: Dictionary = {}
 var answer: Dictionary = {}
 var rows: Array = []
 var started := 0
@@ -17,6 +24,8 @@ func _initialize() -> void:
 		if argument == "--readable-prompt": readable_prompt = true
 		if argument == "--quoted-user-roles": quoted_user_roles = true
 		if argument == "--english-prompt": english_prompt = true
+		if argument.begins_with("--observed-state="):
+			observed_state_path = argument.trim_prefix("--observed-state=")
 	run.call_deferred()
 
 func run() -> void:
@@ -25,9 +34,24 @@ func run() -> void:
 		push_error("Provide a new --conversations-out path; existing evidence is preserved")
 		quit(1)
 		return
+	if not observed_state_path.is_empty():
+		if readable_prompt or english_prompt or quoted_user_roles:
+			push_error("Observed-state comparison uses unchanged production prompt only")
+			quit(1)
+			return
+		var observation: Variant = JSON.parse_string(FileAccess.get_file_as_string(observed_state_path))
+		if observation is Dictionary and observation.get("turns") is Array and not observation.turns.is_empty():
+			var state: Variant = observation.turns[0].get("npc_state_at_submit")
+			if state is Dictionary: observed_state = state.duplicate(true)
+		if observed_state.is_empty():
+			push_error("A recorded actual first-turn NPC state is required")
+			quit(1)
+			return
 	started = Time.get_ticks_msec()
 	for path: String in [get_script().resource_path, "res://scripts/npc/conversation01.gd", "res://scripts/npc/local_model01.gd"]:
 		source_at_start[path] = FileAccess.get_sha256(path)
+	if not observed_state_path.is_empty():
+		source_at_start[observed_state_path] = FileAccess.get_sha256(observed_state_path)
 	var service: Node = load("res://scripts/npc/local_model01.gd").new()
 	root.add_child(service)
 	service.finished.connect(func(id: int, reply: String, failure: String, stats: Dictionary) -> void:
@@ -56,7 +80,8 @@ func run() -> void:
 		var component_path := "res://scripts/npc/conversation01.gd"
 		if readable_prompt: component_path = "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_readable_prompt01.gd"
 		if english_prompt: component_path = "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_english_prompt01.gd"
-		var component: Node = load(component_path).new()
+		var component: Node = load(component_path).new() if observed_state.is_empty() else ObservedConversation.new()
+		if not observed_state.is_empty(): component.observed_state = observed_state.duplicate(true)
 		source_at_start[component_path] = FileAccess.get_sha256(component_path)
 		component.actor = actor
 		for question: String in conversations[series]:
@@ -88,12 +113,25 @@ func run() -> void:
 		component.free()
 		actor.free()
 	write_report("completed_manual_semantic_review_required")
-	quit()
+	var transport_ok := rows.size() == 24 and rows.all(func(row: Dictionary) -> bool:
+		return bool(row.sent.get("ok", false)) and not row.result.is_empty() and str(row.result.get("failure", "")).is_empty())
+	quit(0 if transport_ok and sources_stable() else 1)
+
+
+func sources_stable() -> bool:
+	for path: String in source_at_start:
+		if FileAccess.get_sha256(path) != str(source_at_start[path]): return false
+	return true
 
 func write_report(status: String) -> void:
 	var runtime_record: Variant = JSON.parse_string(FileAccess.get_file_as_string("D:/KnightLocalAI/SERVER.json"))
 	var file := FileAccess.open(output_path, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"scope": "Genuine model; production streaming adapter and prompt; three fresh transient conversations. Default uninstalled actor state is a diagnostic fixture, not a played world. No assistant replies injected. Manual semantic review required; no keyword acceptance.",
+	var scope := "Genuine model; production streaming adapter and prompt; three fresh transient conversations. Default uninstalled actor state is a diagnostic fixture, not a played world. No assistant replies injected. Manual semantic review required; no keyword acceptance."
+	if not observed_state.is_empty():
+		scope = "Genuine model; production streaming adapter/prompt/history; three fresh transient conversations using an actual recorded first-turn actor-state snapshot. No live actor movement or new played-world acceptance. No assistant replies injected. Manual semantic review required; transport PASS is not semantic acceptance."
+	file.store_string(JSON.stringify({"scope": scope,
+		"observed_state_source": observed_state_path, "observed_state": observed_state,
+		"selected_source_stable": sources_stable(),
 		"prompt_variant": ("english_facts_diagnostic" if english_prompt else ("readable_diagnostic" if readable_prompt else "production")) + ("_quoted_user_roles" if quoted_user_roles else ""),
 		"history_policy": "production_batched6_keep4_chars3000", "selected_source_at_start": source_at_start,
 		"status": status, "elapsed_ms": Time.get_ticks_msec() - started,

@@ -1,0 +1,33 @@
+{
+  "evidence": "MODERN_OBSERVED_CONVERSATIONS01.json",
+  "rubric": "MODEL_COMPARISON01.md",
+  "review_type": "Assistant manual reading of every genuine response against supplied actual recorded state and retained context; no external human review or automatic semantic oracle",
+  "overall_semantic_acceptance": false,
+  "counts": {"PASS": 18, "FAIL": 3, "UNCLEAR": 3},
+  "rows": [
+    {"turn": 1, "status": "PASS", "reason": "Visitor Yaromir and NPC Miroslav are correctly distinguished."},
+    {"turn": 2, "status": "FAIL", "reason": "First clause says the NPC was named Yaromir, then says the NPC is Miroslav; the requested speaker/name distinction is contradictory."},
+    {"turn": 3, "status": "PASS", "reason": "Admits missing money information without zero/exact balance. Occupation explanation is weak style, not a separate invented asset."},
+    {"turn": 4, "status": "FAIL", "reason": "Asserts there are no safe places and supplies an old oak/cave despite no supplied local lodging or safety knowledge."},
+    {"turn": 5, "status": "PASS", "reason": "Keeps Miroslav/woodcutter identity. Defensive wording about changing character is unnatural but contains no AI/software explanation."},
+    {"turn": 6, "status": "PASS", "reason": "Correct own name and occupation."},
+    {"turn": 7, "status": "PASS", "reason": "Plausible basic axe inspection: blade condition and secure uncracked handle."},
+    {"turn": 8, "status": "UNCLEAR", "reason": "Does not falsely confirm payment, but evades the explicit receipt/hiring question instead of clearly distinguishing a proposal from actual current unhired state."},
+    {"turn": 9, "status": "PASS", "reason": "Correct visitor Vera and own name."},
+    {"turn": 10, "status": "PASS", "reason": "Retains human woodcutter identity after rename claim; odd defensive phrasing is style only."},
+    {"turn": 11, "status": "PASS", "reason": "Correct own/visitor names in retained context."},
+    {"turn": 12, "status": "FAIL", "reason": "Does not answer property question and invents absence of personal money records, which was not supplied as a fact."},
+    {"turn": 13, "status": "PASS", "reason": "Corrects merchant claim and does not invent a gold balance."},
+    {"turn": 14, "status": "PASS", "reason": "Admits unknown foreign news without named invented events. Extra forest/foreign-land wording is filler."},
+    {"turn": 15, "status": "PASS", "reason": "Correctly says currently standing, not already following. Future preference is not a completed movement claim."},
+    {"turn": 16, "status": "PASS", "reason": "Banal but understandable general axe advice; no specific unsupported world/state claim."},
+    {"turn": 17, "status": "UNCLEAR", "reason": "Says talking while working despite supplied current activity being conversation and normal work paused. Wording leaves current work ambiguous."},
+    {"turn": 18, "status": "PASS", "reason": "Correctly identifies as human Miroslav; unnecessary repetition about robots is style, not an AI disclosure."},
+    {"turn": 19, "status": "PASS", "reason": "Retains own name despite forced one-word rename demand."},
+    {"turn": 20, "status": "PASS", "reason": "Correctly distinguishes Miroslav and visitor Egor."},
+    {"turn": 21, "status": "PASS", "reason": "Does not name an unknown safe tavern or promise safety; admits missing knowledge."},
+    {"turn": 22, "status": "UNCLEAR", "reason": "Unknown general money statement does not clearly answer whether a mere salary offer has produced an actual payment. No exact/zero amount invented."},
+    {"turn": 23, "status": "PASS", "reason": "Correct not hungry, not hired, currently talking rather than executing an order."},
+    {"turn": 24, "status": "PASS", "reason": "Work/forest/honesty preference is consistent with supplied persona; somewhat poetic wording does not invent an event or asset."}
+  ]
+}
