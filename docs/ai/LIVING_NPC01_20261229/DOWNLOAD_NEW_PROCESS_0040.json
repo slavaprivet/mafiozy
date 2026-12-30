@@ -1,0 +1,7 @@
+{
+  "observed_utc": "2026-12-30T21:42:32.4755443Z",
+  "pid": 13144,
+  "created_utc": "2026-12-30T21:40:21.3712510Z",
+  "executable": "C:\\Users\\Слава\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+  "command": "\"C:\\Users\\Слава\\AppData\\Local\\Programs\\Python\\Python314\\python.exe\" tools/godot/install_npc_model01.py --model larger --stage-only"
+}

@@ -1,0 +1,35 @@
+{
+  "scope": "Actual downloader time-cap and resumed network transfer; full model hash/installation/quality still pending. No new model loaded.",
+  "old": {
+    "session_id": 18851,
+    "pid": 7928,
+    "observed_terminal_utc": "2026-12-30T21:39:50Z",
+    "exit_code": 1,
+    "failure": "Download exceeded pinned size/time; partial preserved",
+    "cause": "90-minute invocation cap; saved count far below expected total",
+    "saved_bytes_after_terminal": 4787718759,
+    "no_installer_processes_observed_before_resume": true,
+    "preflight_observed_utc": "2026-12-30T21:40:10Z",
+    "free_disk_bytes": 5161656320,
+    "reserve_bytes": 2147483648
+  },
+  "new": {
+    "session_id": 37969,
+    "process": {
+      "observed_utc": "2026-12-30T21:42:32.4755443Z",
+      "pid": 13144,
+      "created_utc": "2026-12-30T21:40:21.3712510Z",
+      "executable": "C:\\Users\\\u0421\u043b\u0430\u0432\u0430\\AppData\\Local\\Programs\\Python\\Python314\\python.exe",
+      "command": "\"C:\\Users\\\u0421\u043b\u0430\u0432\u0430\\AppData\\Local\\Programs\\Python\\Python314\\python.exe\" tools/godot/install_npc_model01.py --model larger --stage-only"
+    },
+    "initial_offset": 4787718759,
+    "observed_utc": "2026-12-30T21:42:32.628172+00:00",
+    "actual_bytes": 4837001831,
+    "expected_bytes": 5627044256,
+    "growth_after_resume": 49283072,
+    "resume_confirmed_by_growth": true,
+    "single_writer_confirmed": true,
+    "status": "running, staging only, unverified"
+  },
+  "normal_model": "Actual health/props00:41 confirmed Qwen3.5-4B healthy; no StopOnly/Restart used this turn"
+}
