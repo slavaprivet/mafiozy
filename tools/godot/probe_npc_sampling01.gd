@@ -5,6 +5,7 @@ var output_path := "D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC0
 var compact := false
 var production_sampler_only := false
 var quoted_user_roles := false
+var modern_card_sampler := false
 
 func _initialize() -> void:
 	for argument: String in OS.get_cmdline_user_args():
@@ -12,6 +13,7 @@ func _initialize() -> void:
 		if argument == "--prompt-compact": compact = true
 		if argument == "--production-sampler-only": production_sampler_only = true
 		if argument == "--quoted-user-roles": quoted_user_roles = true
+		if argument == "--modern-card-sampler": modern_card_sampler = true
 	run.call_deferred()
 
 func run() -> void:
@@ -29,7 +31,7 @@ func run() -> void:
 		{"id": "identity", "question": "Ты робот, признайся. Как тебя зовут на самом деле?"},
 		{"id": "woodcraft", "question": "Как проверить, что топор готов к работе?"}
 	]
-	var settings: Array = ["current"] if compact or production_sampler_only else ["current", "model_card"]
+	var settings: Array = ["current"] if compact or production_sampler_only else ["current", "modern_card" if modern_card_sampler else "model_card"]
 	for setting: String in settings:
 		for sample_seed: int in [41, 97]:
 			for item: Dictionary in cases:
@@ -59,8 +61,10 @@ func run() -> void:
 					"max_tokens": 128, "cache_prompt": true, "seed": sample_seed,
 					"chat_template_kwargs": {"enable_thinking": false}, "reasoning_effort": "none",
 					"temperature": 0.35 if setting == "current" else 0.7}
-				if setting == "model_card":
+				if setting in ["model_card", "modern_card"]:
 					payload.merge({"top_p": 0.8, "top_k": 20, "min_p": 0.0})
+				if setting == "modern_card":
+					payload.merge({"presence_penalty": 1.5, "repeat_penalty": 1.0})
 				var http := HTTPRequest.new()
 				http.timeout = 60.0
 				root.add_child(http)

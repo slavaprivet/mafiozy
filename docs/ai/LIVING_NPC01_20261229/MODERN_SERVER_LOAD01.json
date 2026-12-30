@@ -1,0 +1,124 @@
+{
+  "health": {
+    "status": "ok"
+  },
+  "install_receipt": {
+    "runtime": "llama.cpp b13368 Windows CPU x64",
+    "model": "Qwen3.5-4B-Q4_K_M.gguf",
+    "variant": "modern",
+    "files": [
+      {
+        "path": "D:\\KnightLocalAI\\llama-b13368-bin-win-cpu-x64.zip",
+        "source": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-cpu-x64.zip",
+        "bytes": 27446602,
+        "sha256": "6ddc1b22f4d41c191097cb1474e6ccc64d76f006c2b178cb04c61e64cddc103f",
+        "verified": true
+      },
+      {
+        "path": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+        "source": "https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/8d43d974efc48399cb58957ad49c8b26bf5a109c/Qwen3.5-4B-Q4_K_M.gguf",
+        "bytes": 3032091584,
+        "sha256": "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14",
+        "verified": true
+      }
+    ],
+    "attribution": [
+      {
+        "path": "D:\\KnightLocalAI\\modern-LICENSE",
+        "source": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE",
+        "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+      },
+      {
+        "path": "D:\\KnightLocalAI\\modern-README.md",
+        "source": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/README.md",
+        "sha256": "1406be1b6b8fd8a6545870da516912804756593628a1d0fb0a7965211e82a7bb"
+      }
+    ],
+    "server": "D:\\KnightLocalAI\\llama-b13368\\llama-server.exe",
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "model_file": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf"
+  },
+  "scope": "Fresh process/listener/health/loaded-path and installer SHA corroboration; not semantic or in-game RAM acceptance",
+  "loaded_model_path": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "free_ram_kib": 5961832,
+  "alias": "npc-local",
+  "utc": "2026-12-30T15:50:57.5277622Z",
+  "defaults": {
+    "seed": 4294967295,
+    "temperature": 0.800000011920929,
+    "dynatemp_range": 0.0,
+    "dynatemp_exponent": 1.0,
+    "top_k": 40,
+    "top_p": 0.949999988079071,
+    "min_p": 0.05000000074505806,
+    "top_n_sigma": -1.0,
+    "xtc_probability": 0.0,
+    "xtc_threshold": 0.10000000149011612,
+    "typical_p": 1.0,
+    "repeat_last_n": 64,
+    "repeat_penalty": 1.0,
+    "presence_penalty": 0.0,
+    "frequency_penalty": 0.0,
+    "dry_multiplier": 0.0,
+    "dry_base": 1.75,
+    "dry_allowed_length": 2,
+    "dry_penalty_last_n": 64,
+    "mirostat": 0,
+    "mirostat_tau": 5.0,
+    "mirostat_eta": 0.10000000149011612,
+    "adaptive_target": -1.0,
+    "adaptive_decay": 0.8999999761581421,
+    "max_tokens": -1,
+    "n_predict": -1,
+    "n_keep": 0,
+    "n_discard": 0,
+    "ignore_eos": false,
+    "stream": false,
+    "n_probs": 0,
+    "min_keep": 0,
+    "chat_format": "Content-only",
+    "reasoning_format": "none",
+    "reasoning_in_content": false,
+    "generation_prompt": "",
+    "samplers": [
+      "penalties",
+      "dry",
+      "top_n_sigma",
+      "top_k",
+      "typ_p",
+      "top_p",
+      "min_p",
+      "xtc",
+      "temperature"
+    ],
+    "speculative.types": "none",
+    "timings_per_token": false,
+    "post_sampling_probs": false,
+    "backend_sampling": false,
+    "lora": []
+  },
+  "working_set": 4978245632,
+  "process": {
+    "command": "\"D:\\KnightLocalAI\\llama-b13368\\llama-server.exe\" -m \"D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf\" --alias npc-local --host 127.0.0.1 --port 8086 -c 4096 -t 4 -tb 6 -ngl 0 -np 1 --no-webui --no-slots --jinja --cache-ram 256 --no-cache-idle-slots -b 128 -ub 128",
+    "created": "2026-12-30T15:50:29.6639810Z",
+    "path": "D:\\KnightLocalAI\\llama-b13368\\llama-server.exe",
+    "pid": 16464
+  },
+  "record": {
+    "context": 4096,
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "batch_threads": 6,
+    "microbatch_tokens": 128,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "pid": 16464,
+    "batch_tokens": 128,
+    "cache_ram_mib": 256,
+    "threads": 4,
+    "server": "D:\\KnightLocalAI\\llama-b13368\\llama-server.exe",
+    "gpu_layers": 0,
+    "backend": "cpu",
+    "started_utc": "2026-12-30T15:50:29.6639818Z"
+  },
+  "private_bytes": 2269319168
+}

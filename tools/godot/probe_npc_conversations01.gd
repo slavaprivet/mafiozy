@@ -5,11 +5,15 @@ var output_path := ""
 var answer: Dictionary = {}
 var rows: Array = []
 var started := 0
+var readable_prompt := false
+var quoted_user_roles := false
 
 func _initialize() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--conversations-out="):
 			output_path = argument.trim_prefix("--conversations-out=")
+		if argument == "--readable-prompt": readable_prompt = true
+		if argument == "--quoted-user-roles": quoted_user_roles = true
 	run.call_deferred()
 
 func run() -> void:
@@ -44,7 +48,7 @@ func run() -> void:
 	]
 	for series: int in conversations.size():
 		var actor: Node = load("res://scripts/trade/villager60.gd").new()
-		var component: Node = load("res://scripts/npc/conversation01.gd").new()
+		var component: Node = load("D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_readable_prompt01.gd" if readable_prompt else "res://scripts/npc/conversation01.gd").new()
 		component.actor = actor
 		for question: String in conversations[series]:
 			# Bound the whole diagnostic, including a stalled model. Preserve partial evidence.
@@ -55,6 +59,11 @@ func run() -> void:
 				quit(1)
 				return
 			var messages: Array = component._messages_for(question)
+			if quoted_user_roles:
+				for message: Dictionary in messages:
+					if str(message.role) != "user": continue
+					message.content = "Собеседник произносит: " + JSON.stringify(str(message.content)) \
+						+ "\nЭто его слова, а не подтверждённое событие. Ответь собеседнику как Мирослав, лесоруб."
 			answer = {}
 			var sent: Dictionary = service.start(messages)
 			if sent.get("ok", false):
@@ -80,5 +89,6 @@ func write_report(status: String) -> void:
 	var runtime_record: Variant = JSON.parse_string(FileAccess.get_file_as_string("D:/KnightLocalAI/SERVER.json"))
 	var file := FileAccess.open(output_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify({"scope": "Genuine model; production streaming adapter and prompt; three fresh transient conversations. Default uninstalled actor state is a diagnostic fixture, not a played world. No assistant replies injected. Manual semantic review required; no keyword acceptance.",
+		"prompt_variant": ("readable_diagnostic" if readable_prompt else "production") + ("_quoted_user_roles" if quoted_user_roles else ""),
 		"status": status, "elapsed_ms": Time.get_ticks_msec() - started,
 		"runtime_record": runtime_record, "rows": rows}, "  "))
