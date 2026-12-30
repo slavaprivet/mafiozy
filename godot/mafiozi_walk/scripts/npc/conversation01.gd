@@ -94,7 +94,7 @@ func _notify(reason: String) -> void:
 
 
 func current_state() -> Dictionary:
-	return {"имя": NPC_NAME, "занятие": actor.call("role_title"),
+	var state := {"имя": NPC_NAME, "занятие": actor.call("role_title"),
 		"состояние": actor.call("status_text"), "здоровье": actor.get("health"),
 		"голоден": actor.get("hungry"), "нанят": actor.get("hired"),
 		# The legacy actor keeps its default 'work' order while not hired. That is
@@ -102,6 +102,12 @@ func current_state() -> Dictionary:
 		"приказ": actor.call("order_title") if bool(actor.get("hired")) else null,
 		"жив": not bool(actor.get("dead")),
 		"личные монеты и имущество": "сведений нет; это не означает нулевой баланс"}
+	if is_open() and not bool(actor.get("dead")):
+		# The real actor pauses its normal work/navigation while this window is
+		# open. Expose that present interaction rather than inferring it from a job.
+		state["занятие сейчас"] = "разговаривает с собеседником"
+		state["перемещение сейчас"] = "движется" if actor.velocity.length_squared() > 0.0001 else "стоит на месте"
+	return state
 
 
 func system_prompt() -> String:

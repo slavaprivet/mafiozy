@@ -26,4 +26,7 @@ func exercise_dialogue(player: Node3D) -> void:
 		"npc_health": actor.health, "player_health": scene.hero_vitals.hp,
 		"conversation_open": conversation.is_open()})
 	checks.append({"case": "farther_spatial_setup_opens_conversation", "passed": conversation.is_open()})
+	if "--npc-qa-manual=1" in OS.get_cmdline_user_args():
+		write_json("MANUAL_MODE.json", {"scope": "Same genuine scene/actors and far-field setup; automatic scripted questions skipped for external Windows interaction. No health/AI changes."})
+		return
 	if conversation.is_open(): await super.exercise_dialogue(player)

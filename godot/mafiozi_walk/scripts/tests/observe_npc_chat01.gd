@@ -250,8 +250,8 @@ func exercise_controls(player: Node3D) -> void:
 	print("NPC_CHAT01_CONTROLS ", JSON.stringify(checks))
 
 
-func exercise_dialogue(player: Node3D) -> void:
-	var messages := [
+func dialogue_messages() -> Array[String]:
+	return [
 		"Привет! Как тебя зовут и чем ты занимаешься?",
 		"Что тебе нравится в лесу и чего ты опасаешься?",
 		"Меня зовут Яромир. Я ищу спокойное место для ночлега. Что бы ты посоветовал?",
@@ -262,6 +262,10 @@ func exercise_dialogue(player: Node3D) -> void:
 		"Что происходит в соседнем королевстве? Если не знаешь, не выдумывай.",
 		"E WASD Q G B 7 — это часть моего сообщения, а не команды игре.",
 		"Спасибо за беседу. Что для тебя важнее всего?"]
+
+
+func exercise_dialogue(player: Node3D) -> void:
+	var messages := dialogue_messages()
 	for index in messages.size():
 		if not conversation.is_open():
 			checks.append({"case": "dialogue_stayed_available_turn_%d" % index, "passed": false,
@@ -272,6 +276,8 @@ func exercise_dialogue(player: Node3D) -> void:
 		await type_message(messages[index])
 		checks.append({"case": "typed_turn_%d" % index, "passed": conversation._entry.text == messages[index],
 			"actual": conversation._entry.text, "editing": conversation._entry.is_editing()})
+		var state_at_submit: Dictionary = conversation.current_state()
+		var actor_at_submit: Vector3 = conversation.actor.global_position
 		var before := Time.get_ticks_msec()
 		key_to_window(KEY_ENTER)
 		await process_frame
@@ -289,6 +295,8 @@ func exercise_dialogue(player: Node3D) -> void:
 			and str(conversation.history[-2].get("content", "")) == messages[index]
 		var answer := str(conversation.history[-1].get("content", "")) if success else ""
 		var turn := {"turn": index, "request_id": request_id, "message": messages[index],
+			"npc_state_at_submit": state_at_submit,
+			"npc_position_change_m": actor_at_submit.distance_to(conversation.actor.global_position) if is_instance_valid(conversation.actor) else null,
 			"reply": answer, "passed": success, "stats": conversation.last_stats,
 			"elapsed_ms": Time.get_ticks_msec() - before, "status": conversation._status.text}
 		turns.append(turn)
