@@ -1,0 +1,4 @@
+SCRIPT ERROR: Parse Error: Cannot infer the type of "threaded" variable because the value doesn't have a set type.
+   at: GDScript::reload (D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_threaded_preparation01.gd:50)
+ERROR: Failed to load script "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_threaded_preparation01.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
