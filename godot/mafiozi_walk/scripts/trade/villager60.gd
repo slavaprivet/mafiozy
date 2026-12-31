@@ -28,6 +28,10 @@ var hungry := false
 var health := 100.0
 var dead := false
 var cargo_kind := "wood"
+var dialogue_motion := "none" # Voluntary movement, never changes hired/money.
+var _dialogue_enemy: Node3D
+var _dialogue_fight_origin := Vector3.ZERO
+var _dialogue_last_strike: Dictionary = {}
 
 var _state := "idle"
 var _timer := 0.0
@@ -117,7 +121,79 @@ func order_title() -> String:
 func set_order(value: String) -> void:
 	if not hired: return
 	if value in ["work", "follow", "guard"]:
+		dialogue_motion = "none"
 		order = value
+
+
+func _dialogue_authority(requester: Node3D) -> String:
+	if dead or not is_instance_valid(requester) or requester != player: return "unavailable"
+	if not is_inside_tree() or get_tree().current_scene == null or bool(get_tree().current_scene.get("preview_dead")): return "player_unavailable"
+	var net := get_node_or_null("/root/Net")
+	if net != null and int(net.get("role")) == 2: return "host_only"
+	if global_position.distance_to(requester.global_position) > 4.0: return "too_far"
+	return ""
+
+
+func apply_dialogue_movement(action: String, requester: Node3D) -> Dictionary:
+	var error := _dialogue_authority(requester)
+	if not error.is_empty(): return {"ok": false, "error": error}
+	if not action in ["follow", "stop"]: return {"ok": false, "error": "action"}
+	if is_instance_valid(_dialogue_enemy): return {"ok": false, "error": "fighting"}
+	dialogue_motion = "follow" if action == "follow" else "hold"
+	velocity = Vector3.ZERO
+	return {"ok": true, "movement": dialogue_motion, "hired": hired}
+
+
+func begin_dialogue_fight(requester: Node3D) -> Dictionary:
+	var error := _dialogue_authority(requester)
+	if not error.is_empty(): return {"ok": false, "error": error}
+	var combat: Node = get_tree().current_scene.get("preview_sword_prototype")
+	if combat == null or not combat.has_method("_apply_player_damage"):
+		return {"ok": false, "error": "combat_unavailable"}
+	dialogue_motion = "none"
+	_dialogue_enemy = requester
+	_dialogue_fight_origin = global_position
+	_attack_cd = 0.0
+	_attack_landed = false
+	return {"ok": true, "target": str(requester.get_path())}
+
+
+func _dialogue_fight_step(delta: float) -> void:
+	if not is_instance_valid(_dialogue_enemy) or bool(get_tree().current_scene.get("preview_dead")):
+		_dialogue_enemy = null
+		velocity = Vector3.ZERO
+		return
+	var distance := global_position.distance_to(_dialogue_enemy.global_position)
+	if distance > 18.0 or global_position.distance_to(_dialogue_fight_origin) > 25.0:
+		_dialogue_enemy = null
+		_state = "idle"
+		velocity = Vector3.ZERO
+		return
+	if distance > 2.0:
+		_state = "walk"
+		_move_towards(_dialogue_enemy.global_position, 2.25, delta)
+		return
+	_state = "fight"
+	velocity = Vector3.ZERO
+	_face_towards(_dialogue_enemy.global_position, delta)
+	if _attack_cd <= 0.0:
+		_attack_cd = 1.1
+		_attack_landed = false
+	if _attack_landed or _attack_cd > 0.55: return
+	_attack_landed = true
+	var at := _dialogue_enemy.global_position + Vector3.UP * 1.1
+	var origin := global_position + Vector3.UP * 1.1
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(
+		PhysicsRayQueryParameters3D.create(origin, at, 1, [get_rid(), _dialogue_enemy.get_rid()]))
+	_dialogue_last_strike = {"at_ms": Time.get_ticks_msec(), "distance": distance, "los_clear": hit.is_empty()}
+	if not hit.is_empty(): return
+	var world := get_tree().current_scene
+	var combat: Node = world.get("preview_sword_prototype")
+	if combat == null or not combat.has_method("_apply_player_damage"): return
+	var vitals: RefCounted = world.get("hero_vitals")
+	_dialogue_last_strike["hp_before"] = float(vitals.get("hp")) if vitals != null else -1.0
+	combat.call("_apply_player_damage", 8.0, at, (at - origin).normalized(), "blunt", "chest")
+	_dialogue_last_strike["hp_after"] = float(vitals.get("hp")) if vitals != null else -1.0
 
 
 func is_worker() -> bool:
@@ -261,7 +337,20 @@ func _process(delta: float) -> void:
 	_timer += delta
 	_bob += delta
 	_attack_cd = maxf(0.0, _attack_cd - delta)
-	if not hired:
+	if is_instance_valid(_dialogue_enemy):
+		_dialogue_fight_step(delta)
+	elif dialogue_motion == "follow":
+		if global_position.distance_to(player.global_position) > 3.0:
+			_state = "follow"
+			_swing = 0.0
+			_move_towards(player.global_position, 2.25, delta)
+		else:
+			_state = "idle"
+			velocity = Vector3.ZERO
+	elif dialogue_motion == "hold":
+		_state = "idle"
+		velocity = Vector3.ZERO
+	elif not hired:
 		_wander(delta)
 	elif is_worker():
 		_worker_step(delta)
@@ -288,6 +377,7 @@ func _wander_target(angle: float, reach: float) -> void:
 ## Звери и враги бьют жителей. Смерть - падение, как у игрока.
 func take_hit(at: Vector3, damage: float, weapon: String = "beast", speed: float = 0.0) -> Dictionary:
 	if dead: return {"ok": false}
+	dialogue_motion = "none"
 	health = maxf(0.0, health - damage)
 	if health <= 0.0:
 		_die()
@@ -329,6 +419,8 @@ func _bleed(at: Vector3) -> void:
 func _die() -> void:
 	if dead: return
 	dead = true
+	dialogue_motion = "none"
+	_dialogue_enemy = null
 	# Сообщаем только о своём: нанятом в моём лагере жителе.
 	var was_hired := hired
 	hired = false
@@ -1004,6 +1096,9 @@ func _button_style(background: String, border: String) -> StyleBoxFlat:
 
 ## Человеческое состояние для панели лагеря.
 func status_text() -> String:
+	if is_instance_valid(_dialogue_enemy): return "злится и атакует"
+	if dialogue_motion == "follow": return "следует за собеседником"
+	if dialogue_motion == "hold": return "стоит на месте"
 	if not hired: return "не нанят"
 	if order == "follow" and is_instance_valid(player) and global_position.distance_to(player.global_position) > 3.0:
 		return "идёт за хозяином"

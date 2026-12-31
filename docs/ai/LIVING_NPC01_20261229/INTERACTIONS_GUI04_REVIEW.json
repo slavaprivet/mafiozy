@@ -1,0 +1,20 @@
+{
+  "scope": "Functional native graphical acceptance only, not blanket semantic acceptance/FPS/manual user acceptance. Additional latency/context experiment pending.",
+  "observation_seconds": 300.007933,
+  "child_seconds": 334.8566455,
+  "checks_passed": 44,
+  "checks_total": 44,
+  "genuine_replies": 7,
+  "stderr_bytes": 0,
+  "semantic_limits": [
+    "stop is repeated on subsequent insult/apology without a new movement request",
+    "some speech is awkward or contradicts recent fight",
+    "observed elapsed replies14.8–55.4seconds; dynamic system changes invalidate full prefix and external worlds contaminate resource comparison"
+  ],
+  "evidence": [
+    "interactions_gui04/OBSERVATION.json",
+    "interactions_gui04/INTERACTIONS.json",
+    "interactions_gui04/SOCIAL_EVENTS.json",
+    "interactions_gui04_run/SCHEDULER_RUN.json"
+  ]
+}

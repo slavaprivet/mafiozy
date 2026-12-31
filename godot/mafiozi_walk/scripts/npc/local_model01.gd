@@ -43,43 +43,48 @@ func busy() -> bool:
 	return _active != 0
 
 
-func start(messages: Array) -> Dictionary:
+func start(messages: Array, options: Dictionary = {}) -> Dictionary:
 	# A real player message always takes priority over optional prefix preparation.
 	var submitted := Time.get_ticks_msec()
 	if _preparing: cancel(_active)
 	_collect_preparation()
-	var result := _start(messages, false)
+	var result := _start(messages, false, options)
 	if result.get("ok", false): _started = submitted # Includes cancellation cleanup.
 	return result
 
 
-func prepare(messages: Array) -> Dictionary:
+func prepare(messages: Array, options: Dictionary = {}) -> Dictionary:
 	# At most one worker, including a briefly retiring cancelled preparation.
 	_collect_preparation()
 	if _preparation_thread != null: return {"ok": false, "error": "Предыдущая подготовка завершается."}
-	return _start(messages, true)
+	return _start(messages, true, options)
 
 
-func prepare_startup(messages: Array) -> Dictionary:
+func prepare_startup(messages: Array, options: Dictionary = {}) -> Dictionary:
 	if not _startup_preparation.is_empty() and not _startup_preparation.claimed:
 		return {"ok": false, "error": "Начальная подготовка уже запрошена."}
-	var result := prepare(messages)
+	var result := prepare(messages, options)
 	if result.get("ok", false):
-		_startup_preparation = {"fingerprint": JSON.stringify(messages).sha256_text(),
+		_startup_preparation = {"fingerprint": _fingerprint(messages, options),
 			"request_id": result.request_id, "started_ms": _started,
 			"claimed": false, "finished": false, "failure": "", "stats": {}}
 	return result
 
 
-func claim_startup_preparation(messages: Array) -> Dictionary:
+func claim_startup_preparation(messages: Array, options: Dictionary = {}) -> Dictionary:
 	_collect_preparation()
 	if _startup_preparation.is_empty() or _startup_preparation.claimed \
-		or _startup_preparation.fingerprint != JSON.stringify(messages).sha256_text(): return {}
+		or _startup_preparation.fingerprint != _fingerprint(messages, options): return {}
 	_startup_preparation.claimed = true
 	return _startup_preparation.duplicate(true)
 
 
-func _start(messages: Array, preparation: bool) -> Dictionary:
+func _fingerprint(messages: Array, options: Dictionary) -> String:
+	if options.is_empty(): return JSON.stringify(messages).sha256_text()
+	return JSON.stringify({"messages": messages, "options": options}).sha256_text()
+
+
+func _start(messages: Array, preparation: bool, options: Dictionary = {}) -> Dictionary:
 	if busy(): return {"ok": false, "error": "Модель занята. Повтори отправку чуть позже."}
 	if messages.is_empty() or messages.size() > 14:
 		return {"ok": false, "error": "Превышен размер контекста разговора."}
@@ -115,9 +120,10 @@ func _start(messages: Array, preparation: bool) -> Dictionary:
 	var payload := {"model": "npc-local", "messages": messages, "stream": not preparation,
 		"temperature": 0.35,
 		"chat_template_kwargs": {"enable_thinking": false}, "reasoning_effort": "none",
-		"max_tokens": 1 if preparation else 128, "cache_prompt": true}
+		"max_tokens": 1 if preparation else clampi(int(options.get("reply_tokens", 128)), 128, 192), "cache_prompt": true}
+	if options.get("response_format") is Dictionary: payload["response_format"] = options.response_format.duplicate(true)
 	if not preparation: payload["stream_options"] = {"include_usage": true}
-	_payload = JSON.stringify(payload)
+	_payload = JSON.stringify(payload) if options.is_empty() else JSON.stringify(payload, "", false)
 	if preparation:
 		_client = null
 		_preparation_worker = PreparationWorker.new()
