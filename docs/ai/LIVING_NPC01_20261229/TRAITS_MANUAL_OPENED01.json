@@ -1,0 +1,86 @@
+{
+  "evidence_directory": "D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\manual_20261231T161524905",
+  "setup": {
+    "actor_position": "(365.9836, 0.000614, 580.0178)",
+    "clearing_setup": false,
+    "duration_planned_seconds": 540.0,
+    "open_via_E": true,
+    "player_position": "(366.0, 0.000783, 582.1)",
+    "scene": "res://scenes/castle.tscn",
+    "setup_scope": "Existing actor/player spatial setup only; no AI disabled, no HP altered",
+    "state": {
+      "голоден": false,
+      "жив": true,
+      "занятие": "Лесоруб",
+      "занятие сейчас": "разговаривает с собеседником",
+      "здоровье": 100.0,
+      "имя": "Мирослав",
+      "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+      "нанят": false,
+      "перемещение сейчас": "стоит на месте",
+      "приказ": null,
+      "состояние": "не нанят"
+    }
+  },
+  "utc": "2026-12-31T16:16:30.4190824Z",
+  "code_commit": "33da0e1212d2b3d35fce4c47a46da305942a1f0e",
+  "scope": "Live user window, automatic messages disabled, bounded540seconds after setup. Process must be preserved; use fresh inventory on continuation.",
+  "health": {
+    "status": "ok"
+  },
+  "native_processes": [
+    {
+      "ProcessId": 8784,
+      "Name": "Godot_v4.7.2-stable_win64.exe",
+      "CreationDate": "2026-12-31T19:15:25.867978+03:00",
+      "CommandLine": "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe --path D:\\MafioziCombat31\\living_npc01_20261229\\godot\\mafiozi_walk --script D:\\MafioziCombat31\\living_npc01_20261229\\tools\\godot\\test_npc_traits_ui01.gd -- --npc-chat=1 --npc-qa-duration=540 --npc-qa-out=D:\\MafioziCombat31\\living_npc01_20261229\\docs\\ai\\LIVING_NPC01_20261229\\manual_20261231T161524905 --npc-qa-manual=1"
+    }
+  ],
+  "manual_mode": {
+    "residents": [
+      {
+        "position": "(365.9836, 0.000614, 580.0178)",
+        "profile": {
+          "description": "Спокойный, любознательный, осторожный. Ценит честность и свободу, любит лес.",
+          "id": "miroslav_01",
+          "legacy": true,
+          "name": "Мирослав",
+          "traits": [
+            "calm",
+            "curious",
+            "cautious"
+          ]
+        }
+      },
+      {
+        "position": "(373.929, 0.000802, 581.1442)",
+        "profile": {
+          "description": "Мягкий: говорит вежливо и тепло, даже при отказе. Немногословный: отвечает скупо, обычно одной короткой фразой. Упрямый: держится своего мнения, сопротивляется нажиму; веские доводы всё же могут его убедить.",
+          "id": "resident01:Villager_miner",
+          "legacy": false,
+          "name": "Гордей",
+          "traits": [
+            "gentle",
+            "terse",
+            "stubborn"
+          ]
+        }
+      },
+      {
+        "position": "(382.9355, 0.000837, 581.1494)",
+        "profile": {
+          "description": "Грубоватый: прямой, резкий тон без церемоний; не обязан оскорблять в каждой реплике. Разговорчивый: охотно поддерживает беседу, может пояснить мысль и задать встречный вопрос. Сговорчивый: охотно обсуждает предложения и ищет компромисс, но не соглашается на всё подряд.",
+          "id": "resident01:Villager_warrior",
+          "legacy": false,
+          "name": "Ратмир",
+          "traits": [
+            "blunt",
+            "talkative",
+            "amenable"
+          ]
+        }
+      }
+    ],
+    "scope": "Same existing three residents on actual ground; automatic messages disabled for user exploration. No HP/AI changes."
+  }
+}

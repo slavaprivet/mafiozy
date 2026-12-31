@@ -1,15 +1,15 @@
 {
-  "status": "stage1_in_progress_opening_movement_fix_verified",
+  "status": "stage1_user_requested_traits_verified_local",
   "goal_status": "active; full sandbox incomplete",
-  "updated_utc": "2026-12-31T15:14:58.223856+00:00",
+  "updated_utc": "2026-12-31T16:14:58.988042+00:00",
   "source": "D:\\MafioziCombat31\\living_npc01_20261229",
   "branch": "codex/living-npc-chat01-20261229",
   "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
-  "source_checkpoint": "9145acc9fad50686a163fdf9710622edac59ec6a",
-  "authoritative_handoff": "HANDOFF_20261231_OPENING.md",
-  "user_scope": "Stage1 only; full ten-stage goal preserved. User explicitly re-enabled ongoing DeepSeek help and requested a NEW chat with same full goal. DEEPSEEK_POLICY_20261231.md overrides older disabled statements. No later stages until stable gate/scope agreement.",
-  "active_model": "Fresh migration inventory: no native Godot/llama-server, health unavailable; runtime record historical. Start normal installed model before actual tests; see MIGRATION_RUNTIME_20261231.json.",
-  "graphical_jobs": "All terminal/collected. Baseline12051, fixed84441 and repeat75025 completed. Resource21188 completed/collected. Prior model supervisors61544/28899 terminal/collected. No active Godot seen at final inventory.",
+  "source_checkpoint": "33da0e1212d2b3d35fce4c47a46da305942a1f0e",
+  "authoritative_handoff": "TRAITS_DELIVERY01.md",
+  "user_scope": "Full goal ACTIVE. Stage1 chat personally tried by user: works great. Explicit added scope: simple random personalities and hover icons for existing NPC, no added psychology/action/economy systems. Natural refusal and ignorance are allowed.",
+  "active_model": "Normal real installed4B process verified for this iteration; fresh runtime inventory required. No restart needed for profile changes.",
+  "graphical_jobs": "All automated jobs terminal/collected. traits_gui01 PASS. Native graphical automation is not external manual acceptance. A separate -Traits manual launch may be active; use fresh inventory and latest TRAITS_MANUAL_OPENED01 receipt.",
   "verified": {
     "baseline": "cancel_context01:120.151146s,48PASS,7 replies,stderr0; exact movement-only prep/real system mismatch; first11411ms/full12881ms/cached0",
     "fixed": "cancel_context02:300.170796s,48PASS,7 replies,stderr0; first521ms/full2091ms/cached447 at same transition",
@@ -19,8 +19,8 @@
     "resources": "32 samples matched by exact child PID+creation: minfree3250252KiB, GPU3422/4096MiB; not fullFPS acceptance"
   },
   "change": "open() optional preparation uses existing stationary _opening_preparation_messages() rather than transient _messages_for greeting. submit/current_state/movement/history untouched.",
-  "limits": "No universal2s guarantee: long replies up to5.4s; real world changes may legitimately invalidate prefix. Semantic hallucinations/role-state errors persist. No durable memory, action execution, later stages or fullFPS acceptance.",
-  "next": "Stage1 semantic grounding. Inspect current real heldout/baseline failures and compare known versus unknown facts (hiring, current activity, personal coins/property). Form one new specific hypothesis before altering prompt; do not blindly repeat rejected9B/thinking/state-tail profiles. Use real model and graphical observations; no canned NPC replies, no semantic acceptance from HTTP PASS. Preserve improved latency and current game behavior.",
+  "limits": "World-session profile persistence only, no durable saves/network replication; random seed changes for a new application world. Small qualitative voice samples do not guarantee all outputs. No clean fullFPS/new latency acceptance with concurrent external Godot. See TRAITS_DELIVERY01.",
+  "next": "Preserve simple3traits/one shared model and user privacy clarification. Do not treat not revealing coins as a bug or restart mandatory-direct-answer tuning. User can explore actual3 residents with open_npc_chat01.ps1 -Traits. Character inclinations are not rigid scripts. Later roadmap scope still requires agreement before action execution, durable memory/economy/population growth.",
   "evidence": [
     "OPENING_CONTEXT_20261231_RU.md",
     "CANCEL_MATCHED_REVIEW02.json",
@@ -35,15 +35,35 @@
   "deepseek": {
     "enabled": true,
     "user_authorization": "Latest direct user request: balance topped up, use continuously for development assistance",
-    "client": "C:/Users/\u0421\u043b\u0430\u0432\u0430/.codex/deepseek/ask.ps1",
+    "client": "C:/Users/Слава/.codex/deepseek/ask.ps1",
     "model": "deepseek-flash",
     "policy": "DEEPSEEK_POLICY_20261231.md",
-    "first_resumed_consultation": "Session55062 terminal exit0/collected. Reply and usage saved, advice read but not implemented/tested; see DEEPSEEK_RESUME_REVIEW_20261231.json."
+    "first_resumed_consultation": "Session55062 terminal exit0/collected. Reply and usage saved, advice read but not implemented/tested; see DEEPSEEK_RESUME_REVIEW_20261231.json.",
+    "latest": "Regular consultations before/after traits work saved DEEPSEEK_TRAITS* with usage; checked against code and genuine local inference."
   },
   "migration": {
-    "state": "Prepared transfer to new main chat; full goal must be created there. Old goal usageLimited, not complete. Latest authority MIGRATION_20261231.md.",
+    "state": "Full objective created ACTIVE in new main thread, exact receipt NEW_CHAT_GOAL_RECEIPT_20261231.json; existing worktree attached.",
     "full_goal_file": "FULL_GOAL_TRANSFER_20261231.json",
     "old_goal_status": "usageLimited, not complete; new thread must create full goal per explicit user request",
     "handoff": "MIGRATION_20261231.md"
+  },
+  "previous_source_checkpoint": "9145acc9fad50686a163fdf9710622edac59ec6a",
+  "verified_traits": {
+    "code_commit": "33da0e1212d2b3d35fce4c47a46da305942a1f0e",
+    "utc": "2026-12-31T16:14:58.988042+00:00",
+    "selected_source_hashes_match_after_commit": {
+      "scripts/npc/conversation01.gd": true,
+      "scripts/npc/dialogue_theme01.gd": true,
+      "scripts/npc/personality01.gd": true,
+      "scripts/npc/trait_icon01.gd": true,
+      "scripts/npc/local_model01.gd": true,
+      "scripts/npc/portrait01.gd": true,
+      "scripts/weapons/sword_prototype.gd": true
+    },
+    "main_scope": "Only 1-line chat installation hunk committed. Foreign open_world/F6 hunks remain in working tree.",
+    "full_goal_status": "active, ten-stage sandbox incomplete",
+    "gui": "traits_gui01:300.646508s/42PASS/9 real replies/stderr0",
+    "contracts": "TRAITS_CONTRACT02:273PASS",
+    "voice_diagnostic": "TRAITS_VOICES01:6 genuine replies, qualitative only"
   }
 }
