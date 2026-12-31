@@ -1,0 +1,9 @@
+{
+  "scope": "420s monitor includes GUI and later headless diagnostic; GUI metrics below filtered to samples containing actual GUI PID13160, not whole monitor. No matched FPS acceptance.",
+  "total_samples": 42,
+  "gui_samples": 33,
+  "gui_free_ram_min_kib": 1583440,
+  "gui_gpu_peak_mib": 3545,
+  "gui_pid": 13160,
+  "model_pid": 22912
+}

@@ -1,0 +1,15 @@
+{
+  "first_run": {
+    "evidence": "STATE_TAIL_OBSERVED01.json",
+    "status": "FAIL",
+    "reason": "Server absent then loading;24 transport failures; not a semantic experiment"
+  },
+  "second_run": {
+    "evidence": "STATE_TAIL_OBSERVED02.json",
+    "status": "FAIL",
+    "reason": "Actual pinned model chat template rejects noninitial system role;24 HTTP500 responses; no genuine generated replies",
+    "server_error": "System message must be at the beginning.",
+    "source_snapshot": "STATE_TAIL_REJECTED_SYSTEM_LAYOUT01.txt"
+  },
+  "next": "Use a bounded JSON engine-state/visitor-text envelope in the last user message, explained by initial system. Diagnostic only; no game integration."
+}

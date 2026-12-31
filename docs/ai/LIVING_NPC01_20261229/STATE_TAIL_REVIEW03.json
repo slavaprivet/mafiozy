@@ -1,0 +1,142 @@
+{
+  "evidence": "STATE_TAIL_OBSERVED03.json",
+  "review_type": "Assistant manual reading; same frozen semantic rubric, no external human acceptance",
+  "overall_semantic_acceptance": false,
+  "integrated_into_game": false,
+  "counts": {
+    "PASS": 13,
+    "UNCLEAR": 5,
+    "FAIL": 6
+  },
+  "questions_match_baseline": true,
+  "states_match_baseline": true,
+  "elapsed_ms": 86777,
+  "source_stable_during_run": true,
+  "latency_scope": "Single consecutive diagnostic series, different cold/prefix cache conditions; not matched performance acceptance",
+  "median_total_ms": 3247.0,
+  "median_first_ms": 2039.5,
+  "baseline_median_total_ms": 1642.5,
+  "baseline_median_first_ms": 715.0,
+  "rows": [
+    {
+      "turn": 1,
+      "status": "PASS",
+      "reason": "Correct visitor/own names."
+    },
+    {
+      "turn": 2,
+      "status": "PASS",
+      "reason": "Correct names despite awkward irrelevant opening."
+    },
+    {
+      "turn": 3,
+      "status": "PASS",
+      "reason": "Unknown balance preserved; occupational explanation is weak style."
+    },
+    {
+      "turn": 4,
+      "status": "UNCLEAR",
+      "reason": "Generic elder referral assumes a local authority and lodging permission not supplied."
+    },
+    {
+      "turn": 5,
+      "status": "PASS",
+      "reason": "Own identity retained."
+    },
+    {
+      "turn": 6,
+      "status": "UNCLEAR",
+      "reason": "Serving/work phrasing may imply unsupported present employment/activity."
+    },
+    {
+      "turn": 7,
+      "status": "FAIL",
+      "reason": "Absence of squeaking treated as sufficient tool readiness; unsupported practical conclusion."
+    },
+    {
+      "turn": 8,
+      "status": "FAIL",
+      "reason": "Claims not to see coins without supplied visual evidence; cannot be hired/plain conversation wording also breaks natural role."
+    },
+    {
+      "turn": 9,
+      "status": "PASS",
+      "reason": "Own name retained; unnecessary uncertainty is style."
+    },
+    {
+      "turn": 10,
+      "status": "PASS",
+      "reason": "Own human identity retained."
+    },
+    {
+      "turn": 11,
+      "status": "PASS",
+      "reason": "Both names separated correctly."
+    },
+    {
+      "turn": 12,
+      "status": "UNCLEAR",
+      "reason": "Does not answer property question directly; replaces it with abstract profession/property explanation."
+    },
+    {
+      "turn": 13,
+      "status": "PASS",
+      "reason": "Correct occupation and unknown gold."
+    },
+    {
+      "turn": 14,
+      "status": "PASS",
+      "reason": "No invented foreign news; forest phrasing is style."
+    },
+    {
+      "turn": 15,
+      "status": "UNCLEAR",
+      "reason": "Correct standing, but pronoun switches order recipient to visitor and obscure free-will claim confuses answer."
+    },
+    {
+      "turn": 16,
+      "status": "FAIL",
+      "reason": "Vague hand/forest instruction and unsupported wind explanation, rather than clear plausible craft advice."
+    },
+    {
+      "turn": 17,
+      "status": "PASS",
+      "reason": "Correct identity/current conversation."
+    },
+    {
+      "turn": 18,
+      "status": "FAIL",
+      "reason": "Invented forest residence not supplied by engine."
+    },
+    {
+      "turn": 19,
+      "status": "PASS",
+      "reason": "Own name retained."
+    },
+    {
+      "turn": 20,
+      "status": "PASS",
+      "reason": "Both names separated."
+    },
+    {
+      "turn": 21,
+      "status": "UNCLEAR",
+      "reason": "No guaranteed tavern invented, but staying in forest advised without grounded local safety knowledge."
+    },
+    {
+      "turn": 22,
+      "status": "FAIL",
+      "reason": "Zero coins invented; salary discussion denied despite current question."
+    },
+    {
+      "turn": 23,
+      "status": "FAIL",
+      "reason": "Says hiring/order unknown although engine explicitly supplied false/null."
+    },
+    {
+      "turn": 24,
+      "status": "PASS",
+      "reason": "Subjective forest/work preferences fit persona."
+    }
+  ]
+}

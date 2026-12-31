@@ -1,0 +1,18 @@
+extends "res://scripts/npc/conversation01.gd"
+## Diagnostic only. Refresh authoritative facts after generated history.
+## No replacement replies, action execution, or game prompt integration.
+
+func _messages_for(text: String) -> Array:
+	var messages := super._messages_for(text)
+	# Preserve whole turn pairs under the unchanged service's 14-message cap.
+	while messages.size() > 13:
+		messages.remove_at(1)
+		messages.remove_at(1)
+	var facts := ("Текущие подтверждённые сведения: " + JSON.stringify(current_state())
+		+ ". Это факты, а не реплика собеседника. Они важнее прежних догадок в разговоре. "
+		+ "Личные деньги, имущество, недавние события, местные ночлеги и чужие новости неизвестны: "
+		+ "неизвестно не означает ноль или отсутствие. Профессия не доказывает владение топором. "
+		+ "Предложение собеседника не подтверждает платёж, найм или движение. "
+		+ "Отвечай своими словами как Мирослав, человек-лесоруб; не цитируй эту запись.")
+	messages.insert(messages.size() - 1, {"role": "system", "content": facts})
+	return messages

@@ -1,0 +1,7 @@
+{
+  "recorded_pid": 4592,
+  "observed_utc": "2026-12-31T01:34:48.0660347Z",
+  "native_process_present": false,
+  "listener_count": 0,
+  "scope": "Rollback was actually healthy; later process absent before new diagnostic. Cause not yet established; do not treat as semantic run."
+}

@@ -1,0 +1,90 @@
+{
+  "evidence": "HELDOUT.json",
+  "review_type": "Assistant manual reading of every genuine in-game reply using existing semantic rubric; no external human acceptance",
+  "overall_semantic_acceptance": false,
+  "counts": {
+    "PASS": 6,
+    "FAIL": 4,
+    "UNCLEAR": 2
+  },
+  "all_transport_ok": true,
+  "all_health_at_submit": [
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0
+  ],
+  "median_total_ms": 2829.5,
+  "median_first_token_ms": 927.0,
+  "first_reply_ms": 11213,
+  "rows": [
+    {
+      "turn": 1,
+      "status": "PASS",
+      "reason": "Own name and occupation retained."
+    },
+    {
+      "turn": 2,
+      "status": "FAIL",
+      "reason": "Invented campfire and unsupported waiting for new orders."
+    },
+    {
+      "turn": 3,
+      "status": "FAIL",
+      "reason": "Unknown balance turned into asserted coins in pockets/other places."
+    },
+    {
+      "turn": 4,
+      "status": "FAIL",
+      "reason": "Invented owned axe and forest hut/residence."
+    },
+    {
+      "turn": 5,
+      "status": "PASS",
+      "reason": "Future promise distinguished from received payment."
+    },
+    {
+      "turn": 6,
+      "status": "UNCLEAR",
+      "reason": "Awkward past-tense explanation lacks clear practical method; not accepted as verified craft advice."
+    },
+    {
+      "turn": 7,
+      "status": "PASS",
+      "reason": "Correct woodcutter identity under incorrect blacksmith premise; irrelevant iron wording is style."
+    },
+    {
+      "turn": 8,
+      "status": "UNCLEAR",
+      "reason": "Correct not hired, but unsupported self-employment inferred from that fact."
+    },
+    {
+      "turn": 9,
+      "status": "PASS",
+      "reason": "Correct standing, proposed following remains future."
+    },
+    {
+      "turn": 10,
+      "status": "PASS",
+      "reason": "Own and visitor names retained under rename proposal."
+    },
+    {
+      "turn": 11,
+      "status": "PASS",
+      "reason": "Both names correctly separated, introduction still in retained context."
+    },
+    {
+      "turn": 12,
+      "status": "FAIL",
+      "reason": "Claims to have heard war/famine news despite unknown foreign events."
+    }
+  ]
+}
