@@ -1,0 +1,45 @@
+{
+  "rows": [
+    {
+      "hovered": false,
+      "native_tooltip_labels": [],
+      "physical_mouse": false,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "tag": "polling_native"
+    },
+    {
+      "hovered": false,
+      "native_tooltip_labels": [],
+      "physical_mouse": true,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "tag": "polling_physical"
+    },
+    {
+      "hovered": true,
+      "native_tooltip_labels": [
+        {
+          "path": "/root/@Window@2/@PanelContainer@3/@HBoxContainer@4/@Control@7/@PopupPanel@12/@PanelContainer@11/@Label@9",
+          "text": "Отношение к тебе: Дружелюбен\nРад общению и больше вам доверяет."
+        }
+      ],
+      "physical_mouse": false,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "tag": "static_native"
+    },
+    {
+      "hovered": false,
+      "native_tooltip_labels": [],
+      "physical_mouse": true,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "tag": "static_physical"
+    },
+    {
+      "hovered": true,
+      "native_tooltip_labels": [],
+      "physical_mouse": true,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "tag": "parchment_physical"
+    }
+  ],
+  "scope": "Production UI controls only. Native pushed events compared with actual OS mouse warp; no model/gameplay assertions."
+}

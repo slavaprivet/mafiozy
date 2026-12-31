@@ -1,0 +1,15 @@
+{
+  "mode": "graphical",
+  "performance_accepted": false,
+  "command": [
+    "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+    "--path",
+    "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+    "--script",
+    "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_mood_hover01.gd",
+    "--",
+    "--hover-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/mood_hover02"
+  ],
+  "passed": false,
+  "error": "Bounded queue wait expired: {\"eligible_snapshot\": false, \"reasons\": [{\"code\": \"unregistered_engine\", \"pid\": 2180, \"creation_filetime\": \"134432258456887407\", \"title\": \"\"}, {\"code\": \"unregistered_engine\", \"pid\": 20652, \"creation_filetime\": \"134432258457218896\", \"title\": \"\\u0420\\u044b\\u0446\\u0430\\u0440\\u0441\\u043a\\u043e\\u0435 \\u043a\\u043e\\u0440\\u043e\\u043b\\u0435\\u0432\\u0441\\u0442\\u0432\\u043e \\u00b7 \\u043e\\u0442\\u043a\\u0440\\u044b\\u0442\\u044b\\u0439 \\u043c\\u0438\\u0440 (DEBUG)\"}], \"scope\": \"Snapshot only; Lease rechecks inventory and legacy launch mutex before admission\"}"
+}

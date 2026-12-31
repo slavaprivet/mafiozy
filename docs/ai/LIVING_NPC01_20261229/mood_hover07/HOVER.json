@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "rows": [
+    {
+      "hovered": false,
+      "native_tooltip_labels": [],
+      "physical_mouse": false,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "root_size": "(850, 420)",
+      "tag": "polling_native",
+      "viewport_size": "(850.0, 420.0)"
+    },
+    {
+      "hovered": true,
+      "native_tooltip_labels": [
+        {
+          "path": "/root/@Window@2/@PanelContainer@3/@HBoxContainer@4/@Control@7/@PopupPanel@12/@PanelContainer@11/@Label@9",
+          "text": "Отношение к тебе: Дружелюбен\nРад общению и больше вам доверяет."
+        }
+      ],
+      "physical_mouse": true,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "root_size": "(850, 420)",
+      "tag": "polling_physical",
+      "viewport_size": "(850.0, 420.0)"
+    },
+    {
+      "hovered": true,
+      "native_tooltip_labels": [
+        {
+          "path": "/root/@Window@2/@PanelContainer@3/@HBoxContainer@4/@Control@7/@PopupPanel@16/@PanelContainer@15/@Label@13",
+          "text": "Отношение к тебе: Дружелюбен\nРад общению и больше вам доверяет."
+        }
+      ],
+      "physical_mouse": false,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "root_size": "(850, 420)",
+      "tag": "static_native",
+      "viewport_size": "(850.0, 420.0)"
+    },
+    {
+      "hovered": true,
+      "native_tooltip_labels": [
+        {
+          "path": "/root/@Window@2/@PanelContainer@3/@HBoxContainer@4/@Control@7/@PopupPanel@20/@PanelContainer@19/@Label@17",
+          "text": "Отношение к тебе: Дружелюбен\nРад общению и больше вам доверяет."
+        }
+      ],
+      "physical_mouse": true,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "root_size": "(850, 420)",
+      "tag": "static_physical",
+      "viewport_size": "(850.0, 420.0)"
+    },
+    {
+      "hovered": true,
+      "native_tooltip_labels": [
+        {
+          "path": "/root/@Window@2/@PanelContainer@3/@HBoxContainer@4/@Control@7/@PopupPanel@24/@PanelContainer@23/@Label@21",
+          "text": "Отношение к тебе: Дружелюбен\nРад общению и больше вам доверяет."
+        }
+      ],
+      "physical_mouse": true,
+      "rect": "[P: (150.0, 128.0), S: (34.0, 34.0)]",
+      "root_size": "(850, 420)",
+      "tag": "parchment_physical",
+      "viewport_size": "(850.0, 420.0)"
+    }
+  ],
+  "scope": "Production UI controls only. Physical hover must reveal a rendered tooltip in both themes and with polling. Native-only events before physical mouse entry are diagnostic, not acceptance. No model/gameplay assertions."
+}
