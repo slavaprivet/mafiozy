@@ -1,0 +1,94 @@
+{
+  "mode": "headless",
+  "performance_accepted": false,
+  "command": [
+    "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+    "--headless",
+    "--path",
+    "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+    "--script",
+    "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_dynamic_context01.gd",
+    "--",
+    "--dynamic-profile=single_current_snapshot",
+    "--dynamic-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/DYNAMIC_CONTEXT02.json"
+  ],
+  "passed": true,
+  "lease": {
+    "id": "3660facca7b443479ddc9b559c9d3c09",
+    "owner": {
+      "pid": 17212,
+      "creation_filetime": "134432237090147048"
+    },
+    "mode": "headless",
+    "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk",
+    "access": "read",
+    "children": [
+      {
+        "pid": 17036,
+        "creation_filetime": "134432238140702244",
+        "command_line": "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe --headless --path D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk --script D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_dynamic_context01.gd -- --dynamic-profile=single_current_snapshot --dynamic-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/DYNAMIC_CONTEXT02.json",
+        "command": [
+          "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+          "--headless",
+          "--path",
+          "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+          "--script",
+          "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_dynamic_context01.gd",
+          "--",
+          "--dynamic-profile=single_current_snapshot",
+          "--dynamic-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/DYNAMIC_CONTEXT02.json"
+        ],
+        "executable": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+        "executable_path": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+        "mode": "headless",
+        "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk",
+        "affinity_mask": 3,
+        "logical_cpu_limit": 2
+      }
+    ],
+    "deadline": 24911.3710972,
+    "queued_at": 24791.3710972,
+    "ticket": 6430,
+    "inventory_before": [
+      {
+        "pid": 12908,
+        "parent_pid": 9376,
+        "creation_filetime": "134432231632845562",
+        "name": "Godot_v4.7.2-stable_win64.exe",
+        "command_line": "\"C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe\" --path D:\\MafioziCombat31\\living_npc01_20261229\\godot\\mafiozi_walk res://scenes/castle.tscn -- --open-world-fly=1 ",
+        "executable": "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe",
+        "title": "Рыцарское королевство · открытый мир · дороги, корабль, пещера (DEBUG)"
+      }
+    ],
+    "editor_identities": [],
+    "queue_wait_seconds": 104.46694659999775
+  },
+  "child": {
+    "pid": 17036,
+    "creation_filetime": "134432238140702244",
+    "command_line": "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe --headless --path D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk --script D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_dynamic_context01.gd -- --dynamic-profile=single_current_snapshot --dynamic-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/DYNAMIC_CONTEXT02.json",
+    "command": [
+      "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+      "--headless",
+      "--path",
+      "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+      "--script",
+      "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_dynamic_context01.gd",
+      "--",
+      "--dynamic-profile=single_current_snapshot",
+      "--dynamic-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/DYNAMIC_CONTEXT02.json"
+    ],
+    "executable": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+    "executable_path": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+    "mode": "headless",
+    "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk",
+    "affinity_mask": 3,
+    "logical_cpu_limit": 2
+  },
+  "exit_code": 0,
+  "elapsed_seconds": 174.68531860000076,
+  "errors": [],
+  "stderr_bytes": 0,
+  "perf_environment_clean": false,
+  "scope": "Child execution only; owner fixture assertions/source pins and performance comparison remain required"
+}

@@ -1,0 +1,174 @@
+{
+  "checks": [
+    {
+      "case": "production_matches_real_tested_wire_0",
+      "passed": true
+    },
+    {
+      "case": "production_matches_real_tested_wire_1",
+      "passed": true
+    },
+    {
+      "case": "production_matches_real_tested_wire_2",
+      "passed": true
+    },
+    {
+      "case": "production_matches_real_tested_wire_3",
+      "passed": true
+    },
+    {
+      "case": "production_matches_real_tested_wire_4",
+      "passed": true
+    },
+    {
+      "case": "system_stable_when_actual_state_changes",
+      "passed": true
+    },
+    {
+      "case": "current_snapshot_not_stale",
+      "passed": true
+    },
+    {
+      "case": "sole_initial_system",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"talkative\", \"stubborn\"]_1103",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"talkative\", \"stubborn\"]_34",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"talkative\", \"stubborn\"]_92",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"talkative\", \"stubborn\"]_10",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"talkative\", \"amenable\"]_1103",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"talkative\", \"amenable\"]_34",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"talkative\", \"amenable\"]_92",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"talkative\", \"amenable\"]_10",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"terse\", \"stubborn\"]_1103",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"terse\", \"stubborn\"]_34",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"terse\", \"stubborn\"]_92",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"terse\", \"stubborn\"]_10",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"terse\", \"amenable\"]_1103",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"terse\", \"amenable\"]_34",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"terse\", \"amenable\"]_92",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"terse\", \"amenable\"]_10",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"terse\", \"stubborn\"]_1103",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"terse\", \"stubborn\"]_34",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"terse\", \"stubborn\"]_92",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"terse\", \"stubborn\"]_10",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"talkative\", \"amenable\"]_1103",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"talkative\", \"amenable\"]_34",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"talkative\", \"amenable\"]_92",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"blunt\", \"talkative\", \"amenable\"]_10",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"terse\", \"amenable\"]_1103",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"terse\", \"amenable\"]_34",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"terse\", \"amenable\"]_92",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"terse\", \"amenable\"]_10",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"talkative\", \"stubborn\"]_1103",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"talkative\", \"stubborn\"]_34",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"talkative\", \"stubborn\"]_92",
+      "passed": true
+    },
+    {
+      "case": "escaped_input_fits_[\"gentle\", \"talkative\", \"stubborn\"]_10",
+      "passed": true
+    },
+    {
+      "case": "all_eight_profiles_exercised",
+      "passed": true
+    },
+    {
+      "case": "graphical_regression_compiles",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "scope": "Recorded wire equality and bounded serialization contracts; no model/gameplay acceptance."
+}

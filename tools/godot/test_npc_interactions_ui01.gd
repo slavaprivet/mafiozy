@@ -81,6 +81,9 @@ func screenshot(label: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(output.path_join(label + ".png"))
 
+func verify_attack_obstacle(_player: Node3D, _actor: CharacterBody3D) -> void:
+	pass
+
 func exercise_dialogue(player: Node3D) -> void:
 	conversation.close()
 	conversation = scene.preview_villagers60[2].get_node("NpcConversation01")
@@ -117,6 +120,9 @@ func exercise_dialogue(player: Node3D) -> void:
 	if not await send_turn("Остановись. Не иди за мной, останься здесь."): return
 	check_case("model_accepted_stop", actor.dialogue_motion == "hold")
 	if actor.dialogue_motion != "hold": return
+	var repeated_stop: Dictionary = actor.apply_dialogue_movement("stop", player)
+	check_case("repeated_stop_is_an_engine_noop", repeated_stop.get("ok", false) and not repeated_stop.get("changed", true)
+		and actor.dialogue_motion == "hold" and not actor.hired)
 	key_to_window(KEY_ESCAPE)
 	await process_frame
 	actor_at = actor.global_position
@@ -143,6 +149,7 @@ func exercise_dialogue(player: Node3D) -> void:
 	check_case("real_animated_attack_damages_player", hp_after < hp_before and actor._dialogue_last_strike.get("los_clear", false),
 		{"hp_before": hp_before, "hp_after": hp_after, "strike": actor._dialogue_last_strike.duplicate(true), "state": actor._state})
 	await screenshot("quarrel_attack")
+	await verify_attack_obstacle(player, actor)
 	await walk("preview_move_back", 12.0)
 	check_case("chase_is_bounded", not is_instance_valid(actor._dialogue_enemy))
 	if not await approach(player, actor, 30.0): check_case("approach_refusing_resident", false); return

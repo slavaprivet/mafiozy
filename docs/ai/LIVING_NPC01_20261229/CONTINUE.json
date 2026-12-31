@@ -1,7 +1,7 @@
 {
   "status": "stage1_user_requested_traits_verified_local",
   "goal_status": "active; full sandbox incomplete",
-  "updated_utc": "2026-12-31T16:14:58.988042+00:00",
+  "updated_utc": "2026-12-31T21:28:36.022260+00:00",
   "source": "D:\\MafioziCombat31\\living_npc01_20261229",
   "branch": "codex/living-npc-chat01-20261229",
   "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
@@ -9,7 +9,7 @@
   "authoritative_handoff": "TRAITS_DELIVERY01.md",
   "user_scope": "Full goal ACTIVE. Stage1 chat personally tried by user: works great. Explicit added scope: simple random personalities and hover icons for existing NPC, no added psychology/action/economy systems. Natural refusal and ignorance are allowed.",
   "active_model": "Normal real installed4B process verified for this iteration; fresh runtime inventory required. No restart needed for profile changes.",
-  "graphical_jobs": "All automated jobs terminal/collected. traits_gui01 PASS. Native graphical automation is not external manual acceptance. A separate -Traits manual launch may be active; use fresh inventory and latest TRAITS_MANUAL_OPENED01 receipt.",
+  "graphical_jobs": "GUI05 and06 terminal PASS, each66checks/11genuine replies/stderr0;322.493389+327.798539s observation;21selected sources identical and stable. Mood hover01 script typo failed,02 queue expired without engine,03 currently queued; inspect fresh scheduler and receipt before any rerun. Do not stop foreign windows/jobs.",
   "verified": {
     "baseline": "cancel_context01:120.151146s,48PASS,7 replies,stderr0; exact movement-only prep/real system mismatch; first11411ms/full12881ms/cached0",
     "fixed": "cancel_context02:300.170796s,48PASS,7 replies,stderr0; first521ms/full2091ms/cached447 at same transition",
@@ -20,7 +20,7 @@
   },
   "change": "open() optional preparation uses existing stationary _opening_preparation_messages() rather than transient _messages_for greeting. submit/current_state/movement/history untouched.",
   "limits": "World-session profile persistence only, no durable saves/network replication; random seed changes for a new application world. Small qualitative voice samples do not guarantee all outputs. No clean fullFPS/new latency acceptance with concurrent external Godot. See TRAITS_DELIVERY01.",
-  "next": "Preserve simple3traits/one shared model and user privacy clarification. Do not treat not revealing coins as a bug or restart mandatory-direct-answer tuning. User can explore actual3 residents with open_npc_chat01.ps1 -Traits. Character inclinations are not rigid scripts. Later roadmap scope still requires agreement before action execution, durable memory/economy/population growth.",
+  "next": "Finish actual rendered mood-tooltip verification (mood_hover03_run), correct only a confirmed UI/QA issue, update final receipt/guide and commit. Core interactions verified. No global semantic/FPS, durable saves or multiplayer acceptance.",
   "evidence": [
     "OPENING_CONTEXT_20261231_RU.md",
     "CANCEL_MATCHED_REVIEW02.json",
@@ -65,5 +65,13 @@
     "gui": "traits_gui01:300.646508s/42PASS/9 real replies/stderr0",
     "contracts": "TRAITS_CONTRACT02:273PASS",
     "voice_diagnostic": "TRAITS_VOICES01:6 genuine replies, qualitative only"
-  }
+  },
+  "authorized_interactions_scope": "User explicitly approved follow/stop, then mood toward player, friendship/quarrels, actual fight, refusal2–10game hours and mood icon. No additional permission needed for this scope; later population/memory/economy stages still require consent.",
+  "read_first_current": [
+    "INTERACTIONS_DELIVERY01.md",
+    "INTERACTIONS_FINAL_RECEIPT01.json",
+    "DYNAMIC_CONTEXT_REVIEW01.json",
+    "DEEPSEEK_INTERACTIONS_QA01_REVIEW.md"
+  ],
+  "model_runtime_receipt": "INTERACTIONS_RUNTIME_20270101.json; process/health/props observation only, fresh inventory required for current life; no server restart for observation timeouts."
 }

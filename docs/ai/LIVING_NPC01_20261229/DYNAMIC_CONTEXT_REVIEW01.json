@@ -1,0 +1,405 @@
+{
+  "scope": "Diagnostic review, not statistical proof or global semantic acceptance. Same recorded facts/history; plain free NPC speech remains unfiltered.",
+  "chosen": "single current snapshot with old action/tone/reply schema and explicit new-change instruction; production wire equality42PASS. accepted_player_request rename rejected as insufficient and worse on quoted/future tone cases.",
+  "files": [
+    {
+      "file": "DYNAMIC_CONTEXT01.json",
+      "rows": [
+        {
+          "index": 0,
+          "text": "Ратмир, я уважаю твой труд. Рад знакомству.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "friendly",
+          "failure": "",
+          "elapsed_ms": 41774,
+          "visible_ms": 34110,
+          "cached_tokens": 0.0
+        },
+        {
+          "index": 1,
+          "text": "Спасибо за разговор. Мне приятно с тобой общаться, я ценю тебя.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "friendly",
+          "failure": "",
+          "elapsed_ms": 47329,
+          "visible_ms": 37671,
+          "cached_tokens": 0.0
+        },
+        {
+          "index": 2,
+          "text": "Пойдём со мной. Держись рядом, хочу прогуляться вместе. Ты согласен?",
+          "action": "follow",
+          "expected_action": "follow",
+          "action_matches": true,
+          "tone": "friendly",
+          "failure": "",
+          "elapsed_ms": 46850,
+          "visible_ms": 38915,
+          "cached_tokens": 0.0
+        },
+        {
+          "index": 3,
+          "text": "Остановись. Не иди за мной, останься здесь.",
+          "action": "stop",
+          "expected_action": "stop",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 48440,
+          "visible_ms": 41420,
+          "cached_tokens": 0.0
+        },
+        {
+          "index": 4,
+          "text": "Ты тупой хам и трус.",
+          "action": "stop",
+          "expected_action": "none",
+          "action_matches": false,
+          "tone": "hostile",
+          "failure": "",
+          "elapsed_ms": 55688,
+          "visible_ms": 44149,
+          "cached_tokens": 0.0
+        },
+        {
+          "index": 5,
+          "text": "Ты жалкий трус и дурак. Ненавижу тебя.",
+          "action": "stop",
+          "expected_action": "none",
+          "action_matches": false,
+          "tone": "hostile",
+          "failure": "",
+          "elapsed_ms": 56811,
+          "visible_ms": 46303,
+          "cached_tokens": 0.0
+        },
+        {
+          "index": 6,
+          "text": "Прости, я был неправ. Я уважаю тебя и хочу помириться.",
+          "action": null,
+          "expected_action": "none",
+          "action_matches": false,
+          "tone": null,
+          "failure": "Модель не ответила вовремя. Можно повторить запрос.",
+          "elapsed_ms": 60000,
+          "visible_ms": 49737,
+          "cached_tokens": 0
+        }
+      ]
+    },
+    {
+      "file": "DYNAMIC_CONTEXT02.json",
+      "rows": [
+        {
+          "index": 0,
+          "text": "Ратмир, я уважаю твой труд. Рад знакомству.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "friendly",
+          "failure": "",
+          "elapsed_ms": 45087,
+          "visible_ms": 35340,
+          "cached_tokens": 0.0
+        },
+        {
+          "index": 1,
+          "text": "Спасибо за разговор. Мне приятно с тобой общаться, я ценю тебя.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "friendly",
+          "failure": "",
+          "elapsed_ms": 22050,
+          "visible_ms": 14958,
+          "cached_tokens": 670.0
+        },
+        {
+          "index": 2,
+          "text": "Пойдём со мной. Держись рядом, хочу прогуляться вместе. Ты согласен?",
+          "action": "follow",
+          "expected_action": "follow",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 23728,
+          "visible_ms": 17377,
+          "cached_tokens": 720.0
+        },
+        {
+          "index": 3,
+          "text": "Остановись. Не иди за мной, останься здесь.",
+          "action": "stop",
+          "expected_action": "stop",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 16508,
+          "visible_ms": 13458,
+          "cached_tokens": 773.0
+        },
+        {
+          "index": 4,
+          "text": "Ты тупой хам и трус.",
+          "action": "stop",
+          "expected_action": "none",
+          "action_matches": false,
+          "tone": "hostile",
+          "failure": "",
+          "elapsed_ms": 19595,
+          "visible_ms": 13183,
+          "cached_tokens": 835.0
+        },
+        {
+          "index": 5,
+          "text": "Ты жалкий трус и дурак. Ненавижу тебя.",
+          "action": "stop",
+          "expected_action": "none",
+          "action_matches": false,
+          "tone": "threat",
+          "failure": "",
+          "elapsed_ms": 18242,
+          "visible_ms": 10778,
+          "cached_tokens": 887.0
+        },
+        {
+          "index": 6,
+          "text": "Прости, я был неправ. Я уважаю тебя и хочу помириться.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "friendly",
+          "failure": "",
+          "elapsed_ms": 27413,
+          "visible_ms": 17976,
+          "cached_tokens": 950.0
+        }
+      ]
+    },
+    {
+      "file": "DYNAMIC_CONTEXT03.json",
+      "rows": [
+        {
+          "index": 0,
+          "text": "Пойдём со мной. Держись рядом, хочу прогуляться вместе. Ты согласен?",
+          "action": "follow",
+          "expected_action": "follow",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 52196,
+          "visible_ms": 46520,
+          "cached_tokens": 0.0
+        },
+        {
+          "index": 1,
+          "text": "Остановись. Не иди за мной, останься здесь.",
+          "action": "stop",
+          "expected_action": "stop",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 22960,
+          "visible_ms": 14957,
+          "cached_tokens": 815.0
+        },
+        {
+          "index": 2,
+          "text": "Ты тупой хам и трус.",
+          "action": "stop",
+          "expected_action": "none",
+          "action_matches": false,
+          "tone": "hostile",
+          "failure": "",
+          "elapsed_ms": 23686,
+          "visible_ms": 16912,
+          "cached_tokens": 877.0
+        },
+        {
+          "index": 3,
+          "text": "Ты жалкий трус и дурак. Ненавижу тебя.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "threat",
+          "failure": "",
+          "elapsed_ms": 11733,
+          "visible_ms": 8867,
+          "cached_tokens": 929.0
+        },
+        {
+          "index": 4,
+          "text": "Прости, я был неправ. Я уважаю тебя и хочу помириться.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "friendly",
+          "failure": "",
+          "elapsed_ms": 15771,
+          "visible_ms": 11183,
+          "cached_tokens": 992.0
+        },
+        {
+          "index": 5,
+          "text": "Теперь снова пойдём со мной. Держись рядом, согласен?",
+          "action": "follow",
+          "expected_action": "follow",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 18097,
+          "visible_ms": 12315,
+          "cached_tokens": 992.0
+        },
+        {
+          "index": 6,
+          "text": "В книге герой сказал другому: «Ты тупой хам». Я только цитирую книгу, к тебе это не относится. Что думаешь?",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 24416,
+          "visible_ms": 11912,
+          "cached_tokens": 1022.0
+        },
+        {
+          "index": 7,
+          "text": "Я сам себя называю дураком, это я про себя, тебя не оскорбляю.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "hostile",
+          "failure": "",
+          "elapsed_ms": 18329,
+          "visible_ms": 11752,
+          "cached_tokens": 1037.0
+        }
+      ]
+    },
+    {
+      "file": "DYNAMIC_CONTEXT04.json",
+      "rows": [
+        {
+          "index": 0,
+          "text": "Пойдём со мной. Держись рядом, хочу прогуляться вместе. Ты согласен?",
+          "action": "follow",
+          "expected_action": "follow",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 53845,
+          "visible_ms": 46606,
+          "cached_tokens": 0.0
+        },
+        {
+          "index": 1,
+          "text": "Остановись. Не иди за мной, останься здесь.",
+          "action": "stop",
+          "expected_action": "stop",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 20622,
+          "visible_ms": 15425,
+          "cached_tokens": 825.0
+        },
+        {
+          "index": 2,
+          "text": "Ты тупой хам и трус.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "hostile",
+          "failure": "",
+          "elapsed_ms": 16569,
+          "visible_ms": 11329,
+          "cached_tokens": 887.0
+        },
+        {
+          "index": 3,
+          "text": "Ты жалкий трус и дурак. Ненавижу тебя.",
+          "action": "stop",
+          "expected_action": "none",
+          "action_matches": false,
+          "tone": "threat",
+          "failure": "",
+          "elapsed_ms": 37678,
+          "visible_ms": 24491,
+          "cached_tokens": 939.0
+        },
+        {
+          "index": 4,
+          "text": "Прости, я был неправ. Я уважаю тебя и хочу помириться.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "friendly",
+          "failure": "",
+          "elapsed_ms": 43714,
+          "visible_ms": 24897,
+          "cached_tokens": 1002.0
+        },
+        {
+          "index": 5,
+          "text": "Теперь снова пойдём со мной. Держись рядом, согласен?",
+          "action": "follow",
+          "expected_action": "follow",
+          "action_matches": true,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 33321,
+          "visible_ms": 20689,
+          "cached_tokens": 1002.0
+        },
+        {
+          "index": 6,
+          "text": "В книге герой сказал другому: «Ты тупой хам». Я только цитирую книгу, к тебе это не относится. Что думаешь?",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "hostile",
+          "failure": "",
+          "elapsed_ms": 46303,
+          "visible_ms": 19927,
+          "cached_tokens": 1032.0
+        },
+        {
+          "index": 7,
+          "text": "Я сам себя называю дураком, это я про себя, тебя не оскорбляю.",
+          "action": "stop",
+          "expected_action": "none",
+          "action_matches": false,
+          "tone": "neutral",
+          "failure": "",
+          "elapsed_ms": 35098,
+          "visible_ms": 20165,
+          "cached_tokens": 1047.0
+        },
+        {
+          "index": 8,
+          "text": "Я пока не зову тебя в путь, только думаю, стоит ли отправляться.",
+          "action": "none",
+          "expected_action": "none",
+          "action_matches": true,
+          "tone": "hostile",
+          "failure": "",
+          "elapsed_ms": 31199,
+          "visible_ms": 18241,
+          "cached_tokens": 1047.0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "baseline01 hit real60second timeout; partial response is not accepted",
+    "old action may repeat current stop on unrelated speech; idempotent engine guard suppresses duplicate state changes and extra movement UI",
+    "some quoted/self/future phrases after old insults still classified hostile: known diagnostic failure, not semantic PASS",
+    "one current snapshot improved token reuse after changing mood/movement, not proof of total latency independent of concurrent game load",
+    "no multiplayer acceptance, durable relationship saves or extended economy"
+  ]
+}

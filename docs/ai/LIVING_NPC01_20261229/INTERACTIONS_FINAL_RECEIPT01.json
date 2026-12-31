@@ -1,0 +1,39 @@
+{
+  "scope": "Authorized local NPC interactions only. Real graphical Godot, native InputEvents and genuine local4B; no external manual acceptance, global semantic/FPS, durable saves or multiplayer acceptance.",
+  "recorded_utc": "2026-12-31T21:21:56.880022+00:00",
+  "runs": [
+    {
+      "tag": "05",
+      "observation_seconds": 322.493389,
+      "child_seconds": 376.54784420000215,
+      "functional_pass": 66,
+      "functional_total": 66,
+      "genuine_completed_replies": 11,
+      "stderr_bytes": 0,
+      "source_count": 21,
+      "scheduler_passed": true,
+      "evidence": "interactions_gui05/OBSERVATION.json"
+    },
+    {
+      "tag": "06",
+      "observation_seconds": 327.798539,
+      "child_seconds": 513.5201727999993,
+      "functional_pass": 66,
+      "functional_total": 66,
+      "genuine_completed_replies": 11,
+      "stderr_bytes": 0,
+      "source_count": 21,
+      "scheduler_passed": true,
+      "evidence": "interactions_gui06/OBSERVATION.json"
+    }
+  ],
+  "selected_source_differences_between_runs": [],
+  "contracts": {
+    "current_context": 42,
+    "legacy_personality": 273,
+    "parser_and_clock": 208
+  },
+  "movement_noop_protection": true,
+  "tooltip_visual_pending": true,
+  "known_model_limits": "History after old insults may still bias tone or duplicate current stop. No global semantic PASS. Movement idempotence does not correct a false hostile social evaluation."
+}

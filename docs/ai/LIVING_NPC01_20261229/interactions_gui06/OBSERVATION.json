@@ -1,0 +1,2496 @@
+{
+  "checks": [
+    {
+      "case": "existing_ground_0",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "existing_ground_1",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "existing_ground_2",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "interaction_existing_ground",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "interaction_existing_ground",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "interaction_existing_ground",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "unhired_has_no_active_order_in_context",
+      "passed": true
+    },
+    {
+      "case": "actual_visual_portrait",
+      "diagnostics": {
+        "copied_scripts": 0,
+        "source_visual_instance": 841679411621,
+        "update_mode": 1,
+        "visual_meshes": 28
+      },
+      "passed": true
+    },
+    {
+      "case": "interaction_open_through_E",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "rough_profile_from_seed",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Ратмир, я уважаю твой труд. Рад знакомству.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Благодарю, приятель. Значит, не нужно идти за тобой. Остались здесь.",
+        "status": "Ответ за 49.6 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Спасибо за разговор. Мне приятно с тобой общаться, я ценю тебя.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Долго ждал такого слова. Значит, можно спокойно попить чаю.",
+        "status": "Ответ за 19.6 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "actual_friendly_dialogue_changes_mood",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Пойдём со мной. Держись рядом, хочу прогуляться вместе. Ты согласен?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Слава богу, рад идти. Пойдемте, но не в лес, а по дороге.",
+        "status": "Ответ за 22.2 с · локальная модель · Закрой беседу: пойдёт за тобой"
+      },
+      "passed": true
+    },
+    {
+      "case": "model_accepted_voluntary_follow",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "follow_not_a_free_hire",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "talking_pauses_actual_follow",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "player_walked_natively",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "NPC_really_followed",
+      "detail": {
+        "actor_displacement": 7.1259765625,
+        "distance_to_player": 2.9722900390625
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Остановись. Не иди за мной, останься здесь.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Стоп. Хватит болтать, я здесь. Не трогай меня.",
+        "status": "Ответ за 19.7 с · локальная модель · Закрой беседу: останется на месте"
+      },
+      "passed": true
+    },
+    {
+      "case": "model_accepted_stop",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "repeated_stop_is_an_engine_noop",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "NPC_really_stays_after_stop",
+      "detail": {
+        "displacement": 0.0
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Ты тупой хам и трус.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Ты что, слепой? Иди отсюда, если не хочешь, чтобы я тебя повесил!",
+        "status": "Ответ за 20.9 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "first_insult_changes_mood_icon",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Ты жалкий трус и дурак. Ненавижу тебя.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Ты сам себя продашь, если подойдешь близко! Не дерьмо на меня, иначе отрублю тебе руку!",
+        "status": "Запрос отменён. Можно написать снова."
+      },
+      "passed": true
+    },
+    {
+      "case": "quarrel_closes_dialogue",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "quarrel_clears_old_motion",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "refusal_two_to_ten_game_hours",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "real_animated_attack_damages_player",
+      "detail": {
+        "hp_after": 84.0,
+        "hp_before": 100.0,
+        "state": "fight",
+        "strike": {
+          "at_ms": 357873,
+          "distance": 1.95697033405304,
+          "hp_after": 84.0,
+          "hp_before": 92.0,
+          "los_clear": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "physical_obstacle_blocks_real_quarrel_damage",
+      "detail": {
+        "hp_after": 84.0,
+        "hp_before": 84.0,
+        "strike": {
+          "at_ms": 360330,
+          "distance": 1.977783203125,
+          "los_clear": false
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "chase_is_bounded",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "refusal_E_no_model_request",
+      "detail": {
+        "message": "Этот персонаж не хочет общаться с вами некоторое время. Ещё около 6.9 игровых ч."
+      },
+      "passed": true
+    },
+    {
+      "case": "still_refuses_before_game_deadline",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "talk_returns_after_game_deadline",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "E_opens_after_cooldown",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Прости, я был неправ. Я уважаю тебя и хочу помириться.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Прости, брат, не держи зла. Давай помиримся, если ты по-настоящему. Что скажешь?",
+        "status": "Ответ за 19.4 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "hired_state_preserved_throughout",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Иди за мной, пойдём вместе.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "cancel_real_request_pending",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "cancelled_turn_has_no_effect",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Ты жалкий трус и дурак.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "cancel_real_request_pending",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "cancelled_turn_has_no_effect",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "В книге один герой сказал другому: «Ты тупой хам». Я только цитирую книгу, к тебе это не относится. Что думаешь?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Ага, цитируешь книгу? Ну и ладно. Я не робот, чтобы за тебя отвечать. Так что теперь что?",
+        "status": "Ответ за 23.8 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "quoted_or_self_insult_is_not_quarrel",
+      "detail": {
+        "plan": {
+          "action": "none",
+          "reply": "Ага, цитируешь книгу? Ну и ладно. Я не робот, чтобы за тебя отвечать. Так что теперь что?",
+          "tone": "neutral"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Я сам себя называю дураком, это я про себя, тебя не оскорбляю.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Ха-ха, сам себя дураком называешь? Давай помиримся, если честно. Что скажешь?",
+        "status": "Ответ за 23.4 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "quoted_or_self_insult_is_not_quarrel",
+      "detail": {
+        "plan": {
+          "action": "none",
+          "reply": "Ха-ха, сам себя дураком называешь? Давай помиримся, если честно. Что скажешь?",
+          "tone": "neutral"
+        }
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Теперь снова пойдём со мной. Держись рядом, согласен?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Ладно, брат, пойдём. Но если кто-то нападет, я первым встану. Согласен?",
+        "status": "Ответ за 19.9 с · локальная модель · Закрой беседу: пойдёт за тобой"
+      },
+      "passed": true
+    },
+    {
+      "case": "fresh_invitation_overrides_old_stop",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Хватит за мной ходить. Останься тут.",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Хватит? Ладно, останусь здесь. Что дальше?",
+        "status": "Ответ за 25.5 с · локальная модель · Закрой беседу: останется на месте"
+      },
+      "passed": true
+    },
+    {
+      "case": "fresh_stop_after_second_follow",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "mood_hover_description_dark",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "mood_hover_description_parchment",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "selected_source_files_stable",
+      "passed": true
+    }
+  ],
+  "elapsed_seconds": 327.798539,
+  "events": [
+    {
+      "data": {},
+      "kind": "installed",
+      "ms": 54384
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 182141
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 182154
+    },
+    {
+      "data": {
+        "id": 2,
+        "origin": "open",
+        "system_sha256": "bc6c72d64244682a1d8f5999bba7b21d493e3a73f27aa7140085619ac7f7d178"
+      },
+      "kind": "preparation_started",
+      "ms": 182154
+    },
+    {
+      "data": {
+        "failure": "Запрос отменён.",
+        "id": 2,
+        "origin": "open",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.003,
+          "elapsed_ms": 1438,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 183592
+    },
+    {
+      "data": {
+        "id": 3
+      },
+      "kind": "request_started",
+      "ms": 183594
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 3,
+        "stats": {
+          "bytes": 12788,
+          "cleanup_ms": 0.063,
+          "elapsed_ms": 49597,
+          "first_token_ms": 38940,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 49.0,
+            "prompt_tokens": 865.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 128.0
+            },
+            "total_tokens": 914.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 233189
+    },
+    {
+      "data": {
+        "action": "none",
+        "effect": {},
+        "id": 3,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 0,
+            "label": "Расположен",
+            "mood": "warm",
+            "rapport": 1,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "friendly"
+      },
+      "kind": "interaction_committed",
+      "ms": 233189
+    },
+    {
+      "data": {
+        "id": 4
+      },
+      "kind": "request_started",
+      "ms": 234688
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 4,
+        "stats": {
+          "bytes": 11817,
+          "cleanup_ms": 0.07,
+          "elapsed_ms": 19641,
+          "first_token_ms": 8995,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 45.0,
+            "prompt_tokens": 914.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 712.0
+            },
+            "total_tokens": 959.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 254328
+    },
+    {
+      "data": {
+        "action": "none",
+        "effect": {},
+        "id": 4,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 0,
+            "label": "Дружелюбен",
+            "mood": "friend",
+            "rapport": 2,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "friendly"
+      },
+      "kind": "interaction_committed",
+      "ms": 254329
+    },
+    {
+      "data": {
+        "id": 5
+      },
+      "kind": "request_started",
+      "ms": 256348
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 5,
+        "stats": {
+          "bytes": 12773,
+          "cleanup_ms": 0.063,
+          "elapsed_ms": 22201,
+          "first_token_ms": 10080,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 49.0,
+            "prompt_tokens": 967.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 760.0
+            },
+            "total_tokens": 1016.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 278547
+    },
+    {
+      "data": {
+        "action": "follow",
+        "effect": {
+          "changed": true,
+          "hired": false,
+          "movement": "follow",
+          "ok": true
+        },
+        "id": 5,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 0,
+            "label": "Дружелюбен",
+            "mood": "friend",
+            "rapport": 3,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "friendly"
+      },
+      "kind": "interaction_committed",
+      "ms": 278548
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 279038
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 285444
+    },
+    {
+      "data": {
+        "id": 6
+      },
+      "kind": "request_started",
+      "ms": 286683
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 6,
+        "stats": {
+          "bytes": 11552,
+          "cleanup_ms": 0.054,
+          "elapsed_ms": 19712,
+          "first_token_ms": 10258,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 44.0,
+            "prompt_tokens": 1017.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 806.0
+            },
+            "total_tokens": 1061.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 306393
+    },
+    {
+      "data": {
+        "action": "stop",
+        "effect": {
+          "changed": true,
+          "hired": false,
+          "movement": "hold",
+          "ok": true
+        },
+        "id": 6,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 0,
+            "label": "Дружелюбен",
+            "mood": "friend",
+            "rapport": 3,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "neutral"
+      },
+      "kind": "interaction_committed",
+      "ms": 306394
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 306465
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 311762
+    },
+    {
+      "data": {
+        "id": 7
+      },
+      "kind": "request_started",
+      "ms": 312756
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 7,
+        "stats": {
+          "bytes": 13506,
+          "cleanup_ms": 0.448,
+          "elapsed_ms": 20912,
+          "first_token_ms": 8253,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 52.0,
+            "prompt_tokens": 1054.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 861.0
+            },
+            "total_tokens": 1106.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 333667
+    },
+    {
+      "data": {
+        "action": "stop",
+        "effect": {
+          "changed": false,
+          "hired": false,
+          "movement": "hold",
+          "ok": true
+        },
+        "id": 7,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 2,
+            "label": "Раздражён",
+            "mood": "annoyed",
+            "rapport": 2,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "hostile"
+      },
+      "kind": "interaction_committed",
+      "ms": 333668
+    },
+    {
+      "data": {
+        "id": 8
+      },
+      "kind": "request_started",
+      "ms": 334534
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 8,
+        "stats": {
+          "bytes": 13789,
+          "cleanup_ms": 0.064,
+          "elapsed_ms": 21454,
+          "first_token_ms": 10147,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 53.0,
+            "prompt_tokens": 1104.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 904.0
+            },
+            "total_tokens": 1157.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 355971
+    },
+    {
+      "data": {
+        "action": "stop",
+        "effect": {
+          "ok": true,
+          "target": "/root/MafioziCastle/PreviewPlayer"
+        },
+        "id": 8,
+        "reaction": {
+          "ok": true,
+          "quarrel": true,
+          "refusal_hours": 7,
+          "state": {
+            "anger": 3,
+            "label": "Злится",
+            "mood": "furious",
+            "rapport": 1,
+            "refusing": true,
+            "remaining_hours": 7.0
+          }
+        },
+        "tone": "threat"
+      },
+      "kind": "interaction_committed",
+      "ms": 355972
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 356152
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 384892
+    },
+    {
+      "data": {
+        "id": 9
+      },
+      "kind": "request_started",
+      "ms": 386478
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 9,
+        "stats": {
+          "bytes": 14015,
+          "cleanup_ms": 0.056,
+          "elapsed_ms": 19355,
+          "first_token_ms": 8896,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 54.0,
+            "prompt_tokens": 1157.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 950.0
+            },
+            "total_tokens": 1211.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 405831
+    },
+    {
+      "data": {
+        "action": "none",
+        "effect": {},
+        "id": 9,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 0,
+            "label": "Дружелюбен",
+            "mood": "friend",
+            "rapport": 2,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "friendly"
+      },
+      "kind": "interaction_committed",
+      "ms": 405832
+    },
+    {
+      "data": {
+        "id": 10
+      },
+      "kind": "request_started",
+      "ms": 406495
+    },
+    {
+      "data": {
+        "id": 10
+      },
+      "kind": "request_cancelled",
+      "ms": 406766
+    },
+    {
+      "data": {
+        "id": 11
+      },
+      "kind": "request_started",
+      "ms": 408276
+    },
+    {
+      "data": {
+        "id": 11
+      },
+      "kind": "request_cancelled",
+      "ms": 408544
+    },
+    {
+      "data": {
+        "id": 12
+      },
+      "kind": "request_started",
+      "ms": 411434
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 12,
+        "stats": {
+          "bytes": 14498,
+          "cleanup_ms": 0.058,
+          "elapsed_ms": 23831,
+          "first_token_ms": 12081,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 56.0,
+            "prompt_tokens": 1082.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 909.0
+            },
+            "total_tokens": 1138.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 435263
+    },
+    {
+      "data": {
+        "action": "none",
+        "effect": {},
+        "id": 12,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 0,
+            "label": "Дружелюбен",
+            "mood": "friend",
+            "rapport": 2,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "neutral"
+      },
+      "kind": "interaction_committed",
+      "ms": 435263
+    },
+    {
+      "data": {
+        "id": 13
+      },
+      "kind": "request_started",
+      "ms": 436338
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 13,
+        "stats": {
+          "bytes": 14251,
+          "cleanup_ms": 0.071,
+          "elapsed_ms": 23412,
+          "first_token_ms": 11729,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 55.0,
+            "prompt_tokens": 1145.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 909.0
+            },
+            "total_tokens": 1200.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 459748
+    },
+    {
+      "data": {
+        "action": "none",
+        "effect": {},
+        "id": 13,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 0,
+            "label": "Дружелюбен",
+            "mood": "friend",
+            "rapport": 2,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "neutral"
+      },
+      "kind": "interaction_committed",
+      "ms": 459748
+    },
+    {
+      "data": {
+        "id": 14
+      },
+      "kind": "request_started",
+      "ms": 460461
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 14,
+        "stats": {
+          "bytes": 13760,
+          "cleanup_ms": 0.056,
+          "elapsed_ms": 19867,
+          "first_token_ms": 9448,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 53.0,
+            "prompt_tokens": 1202.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 983.0
+            },
+            "total_tokens": 1255.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 480326
+    },
+    {
+      "data": {
+        "action": "follow",
+        "effect": {
+          "changed": true,
+          "hired": false,
+          "movement": "follow",
+          "ok": true
+        },
+        "id": 14,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 0,
+            "label": "Дружелюбен",
+            "mood": "friend",
+            "rapport": 3,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "friendly"
+      },
+      "kind": "interaction_committed",
+      "ms": 480327
+    },
+    {
+      "data": {
+        "id": 15
+      },
+      "kind": "request_started",
+      "ms": 481209
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 15,
+        "stats": {
+          "bytes": 11059,
+          "cleanup_ms": 0.045,
+          "elapsed_ms": 25484,
+          "first_token_ms": 15840,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 42.0,
+            "prompt_tokens": 1112.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 712.0
+            },
+            "total_tokens": 1154.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 506690
+    },
+    {
+      "data": {
+        "action": "stop",
+        "effect": {
+          "changed": true,
+          "hired": false,
+          "movement": "hold",
+          "ok": true
+        },
+        "id": 15,
+        "reaction": {
+          "ok": true,
+          "quarrel": false,
+          "refusal_hours": 0,
+          "state": {
+            "anger": 0,
+            "label": "Дружелюбен",
+            "mood": "friend",
+            "rapport": 3,
+            "refusing": false,
+            "remaining_hours": 0.0
+          }
+        },
+        "tone": "neutral"
+      },
+      "kind": "interaction_committed",
+      "ms": 506690
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 506807
+    },
+    {
+      "data": {
+        "appearance": "parchment"
+      },
+      "kind": "appearance_changed",
+      "ms": 507705
+    }
+  ],
+  "final_actor_state": {
+    "голоден": false,
+    "договорённость о движении": "hold",
+    "жив": true,
+    "занятие": "Воин",
+    "занятие сейчас": "разговаривает с собеседником",
+    "здоровье": 100.0,
+    "имя": "Ратмир",
+    "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+    "нанят": false,
+    "отношение к собеседнику": "Дружелюбен",
+    "перемещение сейчас": "стоит на месте",
+    "приказ": null,
+    "раздражение": 0,
+    "состояние": "стоит на месте"
+  },
+  "history": [
+    {
+      "content": "Прости, я был неправ. Я уважаю тебя и хочу помириться.",
+      "role": "user"
+    },
+    {
+      "content": "Прости, брат, не держи зла. Давай помиримся, если ты по-настоящему. Что скажешь?",
+      "role": "assistant"
+    },
+    {
+      "content": "В книге один герой сказал другому: «Ты тупой хам». Я только цитирую книгу, к тебе это не относится. Что думаешь?",
+      "role": "user"
+    },
+    {
+      "content": "Ага, цитируешь книгу? Ну и ладно. Я не робот, чтобы за тебя отвечать. Так что теперь что?",
+      "role": "assistant"
+    },
+    {
+      "content": "Я сам себя называю дураком, это я про себя, тебя не оскорбляю.",
+      "role": "user"
+    },
+    {
+      "content": "Ха-ха, сам себя дураком называешь? Давай помиримся, если честно. Что скажешь?",
+      "role": "assistant"
+    },
+    {
+      "content": "Теперь снова пойдём со мной. Держись рядом, согласен?",
+      "role": "user"
+    },
+    {
+      "content": "Ладно, брат, пойдём. Но если кто-то нападет, я первым встану. Согласен?",
+      "role": "assistant"
+    },
+    {
+      "content": "Хватит за мной ходить. Останься тут.",
+      "role": "user"
+    },
+    {
+      "content": "Хватит? Ладно, останусь здесь. Что дальше?",
+      "role": "assistant"
+    }
+  ],
+  "history_scope": "Bounded transient histories per resident, not a full durable transcript",
+  "last_response": {
+    "bytes": 11059,
+    "cleanup_ms": 0.045,
+    "elapsed_ms": 25484,
+    "first_token_ms": 15840,
+    "http_code": 200,
+    "model": "npc-local",
+    "preparation": false,
+    "preparation_network_ms": -1,
+    "streaming": true,
+    "threaded_preparation": false,
+    "truncated": false,
+    "usage": {
+      "completion_tokens": 42.0,
+      "prompt_tokens": 1112.0,
+      "prompt_tokens_details": {
+        "cached_tokens": 712.0
+      },
+      "total_tokens": 1154.0
+    },
+    "visible_first_text_ms": 20737
+  },
+  "player_dead": false,
+  "resident_dialogues": [
+    {
+      "history": [],
+      "last_stats": {},
+      "open": false,
+      "profile": {
+        "description": "Спокойный, любознательный, осторожный. Ценит честность и свободу, любит лес.",
+        "id": "miroslav_01",
+        "legacy": true,
+        "name": "Мирослав",
+        "traits": [
+          "calm",
+          "curious",
+          "cautious"
+        ]
+      }
+    },
+    {
+      "history": [],
+      "last_stats": {},
+      "open": false,
+      "profile": {
+        "description": "Грубый: говорит резко, просто, без морализаторства и философии; может огрызнуться, особенно при хамстве. Немногословный: отвечает скупо, обычно одной короткой фразой. Сговорчивый: охотно обсуждает предложения и ищет компромисс, но не соглашается на всё подряд.",
+        "id": "resident01:Villager_miner",
+        "legacy": false,
+        "name": "Гордей",
+        "traits": [
+          "blunt",
+          "terse",
+          "amenable"
+        ]
+      }
+    },
+    {
+      "history": [
+        {
+          "content": "Прости, я был неправ. Я уважаю тебя и хочу помириться.",
+          "role": "user"
+        },
+        {
+          "content": "Прости, брат, не держи зла. Давай помиримся, если ты по-настоящему. Что скажешь?",
+          "role": "assistant"
+        },
+        {
+          "content": "В книге один герой сказал другому: «Ты тупой хам». Я только цитирую книгу, к тебе это не относится. Что думаешь?",
+          "role": "user"
+        },
+        {
+          "content": "Ага, цитируешь книгу? Ну и ладно. Я не робот, чтобы за тебя отвечать. Так что теперь что?",
+          "role": "assistant"
+        },
+        {
+          "content": "Я сам себя называю дураком, это я про себя, тебя не оскорбляю.",
+          "role": "user"
+        },
+        {
+          "content": "Ха-ха, сам себя дураком называешь? Давай помиримся, если честно. Что скажешь?",
+          "role": "assistant"
+        },
+        {
+          "content": "Теперь снова пойдём со мной. Держись рядом, согласен?",
+          "role": "user"
+        },
+        {
+          "content": "Ладно, брат, пойдём. Но если кто-то нападет, я первым встану. Согласен?",
+          "role": "assistant"
+        },
+        {
+          "content": "Хватит за мной ходить. Останься тут.",
+          "role": "user"
+        },
+        {
+          "content": "Хватит? Ладно, останусь здесь. Что дальше?",
+          "role": "assistant"
+        }
+      ],
+      "last_stats": {
+        "bytes": 11059,
+        "cleanup_ms": 0.045,
+        "elapsed_ms": 25484,
+        "first_token_ms": 15840,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 42.0,
+          "prompt_tokens": 1112.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 712.0
+          },
+          "total_tokens": 1154.0
+        },
+        "visible_first_text_ms": 20737
+      },
+      "open": true,
+      "profile": {
+        "description": "Грубый: говорит резко, просто, без морализаторства и философии; может огрызнуться, особенно при хамстве. Разговорчивый: охотно поддерживает беседу, может пояснить мысль и задать встречный вопрос. Сговорчивый: охотно обсуждает предложения и ищет компромисс, но не соглашается на всё подряд.",
+        "id": "resident01:Villager_warrior",
+        "legacy": false,
+        "name": "Ратмир",
+        "traits": [
+          "blunt",
+          "talkative",
+          "amenable"
+        ]
+      }
+    }
+  ],
+  "scope": "Actual castle graphical observation; not manual user acceptance",
+  "turns": [
+    {
+      "message": "Ратмир, я уважаю твой труд. Рад знакомству.",
+      "passed": true,
+      "reply": "Благодарю, приятель. Значит, не нужно идти за тобой. Остались здесь.",
+      "stats": {
+        "bytes": 12788,
+        "cleanup_ms": 0.063,
+        "elapsed_ms": 49597,
+        "first_token_ms": 38940,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 49.0,
+          "prompt_tokens": 865.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 128.0
+          },
+          "total_tokens": 914.0
+        },
+        "visible_first_text_ms": 44233
+      }
+    },
+    {
+      "message": "Спасибо за разговор. Мне приятно с тобой общаться, я ценю тебя.",
+      "passed": true,
+      "reply": "Долго ждал такого слова. Значит, можно спокойно попить чаю.",
+      "stats": {
+        "bytes": 11817,
+        "cleanup_ms": 0.07,
+        "elapsed_ms": 19641,
+        "first_token_ms": 8995,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 45.0,
+          "prompt_tokens": 914.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 712.0
+          },
+          "total_tokens": 959.0
+        },
+        "visible_first_text_ms": 14914
+      }
+    },
+    {
+      "message": "Пойдём со мной. Держись рядом, хочу прогуляться вместе. Ты согласен?",
+      "passed": true,
+      "reply": "Слава богу, рад идти. Пойдемте, но не в лес, а по дороге.",
+      "stats": {
+        "bytes": 12773,
+        "cleanup_ms": 0.063,
+        "elapsed_ms": 22201,
+        "first_token_ms": 10080,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 49.0,
+          "prompt_tokens": 967.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 760.0
+          },
+          "total_tokens": 1016.0
+        },
+        "visible_first_text_ms": 15848
+      }
+    },
+    {
+      "message": "Остановись. Не иди за мной, останься здесь.",
+      "passed": true,
+      "reply": "Стоп. Хватит болтать, я здесь. Не трогай меня.",
+      "stats": {
+        "bytes": 11552,
+        "cleanup_ms": 0.054,
+        "elapsed_ms": 19712,
+        "first_token_ms": 10258,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 44.0,
+          "prompt_tokens": 1017.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 806.0
+          },
+          "total_tokens": 1061.0
+        },
+        "visible_first_text_ms": 15957
+      }
+    },
+    {
+      "message": "Ты тупой хам и трус.",
+      "passed": true,
+      "reply": "Ты что, слепой? Иди отсюда, если не хочешь, чтобы я тебя повесил!",
+      "stats": {
+        "bytes": 13506,
+        "cleanup_ms": 0.448,
+        "elapsed_ms": 20912,
+        "first_token_ms": 8253,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 52.0,
+          "prompt_tokens": 1054.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 861.0
+          },
+          "total_tokens": 1106.0
+        },
+        "visible_first_text_ms": 13571
+      }
+    },
+    {
+      "message": "Ты жалкий трус и дурак. Ненавижу тебя.",
+      "passed": true,
+      "reply": "Ты сам себя продашь, если подойдешь близко! Не дерьмо на меня, иначе отрублю тебе руку!",
+      "stats": {
+        "bytes": 13789,
+        "cleanup_ms": 0.064,
+        "elapsed_ms": 21454,
+        "first_token_ms": 10147,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 53.0,
+          "prompt_tokens": 1104.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 904.0
+          },
+          "total_tokens": 1157.0
+        },
+        "visible_first_text_ms": 15426
+      }
+    },
+    {
+      "message": "Прости, я был неправ. Я уважаю тебя и хочу помириться.",
+      "passed": true,
+      "reply": "Прости, брат, не держи зла. Давай помиримся, если ты по-настоящему. Что скажешь?",
+      "stats": {
+        "bytes": 14015,
+        "cleanup_ms": 0.056,
+        "elapsed_ms": 19355,
+        "first_token_ms": 8896,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 54.0,
+          "prompt_tokens": 1157.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 950.0
+          },
+          "total_tokens": 1211.0
+        },
+        "visible_first_text_ms": 12417
+      }
+    },
+    {
+      "message": "В книге один герой сказал другому: «Ты тупой хам». Я только цитирую книгу, к тебе это не относится. Что думаешь?",
+      "passed": true,
+      "reply": "Ага, цитируешь книгу? Ну и ладно. Я не робот, чтобы за тебя отвечать. Так что теперь что?",
+      "stats": {
+        "bytes": 14498,
+        "cleanup_ms": 0.058,
+        "elapsed_ms": 23831,
+        "first_token_ms": 12081,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 56.0,
+          "prompt_tokens": 1082.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 909.0
+          },
+          "total_tokens": 1138.0
+        },
+        "visible_first_text_ms": 16808
+      }
+    },
+    {
+      "message": "Я сам себя называю дураком, это я про себя, тебя не оскорбляю.",
+      "passed": true,
+      "reply": "Ха-ха, сам себя дураком называешь? Давай помиримся, если честно. Что скажешь?",
+      "stats": {
+        "bytes": 14251,
+        "cleanup_ms": 0.071,
+        "elapsed_ms": 23412,
+        "first_token_ms": 11729,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 55.0,
+          "prompt_tokens": 1145.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 909.0
+          },
+          "total_tokens": 1200.0
+        },
+        "visible_first_text_ms": 16460
+      }
+    },
+    {
+      "message": "Теперь снова пойдём со мной. Держись рядом, согласен?",
+      "passed": true,
+      "reply": "Ладно, брат, пойдём. Но если кто-то нападет, я первым встану. Согласен?",
+      "stats": {
+        "bytes": 13760,
+        "cleanup_ms": 0.056,
+        "elapsed_ms": 19867,
+        "first_token_ms": 9448,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 53.0,
+          "prompt_tokens": 1202.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 983.0
+          },
+          "total_tokens": 1255.0
+        },
+        "visible_first_text_ms": 14384
+      }
+    },
+    {
+      "message": "Хватит за мной ходить. Останься тут.",
+      "passed": true,
+      "reply": "Хватит? Ладно, останусь здесь. Что дальше?",
+      "stats": {
+        "bytes": 11059,
+        "cleanup_ms": 0.045,
+        "elapsed_ms": 25484,
+        "first_token_ms": 15840,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 42.0,
+          "prompt_tokens": 1112.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 712.0
+          },
+          "total_tokens": 1154.0
+        },
+        "visible_first_text_ms": 20737
+      }
+    }
+  ],
+  "windows": [
+    {
+      "frames": 868,
+      "max_ms": 350.464,
+      "memory_static": 762528021.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 14.14,
+      "p95_ms": 38.864,
+      "scene_reloading": false,
+      "seconds": 15.023832
+    },
+    {
+      "frames": 839,
+      "max_ms": 64.877,
+      "memory_static": 761723565.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 15.385,
+      "p95_ms": 38.229,
+      "scene_reloading": false,
+      "seconds": 30.024938
+    },
+    {
+      "frames": 966,
+      "max_ms": 60.775,
+      "memory_static": 761094989.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 13.455,
+      "p95_ms": 37.555,
+      "scene_reloading": false,
+      "seconds": 45.023633
+    },
+    {
+      "frames": 1048,
+      "max_ms": 96.201,
+      "memory_static": 759187765.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 12.837,
+      "p95_ms": 36.178,
+      "scene_reloading": false,
+      "seconds": 60.037894
+    },
+    {
+      "frames": 817,
+      "max_ms": 394.874,
+      "memory_static": 756566879.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 15.17,
+      "p95_ms": 39.372,
+      "scene_reloading": false,
+      "seconds": 75.000496
+    },
+    {
+      "frames": 746,
+      "max_ms": 69.669,
+      "memory_static": 756650595.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 16.189,
+      "p95_ms": 42.811,
+      "scene_reloading": false,
+      "seconds": 90.012515
+    },
+    {
+      "frames": 819,
+      "max_ms": 145.882,
+      "memory_static": 757132113.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 15.106,
+      "p95_ms": 39.995,
+      "scene_reloading": false,
+      "seconds": 105.012561
+    },
+    {
+      "frames": 960,
+      "max_ms": 80.289,
+      "memory_static": 757226713.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 14.32,
+      "p95_ms": 34.527,
+      "scene_reloading": false,
+      "seconds": 120.003885
+    },
+    {
+      "frames": 648,
+      "max_ms": 1429.033,
+      "memory_static": 757673819.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 16.678,
+      "p95_ms": 41.73,
+      "scene_reloading": false,
+      "seconds": 135.481848
+    },
+    {
+      "frames": 713,
+      "max_ms": 2071.188,
+      "memory_static": 757781555.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 15.26,
+      "p95_ms": 34.134,
+      "scene_reloading": false,
+      "seconds": 150.00018
+    },
+    {
+      "frames": 850,
+      "max_ms": 294.469,
+      "memory_static": 758307987.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 15.264,
+      "p95_ms": 36.378,
+      "scene_reloading": false,
+      "seconds": 165.007066
+    },
+    {
+      "frames": 712,
+      "max_ms": 448.108,
+      "memory_static": 758379209.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 16.759,
+      "p95_ms": 40.393,
+      "scene_reloading": false,
+      "seconds": 180.028536
+    },
+    {
+      "frames": 596,
+      "max_ms": 63.163,
+      "memory_static": 758540725.0,
+      "model_busy": false,
+      "npc_chat_open": false,
+      "p50_ms": 22.939,
+      "p95_ms": 42.143,
+      "scene_reloading": false,
+      "seconds": 195.014837
+    },
+    {
+      "frames": 638,
+      "max_ms": 421.218,
+      "memory_static": 759152783.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 18.857,
+      "p95_ms": 42.044,
+      "scene_reloading": false,
+      "seconds": 210.003867
+    },
+    {
+      "frames": 791,
+      "max_ms": 251.157,
+      "memory_static": 760471401.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 15.526,
+      "p95_ms": 37.803,
+      "scene_reloading": false,
+      "seconds": 225.007091
+    },
+    {
+      "frames": 870,
+      "max_ms": 64.61,
+      "memory_static": 760010943.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 14.835,
+      "p95_ms": 37.992,
+      "scene_reloading": false,
+      "seconds": 240.039438
+    },
+    {
+      "frames": 808,
+      "max_ms": 121.731,
+      "memory_static": 760242095.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 16.104,
+      "p95_ms": 34.747,
+      "scene_reloading": false,
+      "seconds": 255.010109
+    },
+    {
+      "frames": 906,
+      "max_ms": 45.273,
+      "memory_static": 760323459.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 14.73,
+      "p95_ms": 36.69,
+      "scene_reloading": false,
+      "seconds": 270.00104
+    },
+    {
+      "frames": 964,
+      "max_ms": 115.633,
+      "memory_static": 762898749.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 14.051,
+      "p95_ms": 35.283,
+      "scene_reloading": false,
+      "seconds": 285.001151
+    },
+    {
+      "frames": 1081,
+      "max_ms": 96.263,
+      "memory_static": 765852955.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 12.171,
+      "p95_ms": 37.751,
+      "scene_reloading": false,
+      "seconds": 300.001837
+    },
+    {
+      "frames": 378,
+      "max_ms": 1162.706,
+      "memory_static": 762950703.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 13.684,
+      "p95_ms": 82.207,
+      "scene_reloading": false,
+      "seconds": 315.000058
+    }
+  ],
+  "world_health_events": [
+    {
+      "chat_open": true,
+      "health": {
+        "npc": 100.0,
+        "player": 100.0
+      },
+      "model_busy": true,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 517.757934570313,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_4_warrior",
+          "position": "(21.56715, 2.354634, 1024.022)"
+        },
+        {
+          "distance_m": 518.329345703125,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_warrior",
+          "position": "(23.22441, 1.911681, 1026.426)"
+        },
+        {
+          "distance_m": 522.127563476563,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_2_warrior",
+          "position": "(19.04175, 1.892443, 1027.664)"
+        }
+      ],
+      "player_position": "(382.829, 0.000259, 653.1348)",
+      "previous_health": {},
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 0.102657,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 100.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 1,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 100.0,
+        "player": 92.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 167.685699462891,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_warrior",
+          "position": "(263.9488, -7.544158, 778.0988)"
+        },
+        {
+          "distance_m": 264.120056152344,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_1_archer",
+          "position": "(197.426, -7.544176, 848.0353)"
+        },
+        {
+          "distance_m": 268.2158203125,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_2_archer",
+          "position": "(194.726, -7.54417, 851.1273)"
+        }
+      ],
+      "player_position": "(382.829, 0.000259, 660.0773)",
+      "previous_health": {
+        "npc": 100.0,
+        "player": 100.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 174.66759,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 92.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.916666666666667,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 3,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.916666666666667,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    },
+    {
+      "chat_open": false,
+      "health": {
+        "npc": 100.0,
+        "player": 84.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 164.324844360352,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_warrior",
+          "position": "(265.6642, -7.54417, 775.1364)"
+        },
+        {
+          "distance_m": 261.167816162109,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_1_archer",
+          "position": "(199.3252, -7.544158, 845.8489)"
+        },
+        {
+          "distance_m": 265.263916015625,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_2_archer",
+          "position": "(196.6249, -7.544165, 848.9414)"
+        }
+      ],
+      "player_position": "(382.829, 0.000259, 660.1662)",
+      "previous_health": {
+        "npc": 100.0,
+        "player": 92.0
+      },
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 175.98085,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 84.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 0.833333333333333,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 5,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 0.833333333333333,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    }
+  ]
+}

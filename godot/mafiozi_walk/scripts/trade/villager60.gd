@@ -139,9 +139,12 @@ func apply_dialogue_movement(action: String, requester: Node3D) -> Dictionary:
 	if not error.is_empty(): return {"ok": false, "error": error}
 	if not action in ["follow", "stop"]: return {"ok": false, "error": "action"}
 	if is_instance_valid(_dialogue_enemy): return {"ok": false, "error": "fighting"}
-	dialogue_motion = "follow" if action == "follow" else "hold"
-	velocity = Vector3.ZERO
-	return {"ok": true, "movement": dialogue_motion, "hired": hired}
+	var next_motion := "follow" if action == "follow" else "hold"
+	var changed := dialogue_motion != next_motion
+	if changed:
+		dialogue_motion = next_motion
+		velocity = Vector3.ZERO
+	return {"ok": true, "changed": changed, "movement": dialogue_motion, "hired": hired}
 
 
 func begin_dialogue_fight(requester: Node3D) -> Dictionary:
