@@ -1,0 +1,40 @@
+{
+  "gpu_csv": [
+    "0, NVIDIA GeForce GTX 980, 2771, 4096"
+  ],
+  "verified": true,
+  "actual_loaded_model": "D:\\KnightLocalAI\\Qwen3.5-9B-Q4_K_M.gguf",
+  "native_command": "\"D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe\" -m \"D:\\KnightLocalAI\\Qwen3.5-9B-Q4_K_M.gguf\" --alias npc-local --host 127.0.0.1 --port 8086 -c 4096 -t 4 -tb 6 -ngl 12 -np 1 --no-webui --no-slots --jinja --cache-ram 256 --no-cache-idle-slots -b 64 -ub 64",
+  "observed_utc": "2026-12-30T22:13:49.5889593Z",
+  "health": "ok",
+  "record": {
+    "pid": 17460,
+    "batch_threads": 6,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "cache_ram_mib": 256,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "started_utc": "2026-12-30T22:12:21.1686043Z",
+    "gpu_layers": 12,
+    "context": 4096,
+    "trial_larger": true,
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "backend": "vulkan",
+    "microbatch_tokens": 64,
+    "batch_tokens": 64,
+    "threads": 4,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-9B-Q4_K_M.gguf"
+  },
+  "free_ram_KiB": 4593248,
+  "active_receipt_unchanged": true,
+  "scope": "Actual first9B Vulkan trial loaded; not semantic/game/RAM-fit acceptance. Normal4B receipt preserved.",
+  "actual_model_metadata": {
+    "vocab_type": 2,
+    "n_vocab": 248320,
+    "n_ctx": 4096,
+    "n_ctx_train": 262144,
+    "n_embd": 4096,
+    "n_params": 8953803264,
+    "size": 5616076800,
+    "ftype": "Q4_K - Medium"
+  }
+}

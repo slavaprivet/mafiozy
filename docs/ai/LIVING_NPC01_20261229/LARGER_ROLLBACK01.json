@@ -1,0 +1,26 @@
+{
+  "health": "ok",
+  "actual_loaded_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "normal_receipt_matches_pretrial": true,
+  "record": {
+    "microbatch_tokens": 128,
+    "started_utc": "2026-12-30T22:37:00.4988349Z",
+    "threads": 4,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "cache_ram_mib": 256,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "gpu_layers": 24,
+    "batch_threads": 6,
+    "pid": 4592,
+    "context": 4096,
+    "batch_tokens": 128,
+    "trial_larger": false,
+    "backend": "vulkan",
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2"
+  },
+  "native_command": "\"D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe\" -m \"D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf\" --alias npc-local --host 127.0.0.1 --port 8086 -c 4096 -t 4 -tb 6 -ngl 24 -np 1 --no-webui --no-slots --jinja --cache-ram 256 --no-cache-idle-slots -b 128 -ub 128",
+  "observed_utc": "2026-12-30T22:37:04.2004704Z",
+  "scope": "Actual explicit rollback after rejected9B trials; not just a planned command",
+  "verified": true
+}

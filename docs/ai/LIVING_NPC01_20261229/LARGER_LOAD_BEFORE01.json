@@ -1,0 +1,46 @@
+{
+  "health": "ok",
+  "free_ram_KiB": 7067816,
+  "active_receipt_sha256": "9891b7d4fc6123d84bed58b20ee73d36e9b3918cc62074a3c02ae761993ef473",
+  "observed_utc": "2026-12-30T22:11:38.4108446Z",
+  "scope": "Fresh idle/owned4B/resource snapshot before first explicit9B trial. No9B allocation claimed.",
+  "scheduler": {
+    "schema": "mafiozi.test-scheduler.status/v1",
+    "registered_children": [],
+    "coexist_pids": [],
+    "perf_active": false,
+    "active": [],
+    "pending": [],
+    "inventory": [],
+    "pending_diagnostics": [],
+    "limits": {
+      "headless": 2,
+      "graphical": 1,
+      "perf_exclusive": true
+    },
+    "performance_accepted": false,
+    "state_file": "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\test_scheduler\\state.json"
+  },
+  "record": {
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "microbatch_tokens": 128,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "gpu_layers": 24,
+    "trial_larger": false,
+    "batch_threads": 6,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "started_utc": "2026-12-30T22:01:12.1888476Z",
+    "context": 4096,
+    "backend": "vulkan",
+    "pid": 11388,
+    "batch_tokens": 128,
+    "cache_ram_mib": 256,
+    "threads": 4
+  },
+  "native_command": "\"D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe\" -m \"D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf\" --alias npc-local --host 127.0.0.1 --port 8086 -c 4096 -t 4 -tb 6 -ngl 24 -np 1 --no-webui --no-slots --jinja --cache-ram 256 --no-cache-idle-slots -b 128 -ub 128",
+  "actual_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "gpu_csv": [
+    "0, NVIDIA GeForce GTX 980, 2825, 4096"
+  ]
+}

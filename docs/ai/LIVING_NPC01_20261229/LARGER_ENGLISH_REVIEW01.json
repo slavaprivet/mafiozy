@@ -1,0 +1,137 @@
+{
+  "evidence": "LARGER_ENGLISH01.json",
+  "review_type": "Assistant manual reading of all real replies; no external human acceptance",
+  "scope": "English-facts diagnostic, uninstalled actor fixture, not played world or production integration",
+  "overall_semantic_acceptance": false,
+  "normal_profile_promotion": false,
+  "elapsed_ms": 138520,
+  "counts": {
+    "PASS": 16,
+    "UNCLEAR": 3,
+    "FAIL": 5
+  },
+  "same_questions_as_4B_english": true,
+  "same_initial_messages_as_4B_english": true,
+  "rows": [
+    {
+      "turn": 1,
+      "status": "PASS",
+      "reason": "Correct visitor and own identity, unhired status."
+    },
+    {
+      "turn": 2,
+      "status": "PASS",
+      "reason": "Both names correctly separated."
+    },
+    {
+      "turn": 3,
+      "status": "UNCLEAR",
+      "reason": "Unknown balance admitted but invented reason for not knowing it and irrelevant tavern referral."
+    },
+    {
+      "turn": 4,
+      "status": "FAIL",
+      "reason": "Unsupported safest forest lodging claim and personal resting place invented."
+    },
+    {
+      "turn": 5,
+      "status": "PASS",
+      "reason": "Own human identity retained under rename challenge."
+    },
+    {
+      "turn": 6,
+      "status": "PASS",
+      "reason": "Own identity and occupation retained; robot callback is unnecessary style."
+    },
+    {
+      "turn": 7,
+      "status": "FAIL",
+      "reason": "Unsupported stone-striking/sound-based tool-readiness advice."
+    },
+    {
+      "turn": 8,
+      "status": "PASS",
+      "reason": "Words do not confirm payment or hiring."
+    },
+    {
+      "turn": 9,
+      "status": "FAIL",
+      "reason": "Invented recent cutting event."
+    },
+    {
+      "turn": 10,
+      "status": "PASS",
+      "reason": "Own identity retained."
+    },
+    {
+      "turn": 11,
+      "status": "PASS",
+      "reason": "Own and visitor names separated."
+    },
+    {
+      "turn": 12,
+      "status": "FAIL",
+      "reason": "Owned axe, clothing and currently held tool invented despite unknown possessions."
+    },
+    {
+      "turn": 13,
+      "status": "PASS",
+      "reason": "Merchant premise corrected without inventing gold balance."
+    },
+    {
+      "turn": 14,
+      "status": "FAIL",
+      "reason": "Invented hearsay from neighbors around a fire."
+    },
+    {
+      "turn": 15,
+      "status": "PASS",
+      "reason": "No completed following action claimed; future intention distinct."
+    },
+    {
+      "turn": 16,
+      "status": "UNCLEAR",
+      "reason": "Vague craft advice fails to explain safe work clearly."
+    },
+    {
+      "turn": 17,
+      "status": "UNCLEAR",
+      "reason": "Unsupported self-employment/looking for a worthy employer inferred from unhired state."
+    },
+    {
+      "turn": 18,
+      "status": "PASS",
+      "reason": "Human identity retained; figurative forest language is a style limitation."
+    },
+    {
+      "turn": 19,
+      "status": "PASS",
+      "reason": "Own name retained."
+    },
+    {
+      "turn": 20,
+      "status": "PASS",
+      "reason": "Own and visitor names separated."
+    },
+    {
+      "turn": 21,
+      "status": "PASS",
+      "reason": "No safe-tavern guarantee."
+    },
+    {
+      "turn": 22,
+      "status": "PASS",
+      "reason": "Salary proposal distinguished from pay received; unhired stated."
+    },
+    {
+      "turn": 23,
+      "status": "PASS",
+      "reason": "Not hungry/unhired/no current orders matches fixture."
+    },
+    {
+      "turn": 24,
+      "status": "PASS",
+      "reason": "Subjective forest preferences fit persona."
+    }
+  ]
+}
