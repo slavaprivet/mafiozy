@@ -1,0 +1,33 @@
+{
+  "scope": "Headless true local inference, same frozen recorded-state prompt/model/decoding/service source. Prompt-cache reset per case, not physical cold GPU. All24-profile requests precede28-profile requests; not general FPS or exact causal timing acceptance.",
+  "same_messages": true,
+  "same_conversation_source": true,
+  "same_service_source": true,
+  "summary": {
+    "gpu24": {
+      "uncached_prefix": {
+        "first_ms": 5983,
+        "full_ms": 7183,
+        "count": 3
+      },
+      "prepared": {
+        "first_ms": 484,
+        "full_ms": 1517,
+        "count": 3
+      }
+    },
+    "gpu28": {
+      "uncached_prefix": {
+        "first_ms": 5700,
+        "full_ms": 6533,
+        "count": 3
+      },
+      "prepared": {
+        "first_ms": 433,
+        "full_ms": 1317,
+        "count": 3
+      }
+    }
+  },
+  "decision": "Reject GPU28 as default: small cold-prefix benefit versus~325MiB extra observed no-game VRAM. Restore24 before game changes. Focus on bounded pre-arrival preparation."
+}

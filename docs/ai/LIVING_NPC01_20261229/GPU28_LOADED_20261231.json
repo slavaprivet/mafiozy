@@ -1,0 +1,26 @@
+{
+  "scope": "Temporary4B ngl28 performance candidate, not final game-fit or latency acceptance. Prompt/model/decoding unchanged.",
+  "observed_utc": "2026-12-31T10:15:56.4366535Z",
+  "actual_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "record": {
+    "started_utc": "2026-12-31T10:15:52.1035196Z",
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "batch_tokens": 128,
+    "backend": "vulkan",
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "trial_larger": false,
+    "context": 4096,
+    "threads": 4,
+    "microbatch_tokens": 128,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "batch_threads": 6,
+    "pid": 11428,
+    "cache_ram_mib": 256,
+    "gpu_layers": 28
+  },
+  "native_command": "\"D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe\" -m \"D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf\" --alias npc-local --host 127.0.0.1 --port 8086 -c 4096 -t 4 -tb 6 -ngl 28 -np 1 --no-webui --no-slots --jinja --cache-ram 256 --no-cache-idle-slots -b 128 -ub 128",
+  "gpu_csv": [
+    "3155, 4096"
+  ]
+}
