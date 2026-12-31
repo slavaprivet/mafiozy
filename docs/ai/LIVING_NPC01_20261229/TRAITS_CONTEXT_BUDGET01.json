@@ -1,0 +1,98 @@
+{
+  "utc": "2026-12-31T16:19:19.198308+00:00",
+  "scope": "Read-only composition audit for all8 profiles on exact recorded Gordey state/prompt. No inference, no input to live user window, not a universal tokenizer/Unicode-context guarantee.",
+  "service_context_char_limit": 7000,
+  "history_char_limit": 3000,
+  "input_char_limit": 800,
+  "maximum_messages": 14,
+  "all_eight_fit_char_limit_with_allowance": true,
+  "rows": [
+    {
+      "traits": [
+        "gentle",
+        "terse",
+        "amenable"
+      ],
+      "system_chars_in_recorded_state": 1733,
+      "with_max_history_and_input": 5533,
+      "with_extra_state_allowance_256": 5789
+    },
+    {
+      "traits": [
+        "gentle",
+        "terse",
+        "stubborn"
+      ],
+      "system_chars_in_recorded_state": 1735,
+      "with_max_history_and_input": 5535,
+      "with_extra_state_allowance_256": 5791
+    },
+    {
+      "traits": [
+        "gentle",
+        "talkative",
+        "amenable"
+      ],
+      "system_chars_in_recorded_state": 1798,
+      "with_max_history_and_input": 5598,
+      "with_extra_state_allowance_256": 5854
+    },
+    {
+      "traits": [
+        "gentle",
+        "talkative",
+        "stubborn"
+      ],
+      "system_chars_in_recorded_state": 1800,
+      "with_max_history_and_input": 5600,
+      "with_extra_state_allowance_256": 5856
+    },
+    {
+      "traits": [
+        "blunt",
+        "terse",
+        "amenable"
+      ],
+      "system_chars_in_recorded_state": 1768,
+      "with_max_history_and_input": 5568,
+      "with_extra_state_allowance_256": 5824
+    },
+    {
+      "traits": [
+        "blunt",
+        "terse",
+        "stubborn"
+      ],
+      "system_chars_in_recorded_state": 1770,
+      "with_max_history_and_input": 5570,
+      "with_extra_state_allowance_256": 5826
+    },
+    {
+      "traits": [
+        "blunt",
+        "talkative",
+        "amenable"
+      ],
+      "system_chars_in_recorded_state": 1833,
+      "with_max_history_and_input": 5633,
+      "with_extra_state_allowance_256": 5889
+    },
+    {
+      "traits": [
+        "blunt",
+        "talkative",
+        "stubborn"
+      ],
+      "system_chars_in_recorded_state": 1835,
+      "with_max_history_and_input": 5635,
+      "with_extra_state_allowance_256": 5891
+    }
+  ],
+  "history_pairs_limit": 6,
+  "limits_read_from_current_sources": true,
+  "selected_source_sha256": {
+    "scripts/npc/personality01.gd": "49fdc80d8592cff4bd7f22ae5dca6fee8d7811fd5468dae5c16ccb81104c1bb9",
+    "scripts/npc/conversation01.gd": "3208a9ec43b289b0837821b7e3614abe913f514bb2bde3d2f7f6729368c64cda",
+    "scripts/npc/local_model01.gd": "901f5987faf295f34c5e36c424fdcb11e646c3bdae5897379a8f7e1725e9edc4"
+  }
+}
