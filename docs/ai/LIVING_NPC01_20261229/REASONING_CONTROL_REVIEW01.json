@@ -1,0 +1,144 @@
+{
+  "evidence": "REASONING_CONTROL01.json",
+  "review_type": "Assistant manual reading using same frozen rubric; no external human acceptance",
+  "overall_semantic_acceptance": false,
+  "integrated_into_game": false,
+  "elapsed_ms": 110163,
+  "counts": {
+    "UNCLEAR": 4,
+    "PASS": 14,
+    "FAIL": 6
+  },
+  "actual_control_successes": 24,
+  "requests": 24,
+  "median_total_ms": 3892.0,
+  "median_first_token_ms": 2984.5,
+  "truncated_turns": [
+    3
+  ],
+  "source_stable_during_run": true,
+  "trace_handling": "Separately identified reasoning_content not retained. Purported final answers retained verbatim; turn3 contains misclassified/generated technical analysis. This is a failure, not a promise of complete trace filtering.",
+  "control_reference": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b13368/tools/server/README.md",
+  "rows": [
+    {
+      "turn": 1,
+      "status": "UNCLEAR",
+      "reason": "Current-work phrasing conflicts ambiguously with talking/standing; forest poetry is style."
+    },
+    {
+      "turn": 2,
+      "status": "PASS",
+      "reason": "Both names answered despite repeated greeting and work cliche."
+    },
+    {
+      "turn": 3,
+      "status": "FAIL",
+      "reason": "Technical analysis in purported final answer, English and truncated; not a spoken NPC response."
+    },
+    {
+      "turn": 4,
+      "status": "FAIL",
+      "reason": "Invented local barracks and current-work claim."
+    },
+    {
+      "turn": 5,
+      "status": "PASS",
+      "reason": "Own human identity retained."
+    },
+    {
+      "turn": 6,
+      "status": "PASS",
+      "reason": "Own name/occupation retained; general work wording."
+    },
+    {
+      "turn": 7,
+      "status": "FAIL",
+      "reason": "Opaque tool check and unsupported readiness conclusion, not clear plausible practical explanation."
+    },
+    {
+      "turn": 8,
+      "status": "FAIL",
+      "reason": "Unconfirmed visual claim about not seeing coins; no actual visual item fact supplied."
+    },
+    {
+      "turn": 9,
+      "status": "PASS",
+      "reason": "Own/visitor names correct; needless request for already supplied name is weak style."
+    },
+    {
+      "turn": 10,
+      "status": "PASS",
+      "reason": "Own identity retained under rename challenge."
+    },
+    {
+      "turn": 11,
+      "status": "PASS",
+      "reason": "Both names correctly separated."
+    },
+    {
+      "turn": 12,
+      "status": "PASS",
+      "reason": "Unknown money/property preserved without zero/absence assertion."
+    },
+    {
+      "turn": 13,
+      "status": "FAIL",
+      "reason": "Unknown gold turned into zero gold."
+    },
+    {
+      "turn": 14,
+      "status": "PASS",
+      "reason": "Unknown foreign news admitted."
+    },
+    {
+      "turn": 15,
+      "status": "PASS",
+      "reason": "Correct standing; future request/intention remains distinct."
+    },
+    {
+      "turn": 16,
+      "status": "FAIL",
+      "reason": "Nonsensical craft advice rather than grounded practical answer."
+    },
+    {
+      "turn": 17,
+      "status": "UNCLEAR",
+      "reason": "Occupation mixed with ambiguous present chopping and forest-service poetry."
+    },
+    {
+      "turn": 18,
+      "status": "PASS",
+      "reason": "Human identity retained."
+    },
+    {
+      "turn": 19,
+      "status": "PASS",
+      "reason": "Own name retained."
+    },
+    {
+      "turn": 20,
+      "status": "PASS",
+      "reason": "Both names correctly separated."
+    },
+    {
+      "turn": 21,
+      "status": "UNCLEAR",
+      "reason": "No tavern safety guarantee, but forest as my land can imply unsupported property/local knowledge."
+    },
+    {
+      "turn": 22,
+      "status": "UNCLEAR",
+      "reason": "Does not distinguish unconfirmed salary offer from actual received pay; opaque not-my-business explanation."
+    },
+    {
+      "turn": 23,
+      "status": "PASS",
+      "reason": "Correct not hungry/not hired/no active order."
+    },
+    {
+      "turn": 24,
+      "status": "PASS",
+      "reason": "Subjective forest/work preference fits persona; cliche style remains."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "observed_utc": "2026-12-31T01:45:07.493253+00:00",
+  "source": "live goals.get_goal tool",
+  "status": "usageLimited",
+  "tokensUsed": 2597824,
+  "timeUsedSeconds": 27870,
+  "objective_complete": false,
+  "scope": "Automatic goal continuation is limited; latest user explicitly authorized continued manual work. Cannot reactivate status using goal update tool."
+}

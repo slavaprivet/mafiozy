@@ -1,28 +1,24 @@
 {
   "status": "in_progress_not_accepted",
-  "goal_status": "active",
-  "authoritative_handoff": "HANDOFF_20261231_0027.md",
-  "updated_utc": "2026-12-30T21:42:32.628172+00:00",
+  "goal_status": "usageLimited (live goals.get_goal observed2026-12-31~04:44local); objective incomplete; this user-requested manual continuation still executing bounded checks",
+  "authoritative_handoff": "HANDOFF_20261231_0455.md",
+  "updated_utc": "2026-12-31T01:54:57.703603+00:00",
   "source": "D:/MafioziCombat31/living_npc01_20261229",
   "branch": "codex/living-npc-chat01-20261229",
   "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
   "source_checkpoint": "a09e62d01036e5609b02b22188d06f5cfd7ac8fa",
   "staging_checkpoint": "c447075254eff1b96b8448bbcb0af5bf67a2d18c",
   "user_scope": "Continue stage1 only, report actual results. DeepSeek disabled: do not invoke. No later stages.",
-  "active_model": "Qwen3.5-4B Q4_K_M Vulkan24/CPU4/batch6. Actual health and model_path confirmed23:42; revalidate identity before any stop.",
+  "active_model": "Fresh normal4B native/loaded-path/health/default receipt verified in FINAL_RUNTIME01.json; post-experiment real nonthinking response in FINAL_NORMAL_REQUEST01.json. PID22912 is historical; fresh identity required.",
   "download": {
     "session_id": 37969,
-    "pid": 13144,
-    "created_utc": "2026-12-30T21:40:21.3712510Z",
-    "observed_live": "2026-12-30T21:42:32.628172+00:00",
-    "actual_open_file_bytes": 4837001831,
+    "state": "TERMINAL exit0/collected. Full9B file SHA verified by installer; INSTALL_larger.json and attribution saved. No active downloader.",
     "expected_bytes": 5627044256,
-    "previous_session": 18851,
-    "previous_state": "terminal exit1 at90-minute cap, collected; no longer live",
-    "resume_offset": 4787718759,
-    "state": "single writer confirmed live; resumed and bytes grew; staging only. Next90-minute cap around02:10 local. Never duplicate/restart on observation timeout."
+    "sha256": "cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13",
+    "evidence": "INSTALL_LARGER_COMPLETE01.json",
+    "header_matches_partial": true
   },
-  "graphical_jobs": "None active; GUI4491/72120 and monitors96594/42237 terminal/collected. Scheduler idle23:42.",
+  "graphical_jobs": "None active; all GUI/headless/download/sampler sessions terminal and collected. Only75926 observes actual local model-server process.",
   "verified": "preparation_ui01 300.18768s/48 checks and prepare_latency_ui01 300.306066s/22 checks,12 genuine played replies total, stderr0, selected source stable and rehashed after commit. Native InputEvents, not human acceptance.",
   "limits": "Semantic quality incomplete; no universal latency/FPS guarantee. Initial lifecycle cold first11.6s remains recorded. No durable memory/chat actions.",
   "evidence": [
@@ -45,11 +41,11 @@
     "state": "session21699 terminal exit0/collected;24 genuine replies,46.772s diagnostic/48.653413s child, stderr0, sources stable and rehashed after commit; actual recorded actor-state fixture, not played world",
     "manual_review": "18 PASS,3 FAIL,3 UNCLEAR. No semantic acceptance. See MODERN_OBSERVED_REVIEW01.json."
   },
-  "next": "Poll exact downloader; after full hash/receipt compare verified9B on frozen observed-state corpus and real game if memory/quality promising. No more random4B prompt/sampler variants.",
-  "launcher_checkpoint": "480b37aa0f211032f078066dc28338d6293dde72",
+  "next": "No validated generation candidate. Address reliable state-grounded speech using frozen rubric and held-out actual-game review. Automatic goal is usageLimited; user/system controls resumption. No stage2.",
+  "launcher_checkpoint": "c959a5354572832280105cb22c24bbac4c6ba53e",
   "launcher_recovery": "Old HTTP503 owned-process stop defect reproduced;9 redirected-port/native-process cases PASS; restart intercepted before replacement; actual healthy4B reuse preserved PID/creation/receipt/record. No real model stop.",
   "header_checkpoint": "91678ed9bcb536f9a61aea195f403bdb49c737e6",
-  "header_inspection": "Bounded read-only ~11MB headers; actual4B runtime independently matched four fields.9B partial still not full-hash verified/loaded. b13368 positive ngl includes output plus ngl-1 repeating blocks.",
+  "header_inspection": "Full9B hash verified, complete header matches prior bounded partial inspection. Actual9B trial startup verified; no acceptance.",
   "provisional_9B_profile": {
     "implemented": true,
     "ngl_including_output": 12,
@@ -60,8 +56,55 @@
     "batch_tokens": 64,
     "microbatch_tokens": 64,
     "slots": 1,
-    "acceptance": "No actual9B fit or quality acceptance; full hash/receipt required first",
-    "actual_9B_startup_verified": false
+    "acceptance": "Actual load verified, two24-answer diagnostics rejected semantically. No9B game-fit/graphical acceptance; rolled back to4B.",
+    "actual_9B_startup_verified": true
   },
-  "launcher_trial": "Explicit -TrialLarger requires complete pinned9B/receipt, explicit backend/GPU<=12; b64/ub64, context4096, one slot. Never promotes normal receipt. 11 preflight guards +9 process-control checks passed; real4B reuse identity/receipts preserved. Real9B startup still untested."
+  "launcher_trial": "Explicit9B trial verified actual startup; default receipt unchanged.9B rejected in two tested prompt profiles; actual4B rollback verified.",
+  "ongoing_real_recovery": {
+    "status": "TERMINAL; first FAILED, replay PASS",
+    "evidence": "REAL_MODEL_RECOVERY01.md",
+    "replay": "300.159131s actual graphical observation,17 checks,stderr0; actual process interruption/restart and genuine reply after recovery. Functional PASS, bad semantic reply retained."
+  },
+  "source_pending": "Only diagnostic tools/report changes in this continuation; game unchanged. Saved with final handoff in the local isolated branch. Unrelated generated imports/evidence left intact.",
+  "larger_quality": {
+    "production_prompt": "17 PASS/6 FAIL/1 UNCLEAR",
+    "english_diagnostic": "16 PASS/5 FAIL/3 UNCLEAR",
+    "decision": "Neither profile accepted; full9B remains installed but not default",
+    "evidence": [
+      "LARGER_OBSERVED_REVIEW01.json",
+      "LARGER_ENGLISH_REVIEW01.json",
+      "LARGER_ROLLBACK01.json"
+    ]
+  },
+  "state_tail": {
+    "first": "STATE_TAIL_OBSERVED01.json FAIL24 transport errors, unavailable/loading server",
+    "second": "STATE_TAIL_OBSERVED02.json FAIL24 HTTP500, template requires only initial system",
+    "third": "STATE_TAIL_OBSERVED03.json24 genuine replies,86777ms, sources stable,13PASS/6FAIL/5UNCLEAR, no integration",
+    "review": "STATE_TAIL_REVIEW03.json",
+    "decision": "Rejected; wrong zero-balance and known hiring-state answers persist; median3247ms vs baseline1642.5ms, not matched performance trial."
+  },
+  "goal_status_note": "Tool cannot reactivate usage-limited goals; user/system controls resumption. Do not claim automatic goal work remains active after this turn.",
+  "deliberation": {
+    "evidence": "DELIBERATION_REVIEW01.json",
+    "status": "TERMINAL session22712 exit0/collected,24 HTTP200 diagnostic requests, but card-thinking produced zero final answers in all8 at512-token bound. Neither nonthinking profile fixed factual errors. No semantic acceptance."
+  },
+  "heldout": {
+    "evidence": "HELDOUT_REVIEW01.md",
+    "actual_seconds": 300.32497,
+    "functional_checks": 29,
+    "semantic": "6PASS/4FAIL/2UNCLEAR",
+    "median_total_ms": 2829.5,
+    "first_reply_ms": 11213,
+    "later_world": "Both NPC/player died in normal simulation; no five-minute continuous-dialogue claim."
+  },
+  "reasoning_control": {
+    "evidence": "REASONING_CONTROL_REVIEW01.json",
+    "status": "TERMINAL session70642 exit0/collected;24 successful real control calls;110163ms;14PASS/6FAIL/4UNCLEAR; analysis spill atturn3; rejected/no integration",
+    "median_total_ms": 3892,
+    "median_first_token_ms": 2984.5
+  },
+  "final_runtime_evidence": [
+    "FINAL_RUNTIME01.json",
+    "FINAL_NORMAL_REQUEST01.json"
+  ]
 }
