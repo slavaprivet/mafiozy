@@ -245,9 +245,10 @@ func open() -> void:
 	_record("opened")
 	_entry.grab_focus.call_deferred()
 	if history.is_empty() and not _prepared_once and _preparation_id == 0:
-		# Prepare the exact current system prefix while the visitor writes. This
-		# diagnostic greeting and its one-token result never enter history or UI.
-		_begin_preparation(_messages_for("Привет."), "open")
+		# The actor's existing process stops it while this window is open. Forecast
+		# that opening state instead of caching its transient pre-pause velocity.
+		# Real submit() still reads the actual current state without modification.
+		_begin_preparation(_opening_preparation_messages(), "open")
 	if _preparation_id != 0:
 		_status.text = "Локальная модель подготавливается · сообщение можно отправить сразу."
 

@@ -1,0 +1,9 @@
+{
+  "previous_goal_turn": "progress: product startup implementation, two real model runs and preserved11.9s counterexample changed next action",
+  "base_checkpoint": "42982aa2a3e1557af4999161cdf4bece4691f520",
+  "hypothesis": "Open prepares current movement before NPC process stops it; actual native-text submit later observes stationary state. This is not yet proven.",
+  "prior_server_log_sha256": "75818396012f5b41deb0fbf2d8a83d2169d5557add9565d6550b04e938fccfec",
+  "observed_prior_server": "LCP similarity drops from0.972 to0.457 for optional prep, task40 cancelled, next task42 refills463 tokens; cold prompt eval7101ms plus queue/cache overhead. This shows a changed prefix, not its exact cause.",
+  "diagnostic": "cancel_context01 captures complete actual preparation/real payloads without changing product or adding input waits",
+  "acceptance": "If movement-only mismatch confirmed, change optional preparation forecast only; preserve every actual request/state/history. Repeat real lifecycle and matched context capture, source pins, frozen26 context invariants, record all slow cases. Stage1 and full sandbox remain incomplete."
+}

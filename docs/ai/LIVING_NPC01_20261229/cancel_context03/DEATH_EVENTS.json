@@ -1,0 +1,440 @@
+{
+  "damage_result": {
+    "damage": 1000.0,
+    "dead": true,
+    "ok": true
+  },
+  "events": [
+    {
+      "data": {},
+      "kind": "installed",
+      "ms": 16372
+    },
+    {
+      "data": {
+        "already_finished": true,
+        "fingerprint": "b31322166e9d0ec475193911412f7672b00f6688011daa316a802ee22141a09c",
+        "id": 1,
+        "origin": "startup_opening_context",
+        "started_ms": 8833
+      },
+      "kind": "preparation_adopted",
+      "ms": 16372
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 1,
+        "origin": "startup_opening_context",
+        "stats": {
+          "bytes": 601,
+          "cleanup_ms": 0.0,
+          "elapsed_ms": 7539,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": true,
+          "preparation_network_ms": 6187,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": true,
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 463.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 464.0
+          }
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 16372
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 30707
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 30718
+    },
+    {
+      "data": {
+        "id": 2
+      },
+      "kind": "request_started",
+      "ms": 32320
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 2,
+        "stats": {
+          "bytes": 7420,
+          "cleanup_ms": 0.037,
+          "elapsed_ms": 2350,
+          "first_token_ms": 503,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 27.0,
+            "prompt_tokens": 466.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 447.0
+            },
+            "total_tokens": 493.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 34669
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 34728
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 34738
+    },
+    {
+      "data": {
+        "id": 3,
+        "origin": "open",
+        "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "kind": "preparation_started",
+      "ms": 34738
+    },
+    {
+      "data": {
+        "id": 3,
+        "origin": "open"
+      },
+      "kind": "preparation_cancelled",
+      "ms": 34800
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 34809
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 34931
+    },
+    {
+      "data": {
+        "id": 4,
+        "origin": "open",
+        "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "kind": "preparation_started",
+      "ms": 34932
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 4,
+        "origin": "open",
+        "stats": {
+          "bytes": 589,
+          "cleanup_ms": 0.0,
+          "elapsed_ms": 321,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": true,
+          "preparation_network_ms": 302,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": true,
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 463.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 459.0
+            },
+            "total_tokens": 464.0
+          }
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 35253
+    },
+    {
+      "data": {
+        "id": 5
+      },
+      "kind": "request_started",
+      "ms": 35342
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 5,
+        "stats": {
+          "bytes": 7698,
+          "cleanup_ms": 0.064,
+          "elapsed_ms": 2260,
+          "first_token_ms": 476,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 28.0,
+            "prompt_tokens": 463.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 447.0
+            },
+            "total_tokens": 491.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 37601
+    },
+    {
+      "data": {
+        "id": 6
+      },
+      "kind": "request_started",
+      "ms": 38571
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 6,
+        "stats": {
+          "bytes": 17321,
+          "cleanup_ms": 0.062,
+          "elapsed_ms": 5348,
+          "first_token_ms": 965,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 67.0,
+            "prompt_tokens": 518.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 459.0
+            },
+            "total_tokens": 585.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 43918
+    },
+    {
+      "data": {
+        "id": 7
+      },
+      "kind": "request_started",
+      "ms": 43986
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 7,
+        "stats": {
+          "bytes": 10637,
+          "cleanup_ms": 0.048,
+          "elapsed_ms": 4817,
+          "first_token_ms": 2351,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 40.0,
+            "prompt_tokens": 601.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 514.0
+            },
+            "total_tokens": 641.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 48802
+    },
+    {
+      "data": {
+        "id": 8
+      },
+      "kind": "request_started",
+      "ms": 49608
+    },
+    {
+      "data": {
+        "id": 8
+      },
+      "kind": "request_cancelled",
+      "ms": 49675
+    },
+    {
+      "data": {
+        "id": 9
+      },
+      "kind": "request_started",
+      "ms": 50844
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 9,
+        "stats": {
+          "bytes": 6217,
+          "cleanup_ms": 0.059,
+          "elapsed_ms": 2485,
+          "first_token_ms": 1056,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 22.0,
+            "prompt_tokens": 656.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 597.0
+            },
+            "total_tokens": 678.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 53328
+    },
+    {
+      "data": {
+        "id": 10
+      },
+      "kind": "request_started",
+      "ms": 53768
+    },
+    {
+      "data": {
+        "id": 10
+      },
+      "kind": "request_cancelled",
+      "ms": 53783
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 53791
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 54827
+    },
+    {
+      "data": {
+        "id": 11
+      },
+      "kind": "request_started",
+      "ms": 55201
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 11,
+        "stats": {
+          "bytes": 7935,
+          "cleanup_ms": 0.038,
+          "elapsed_ms": 2753,
+          "first_token_ms": 881,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 29.0,
+            "prompt_tokens": 697.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 652.0
+            },
+            "total_tokens": 726.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 57953
+    },
+    {
+      "data": {
+        "appearance": "parchment"
+      },
+      "kind": "appearance_changed",
+      "ms": 58021
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 58072
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 58117
+    },
+    {
+      "data": {
+        "id": 12
+      },
+      "kind": "request_started",
+      "ms": 58567
+    },
+    {
+      "data": {
+        "reason": "Разговор недоступен: персонаж погиб."
+      },
+      "kind": "unavailable",
+      "ms": 58785
+    },
+    {
+      "data": {
+        "id": 12
+      },
+      "kind": "request_cancelled",
+      "ms": 58785
+    },
+    {
+      "data": {},
+      "kind": "closed",
+      "ms": 58794
+    }
+  ]
+}

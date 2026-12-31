@@ -1,0 +1,32 @@
+{
+  "engine": {
+    "build": "official",
+    "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "hex": 263938,
+    "major": 4,
+    "minor": 7,
+    "patch": 2,
+    "status": "stable",
+    "string": "4.7.2-stable (official)",
+    "timestamp": 0
+  },
+  "project": "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk/",
+  "scope": "Selected relevant source files, not a full asset manifest",
+  "selected_source_files": {
+    "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_cancel_context01.gd": "60f073d32fafba6e590074446a89cf390b7d9a27a0155d129b11f178e3ea77f3",
+    "res://project.godot": "386c7db0c88f6a8b93f8d5b50a936bda9e430cbca02776a87b432144881b4db7",
+    "res://scenes/castle.tscn": "d9494e7d83d8a928a327ccbdfbd3cab0ffdd3af25382e1271596b7dbb8a1be80",
+    "res://scripts/enemies/arrow60.gd": "673c412751e6047c50b4bddde5745818d4c2973f66b38382791b5895d0d2a62d",
+    "res://scripts/main.gd": "79cdf0926e7ee01373aea18f5370f07c9d389d683063fdd17452306b2f13b845",
+    "res://scripts/npc/conversation01.gd": "9934ab2a72818c755792c048b6c58dfb2b33ce3fb679b922421db22b7813e7e5",
+    "res://scripts/npc/dialogue_log01.gd": "e419b5e9c90ce4f6dad5f906a3407aaf3bdb2176043315b3bb7f67a10c9890c2",
+    "res://scripts/npc/dialogue_theme01.gd": "02d5b3889985ce402d66b873b3705ab330d3dcc2fb1299a3476e7c0c171c01e1",
+    "res://scripts/npc/local_model01.gd": "901f5987faf295f34c5e36c424fdcb11e646c3bdae5897379a8f7e1725e9edc4",
+    "res://scripts/npc/portrait01.gd": "5ad5fed3cda6031aa22291f209dab59bb53dc0c4c0de6f117117aa6c9ee486bf",
+    "res://scripts/npc/preparation_worker01.gd": "22fd0f6755ceedc757cc9bef05f69b9687adb596519bd9b83895886231034223",
+    "res://scripts/preview_player.gd": "b0e284a5fc34687893e79c7cd13918e776b356fe677ddb14c4df5c03f317b239",
+    "res://scripts/tests/observe_npc_chat01.gd": "86ce8ff2cb5bdee2ebd6a8deb19ce1de67bc6a77c1e857f0af8f965e27e2e62f",
+    "res://scripts/trade/villager60.gd": "0e68279acafb4ace4a0f0b9e8da4f826c6d3ab6e6b201fdc394c768b98652014",
+    "res://scripts/weapons/sword_prototype.gd": "7815b3bd92f1ef38e8ff251117c97ae402cf2168a91bb88e79463d021a3dc8c2"
+  }
+}

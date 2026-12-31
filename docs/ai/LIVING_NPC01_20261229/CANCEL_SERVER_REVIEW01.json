@@ -1,0 +1,19 @@
+{
+  "scope": "Owned launcher archives copied at next restart, chronological corroboration of payload captures; not independent PID attestation",
+  "rows": [
+    {
+      "file": "CANCEL_SERVER01.log",
+      "launcher_archive": "server.20261231T123149764.stderr.log",
+      "sha256": "f73ff1254dce5f713d8329d7dd93b4e463e88382f17d463a5673ca3902035e4d",
+      "lcp_min": 0.456,
+      "cache_room_evictions": 1
+    },
+    {
+      "file": "CANCEL_SERVER02.log",
+      "launcher_archive": "server.20261231T123817666.stderr.log",
+      "sha256": "a5f271c1849f94d9074e0e0925288b073a8e705505ae6f76300635907215b47f",
+      "lcp_min": 0.838,
+      "cache_room_evictions": 0
+    }
+  ]
+}

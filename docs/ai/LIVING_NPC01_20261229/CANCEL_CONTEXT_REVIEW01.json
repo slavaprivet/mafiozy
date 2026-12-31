@@ -1,0 +1,56 @@
+{
+  "scope": "Live unchanged-product payload capture. Whole-run collection pending; no source mutation during active GUI.",
+  "row": 1,
+  "only_system_difference_is_moving_to_stationary": true,
+  "preparation_system_sha256": "5d53060e0c2b72bbb7402197ec0a805114c4cff977f6e26698f747eb91adfd21",
+  "real_system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0",
+  "state_before_native_typing": {
+    "голоден": false,
+    "жив": true,
+    "занятие": "Лесоруб",
+    "занятие сейчас": "разговаривает с собеседником",
+    "здоровье": 100.0,
+    "имя": "Мирослав",
+    "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+    "нанят": false,
+    "перемещение сейчас": "движется",
+    "приказ": null,
+    "состояние": "не нанят"
+  },
+  "state_after_native_submit": {
+    "голоден": false,
+    "жив": true,
+    "занятие": "Лесоруб",
+    "занятие сейчас": "разговаривает с собеседником",
+    "здоровье": 100.0,
+    "имя": "Мирослав",
+    "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+    "нанят": false,
+    "перемещение сейчас": "стоит на месте",
+    "приказ": null,
+    "состояние": "не нанят"
+  },
+  "actual_stats": {
+    "bytes": 6701,
+    "cleanup_ms": 0.041,
+    "elapsed_ms": 12881,
+    "first_token_ms": 11411,
+    "http_code": 200,
+    "model": "npc-local",
+    "preparation": false,
+    "preparation_network_ms": -1,
+    "streaming": true,
+    "threaded_preparation": false,
+    "truncated": false,
+    "usage": {
+      "completion_tokens": 24.0,
+      "prompt_tokens": 463.0,
+      "prompt_tokens_details": {
+        "cached_tokens": 0.0
+      },
+      "total_tokens": 487.0
+    }
+  },
+  "raw_sha256_at_review": "2c2c11c160454e4afb370fa020acda4c843b3c688a8bfaa2f66a83349dbb1457",
+  "conclusion": "Preparation snapshots transient movement before the existing NPC process pauses for open conversation; real request after native typing is stationary. Current open() uses _messages_for instead of existing stationary opening forecast."
+}

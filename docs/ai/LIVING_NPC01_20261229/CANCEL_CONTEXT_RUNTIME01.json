@@ -1,0 +1,23 @@
+{
+  "record": {
+    "threads": 4,
+    "pid": 9652,
+    "microbatch_tokens": 128,
+    "batch_tokens": 128,
+    "started_utc": "2026-12-31T12:28:08.7612548Z",
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "cache_ram_mib": 256,
+    "test_slot_maintenance": false,
+    "gpu_layers": 24,
+    "context": 4096,
+    "trial_larger": false,
+    "batch_threads": 6,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "backend": "vulkan",
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions"
+  },
+  "scope": "Fresh normal model before unchanged-product cancellation context diagnostic",
+  "actual_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "observed_utc": "2026-12-31T12:28:12.4927223Z"
+}
