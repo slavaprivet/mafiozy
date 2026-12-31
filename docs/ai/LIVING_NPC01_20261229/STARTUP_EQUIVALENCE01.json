@@ -1,0 +1,111 @@
+{
+  "checks": [
+    {
+      "case": "frozen_real_request_0",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_1",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_2",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_3",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_4",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_5",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_6",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_7",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_8",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_9",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_10",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_11",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_12",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_13",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_14",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_15",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_16",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_17",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_18",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_19",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_20",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_21",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_22",
+      "passed": true
+    },
+    {
+      "case": "frozen_real_request_23",
+      "passed": true
+    },
+    {
+      "case": "forecast_does_not_change_closed_actor_state",
+      "passed": true
+    },
+    {
+      "case": "native_walk_fixture_compiles",
+      "passed": true
+    }
+  ],
+  "conversation_sha256": "9934ab2a72818c755792c048b6c58dfb2b33ce3fb679b922421db22b7813e7e5",
+  "passed": true,
+  "scope": "Offline invariant against24 frozen real production request contexts: real prompts/history unchanged; preparation forecast cannot change actual state. No model replies or live-world acceptance."
+}

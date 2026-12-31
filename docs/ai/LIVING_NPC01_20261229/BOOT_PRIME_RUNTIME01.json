@@ -1,0 +1,23 @@
+{
+  "observed_utc": "2026-12-31T12:04:35.1203580Z",
+  "actual_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "record": {
+    "context": 4096,
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "pid": 17720,
+    "started_utc": "2026-12-31T12:04:31.3838174Z",
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "cache_ram_mib": 256,
+    "backend": "vulkan",
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "microbatch_tokens": 128,
+    "gpu_layers": 24,
+    "threads": 4,
+    "test_slot_maintenance": false,
+    "trial_larger": false,
+    "batch_threads": 6,
+    "batch_tokens": 128,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf"
+  },
+  "scope": "Fresh normal4B before boot-profile forecast experiment; no prior chat request."
+}

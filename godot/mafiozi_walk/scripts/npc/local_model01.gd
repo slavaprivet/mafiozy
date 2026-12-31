@@ -6,12 +6,18 @@ signal finished(request_id: int, reply: String, failure: String, stats: Dictiona
 signal partial(request_id: int, text: String, stats: Dictionary)
 
 const ENDPOINT := "http://127.0.0.1:8086/v1/chat/completions"
+const LOCAL_PORT := 8086
+const PreparationWorker = preload("res://scripts/npc/preparation_worker01.gd")
 const MAX_INPUT := 800
 const MAX_CONTEXT_CHARS := 7000
 const MAX_REPLY := 4000
 
 var timeout_seconds := 60.0
 var _client: HTTPClient
+var _preparation_thread: Thread
+var _preparation_worker: PreparationWorker
+var _worker_id := 0
+var _preparation_network_ms := -1
 var _serial := 0
 var _active := 0
 var _preparing := false
@@ -30,6 +36,7 @@ var _usage: Dictionary = {}
 var _truncated := false
 var _first_token_ms := -1
 var _last_partial_ms := 0
+var _startup_preparation: Dictionary = {} # One bounded, single-claim prefix job.
 
 
 func busy() -> bool:
@@ -38,14 +45,38 @@ func busy() -> bool:
 
 func start(messages: Array) -> Dictionary:
 	# A real player message always takes priority over optional prefix preparation.
+	var submitted := Time.get_ticks_msec()
 	if _preparing: cancel(_active)
-	return _start(messages, false)
+	_collect_preparation()
+	var result := _start(messages, false)
+	if result.get("ok", false): _started = submitted # Includes cancellation cleanup.
+	return result
 
 
 func prepare(messages: Array) -> Dictionary:
-	# Same bounded asynchronous transport; at most one generated token, discarded
-	# by the conversation component. Never displace a real request for preparation.
+	# At most one worker, including a briefly retiring cancelled preparation.
+	_collect_preparation()
+	if _preparation_thread != null: return {"ok": false, "error": "Предыдущая подготовка завершается."}
 	return _start(messages, true)
+
+
+func prepare_startup(messages: Array) -> Dictionary:
+	if not _startup_preparation.is_empty() and not _startup_preparation.claimed:
+		return {"ok": false, "error": "Начальная подготовка уже запрошена."}
+	var result := prepare(messages)
+	if result.get("ok", false):
+		_startup_preparation = {"fingerprint": JSON.stringify(messages).sha256_text(),
+			"request_id": result.request_id, "started_ms": _started,
+			"claimed": false, "finished": false, "failure": "", "stats": {}}
+	return result
+
+
+func claim_startup_preparation(messages: Array) -> Dictionary:
+	_collect_preparation()
+	if _startup_preparation.is_empty() or _startup_preparation.claimed \
+		or _startup_preparation.fingerprint != JSON.stringify(messages).sha256_text(): return {}
+	_startup_preparation.claimed = true
+	return _startup_preparation.duplicate(true)
 
 
 func _start(messages: Array, preparation: bool) -> Dictionary:
@@ -61,6 +92,8 @@ func _start(messages: Array, preparation: bool) -> Dictionary:
 		chars += str(message.content).length()
 	if chars > MAX_CONTEXT_CHARS:
 		return {"ok": false, "error": "Превышен размер контекста разговора."}
+	# Any later request may replace the server's prefix. Never adopt an old job.
+	_startup_preparation.clear()
 	_serial += 1
 	_active = _serial
 	_preparing = preparation
@@ -78,14 +111,31 @@ func _start(messages: Array, preparation: bool) -> Dictionary:
 	_truncated = false
 	_first_token_ms = -1
 	_last_partial_ms = 0
-	_payload = JSON.stringify({"model": "npc-local", "messages": messages, "stream": true,
-		"stream_options": {"include_usage": true}, "temperature": 0.35,
+	_preparation_network_ms = -1
+	var payload := {"model": "npc-local", "messages": messages, "stream": not preparation,
+		"temperature": 0.35,
 		"chat_template_kwargs": {"enable_thinking": false}, "reasoning_effort": "none",
-		"max_tokens": 1 if preparation else 128, "cache_prompt": true})
+		"max_tokens": 1 if preparation else 128, "cache_prompt": true}
+	if not preparation: payload["stream_options"] = {"include_usage": true}
+	_payload = JSON.stringify(payload)
+	if preparation:
+		_client = null
+		_preparation_worker = PreparationWorker.new()
+		_preparation_thread = Thread.new()
+		_worker_id = _active
+		var prepared := _preparation_thread.start(_preparation_worker.run.bind(_payload, int(timeout_seconds * 1000.0), LOCAL_PORT))
+		if prepared != OK:
+			_preparation_thread = null
+			_preparation_worker = null
+			_worker_id = 0
+			_active = 0
+			_preparing = false
+			return {"ok": false, "error": "Не удалось подготовить локальную модель (%d)." % prepared}
+		return {"ok": true, "request_id": _active}
 	_client = HTTPClient.new()
 	_client.blocking_mode_enabled = false
 	_client.read_chunk_size = 4096
-	var error := _client.connect_to_host("127.0.0.1", 8086)
+	var error := _client.connect_to_host("127.0.0.1", LOCAL_PORT)
 	if error != OK:
 		_client.close()
 		_active = 0
@@ -100,10 +150,12 @@ func cancel(request_id: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	_collect_preparation()
 	if _active == 0: return
 	if Time.get_ticks_msec() - _started >= int(timeout_seconds * 1000.0):
 		_finish("Модель не ответила вовремя. Можно повторить запрос.")
 		return
+	if _preparing: return
 	if _headers_seen and _client.get_status() in [HTTPClient.STATUS_CONNECTED, HTTPClient.STATUS_DISCONNECTED]:
 		_body_complete()
 		return
@@ -231,6 +283,8 @@ func _body_complete() -> void:
 func _stats() -> Dictionary:
 	return {"elapsed_ms": Time.get_ticks_msec() - _started, "http_code": _code,
 		"preparation": _preparing,
+		"threaded_preparation": _preparing,
+		"preparation_network_ms": _preparation_network_ms,
 		"bytes": _bytes, "first_token_ms": _first_token_ms, "streaming": _stream,
 		"truncated": _truncated, "model": _model, "usage": _usage}
 
@@ -242,7 +296,44 @@ func _finish(failure: String = "") -> void:
 	if failure.is_empty() and (reply.is_empty() or reply.length() > MAX_REPLY):
 		failure = "Ответ модели пуст или слишком длинный."
 	var stats := _stats()
-	_client.close()
+	var was_preparing := _preparing
 	_active = 0 # Clear/close before emitting: callbacks may start another request.
 	_preparing = false
+	var cleanup := Time.get_ticks_usec()
+	if _client != null: _client.close()
+	if was_preparing and _preparation_worker != null: _preparation_worker.cancel()
+	stats["cleanup_ms"] = float(Time.get_ticks_usec() - cleanup) / 1000.0
+	stats["elapsed_ms"] = Time.get_ticks_msec() - _started
+	if int(_startup_preparation.get("request_id", 0)) == id:
+		_startup_preparation["finished"] = true
+		_startup_preparation["failure"] = failure
+		_startup_preparation["stats"] = stats.duplicate(true)
 	finished.emit(id, reply if failure.is_empty() else "", failure, stats)
+
+
+func _collect_preparation() -> void:
+	if _preparation_thread == null or _preparation_thread.is_alive(): return
+	var result: Variant = _preparation_thread.wait_to_finish() # Already complete.
+	var id := _worker_id
+	_preparation_thread = null
+	_preparation_worker = null
+	_worker_id = 0
+	if id != _active or not _preparing: return
+	if not result is Dictionary:
+		_finish("Не удалось подготовить локальную модель.")
+		return
+	_code = int(result.http_code)
+	_buffer = result.body
+	_bytes = _buffer.size()
+	_preparation_network_ms = int(result.network_elapsed_ms)
+	if not str(result.failure).is_empty(): _finish(str(result.failure))
+	else: _body_complete()
+
+
+func _exit_tree() -> void:
+	if _preparation_worker != null: _preparation_worker.cancel()
+	if _preparation_thread != null:
+		_preparation_thread.wait_to_finish() # Nonblocking worker observes cancel flag.
+		_preparation_thread = null
+		_preparation_worker = null
+	if _client != null: _client.close()

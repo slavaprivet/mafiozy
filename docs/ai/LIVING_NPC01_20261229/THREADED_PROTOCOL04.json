@@ -1,0 +1,536 @@
+{
+  "blocked_end_unix_ms": 1798717661141,
+  "blocked_start_unix_ms": 1798717659640,
+  "checks": [
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "badjson",
+        "prep": false
+      },
+      "passed": true,
+      "result": {
+        "failure": "Локальная модель вернула некорректный ответ.",
+        "id": 1,
+        "reply": "",
+        "stats": {
+          "bytes": 1,
+          "cleanup_ms": 0.047,
+          "elapsed_ms": 16,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "nochoices",
+        "prep": false
+      },
+      "passed": true,
+      "result": {
+        "failure": "Локальная модель вернула некорректный ответ.",
+        "id": 2,
+        "reply": "",
+        "stats": {
+          "bytes": 2,
+          "cleanup_ms": 0.043,
+          "elapsed_ms": 21,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "wrongtype",
+        "prep": false
+      },
+      "passed": true,
+      "result": {
+        "failure": "Локальная модель вернула некорректный ответ.",
+        "id": 3,
+        "reply": "",
+        "stats": {
+          "bytes": 39,
+          "cleanup_ms": 0.077,
+          "elapsed_ms": 20,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "empty",
+        "prep": false
+      },
+      "passed": true,
+      "result": {
+        "failure": "Ответ модели пуст или слишком длинный.",
+        "id": 4,
+        "reply": "",
+        "stats": {
+          "bytes": 43,
+          "cleanup_ms": 0.037,
+          "elapsed_ms": 20,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "oversize",
+        "prep": false
+      },
+      "passed": true,
+      "result": {
+        "failure": "Ответ модели превысил допустимый размер.",
+        "id": 5,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.033,
+          "elapsed_ms": 14,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "status503",
+        "prep": false
+      },
+      "passed": true,
+      "result": {
+        "failure": "Локальная модель вернула ошибку HTTP 503. Повтори позже.",
+        "id": 6,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.031,
+          "elapsed_ms": 14,
+          "first_token_ms": -1,
+          "http_code": 503,
+          "model": "unknown",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "slow",
+        "prep": false
+      },
+      "passed": true,
+      "result": {
+        "failure": "Модель не ответила вовремя. Можно повторить запрос.",
+        "id": 7,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.042,
+          "elapsed_ms": 1000,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.062,
+      "case": {
+        "mode": "cancel",
+        "prep": false
+      },
+      "passed": true,
+      "result": {
+        "failure": "Запрос отменён.",
+        "id": 8,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.038,
+          "elapsed_ms": 96,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "badjson",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "Локальная модель вернула некорректный ответ.",
+        "id": 9,
+        "reply": "",
+        "stats": {
+          "bytes": 1,
+          "cleanup_ms": 0.001,
+          "elapsed_ms": 6,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": 6,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "nochoices",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "Локальная модель вернула некорректный ответ.",
+        "id": 10,
+        "reply": "",
+        "stats": {
+          "bytes": 2,
+          "cleanup_ms": 0.001,
+          "elapsed_ms": 7,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": 5,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "wrongtype",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "Локальная модель вернула некорректный ответ.",
+        "id": 11,
+        "reply": "",
+        "stats": {
+          "bytes": 39,
+          "cleanup_ms": 0.001,
+          "elapsed_ms": 21,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": 16,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "empty",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "Ответ модели пуст или слишком длинный.",
+        "id": 12,
+        "reply": "",
+        "stats": {
+          "bytes": 43,
+          "cleanup_ms": 0.001,
+          "elapsed_ms": 6,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": 6,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "oversize",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "Ответ модели превысил допустимый размер.",
+        "id": 13,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.001,
+          "elapsed_ms": 6,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": 4,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "status503",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "Локальная модель вернула ошибку HTTP 503. Повтори позже.",
+        "id": 14,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.0,
+          "elapsed_ms": 7,
+          "first_token_ms": -1,
+          "http_code": 503,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": 3,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "slow",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "Модель не ответила вовремя. Можно повторить запрос.",
+        "id": 15,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.003,
+          "elapsed_ms": 1000,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.024,
+      "case": {
+        "mode": "cancel",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "Запрос отменён.",
+        "id": 16,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.002,
+          "elapsed_ms": 97,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.022,
+      "case": {
+        "mode": "cancel_now",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "Запрос отменён.",
+        "id": 17,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.001,
+          "elapsed_ms": 1,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "buffered_utf8",
+        "prep": true
+      },
+      "passed": true,
+      "result": {
+        "failure": "",
+        "id": 18,
+        "reply": "Проверка UTF-8",
+        "stats": {
+          "bytes": 119,
+          "cleanup_ms": 0.001,
+          "elapsed_ms": 1502,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "protocol-fixture",
+          "preparation": true,
+          "preparation_network_ms": 6,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "cancel_ms": 0.0,
+      "case": {
+        "mode": "stream_utf8",
+        "prep": false
+      },
+      "passed": true,
+      "result": {
+        "failure": "",
+        "id": 19,
+        "reply": "Проверка UTF-8",
+        "stats": {
+          "bytes": 227,
+          "cleanup_ms": 0.039,
+          "elapsed_ms": 83,
+          "first_token_ms": 82,
+          "http_code": 200,
+          "model": "protocol-fixture",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "case": "real_start_preempts_threaded_preparation",
+      "passed": true,
+      "start_call_ms": 0.275
+    },
+    {
+      "case": "late_cancelled_response_cannot_finish_new_request",
+      "passed": true
+    },
+    {
+      "case": "exit_during_preparation_is_bounded",
+      "exit_ms": 1.005,
+      "passed": true
+    }
+  ],
+  "production_source_sha256": "58b7eece63cd0c13faa37949331a395d40d3d462706ee0b4febe18bcf072a998",
+  "scope": "Controlled HTTP faults/UTF8 on18086; actual product source with only two port literals replaced in-memory. NOT model/NPC inference.1.5s main-thread blocking is fixture-only. Server request timestamps independently prove worker I/O during that interval.",
+  "status": "completed"
+}

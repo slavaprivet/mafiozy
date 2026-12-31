@@ -1,0 +1,18 @@
+{
+  "scope": "Protocol/UTF8/failure fixture only on18086, NOT actual model/NPC acceptance",
+  "checks": 22,
+  "all_pass": true,
+  "server_received_during_main_thread_block": [
+    1798717659642
+  ],
+  "main_thread_block": [
+    1798717659640,
+    1798717661141
+  ],
+  "max_cancel_ms": 0.062,
+  "priority_start_ms": 0.275,
+  "exit_ms": 1.005,
+  "production_root_source_matches": true,
+  "worker_sha256_after_run": "22fd0f6755ceedc757cc9bef05f69b9687adb596519bd9b83895886231034223",
+  "reference": "https://docs.godotengine.org/en/stable/tutorials/performance/using_multiple_threads.html"
+}

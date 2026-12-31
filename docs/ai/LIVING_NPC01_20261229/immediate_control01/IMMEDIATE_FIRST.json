@@ -1,0 +1,149 @@
+{
+  "before": {
+    "events": [
+      {
+        "data": {},
+        "kind": "installed",
+        "ms": 14165
+      },
+      {
+        "data": {
+          "id": 1,
+          "origin": "scene_ready_opening_context",
+          "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+        },
+        "kind": "preparation_started",
+        "ms": 25063
+      },
+      {
+        "data": {
+          "appearance": "dark"
+        },
+        "kind": "appearance_changed",
+        "ms": 28850
+      },
+      {
+        "data": {},
+        "kind": "opened",
+        "ms": 28860
+      }
+    ],
+    "preparation_id": 1,
+    "prepared_before_typing": false,
+    "state": {
+      "голоден": false,
+      "жив": true,
+      "занятие": "Лесоруб",
+      "занятие сейчас": "разговаривает с собеседником",
+      "здоровье": 100.0,
+      "имя": "Мирослав",
+      "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+      "нанят": false,
+      "перемещение сейчас": "стоит на месте",
+      "приказ": null,
+      "состояние": "не нанят"
+    }
+  },
+  "events": [
+    {
+      "data": {},
+      "kind": "installed",
+      "ms": 14165
+    },
+    {
+      "data": {
+        "id": 1,
+        "origin": "scene_ready_opening_context",
+        "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "kind": "preparation_started",
+      "ms": 25063
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 28850
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 28860
+    },
+    {
+      "data": {
+        "failure": "Запрос отменён.",
+        "id": 1,
+        "origin": "scene_ready_opening_context",
+        "stats": {
+          "bytes": 0,
+          "elapsed_ms": 5481,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": true,
+          "streaming": true,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 30543
+    },
+    {
+      "data": {
+        "id": 2
+      },
+      "kind": "request_started",
+      "ms": 30544
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 2,
+        "stats": {
+          "bytes": 4267,
+          "elapsed_ms": 4430,
+          "first_token_ms": 3477,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "streaming": true,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 14.0,
+            "prompt_tokens": 466.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 447.0
+            },
+            "total_tokens": 480.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 34973
+    }
+  ],
+  "reply": "Я Мирослав. Лесоруб из старого поселения.",
+  "reply_ok": true,
+  "scope": "Actual castle, observer's normal auto-open first E and immediate native text entry. No extra walk/wait or injected reply. Fresh-model identity must be corroborated externally. No universal latency or semantic acceptance.",
+  "stats": {
+    "bytes": 4267,
+    "elapsed_ms": 4430,
+    "first_token_ms": 3477,
+    "http_code": 200,
+    "model": "npc-local",
+    "preparation": false,
+    "streaming": true,
+    "truncated": false,
+    "usage": {
+      "completion_tokens": 14.0,
+      "prompt_tokens": 466.0,
+      "prompt_tokens_details": {
+        "cached_tokens": 447.0
+      },
+      "total_tokens": 480.0
+    }
+  }
+}

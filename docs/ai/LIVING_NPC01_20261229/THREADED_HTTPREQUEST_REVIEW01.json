@@ -1,0 +1,39 @@
+{
+  "status": "rejected_restored_baseline",
+  "evidence": "THREADED_PROTOCOL03.json",
+  "failed": [
+    {
+      "cancel_ms": 0.002,
+      "case": {
+        "mode": "cancel",
+        "prep": true
+      },
+      "passed": false,
+      "result": {
+        "failure": "Модель не ответила вовремя. Можно повторить запрос.",
+        "id": 16,
+        "reply": "",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.002,
+          "elapsed_ms": 1,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": true,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      }
+    },
+    {
+      "case": "real_start_preempts_threaded_preparation",
+      "passed": false,
+      "start_call_ms": 7920.803
+    }
+  ],
+  "reason": "Actual foreground start spent7920.803ms cancelling threaded HTTPRequest waiting on slow server. Preparation cancellation/timeout can block main thread. Not acceptable for game. Initial protocol01 parse error and protocol02 expired40s fixture preserved separately.",
+  "next": "Use one bounded nonblocking HTTPClient worker with cancellation flag and join only after completion; no game source adoption until genuine tests."
+}

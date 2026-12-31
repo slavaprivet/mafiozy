@@ -1,0 +1,26 @@
+{
+  "actual_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "scope": "Fresh normal model before product startup integration01. No test bootstrap or prior chat.",
+  "observed_utc": "2026-12-31T12:13:44.8040888Z",
+  "health": {
+    "status": "ok"
+  },
+  "record": {
+    "context": 4096,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "started_utc": "2026-12-31T12:13:41.0792953Z",
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "batch_threads": 6,
+    "batch_tokens": 128,
+    "gpu_layers": 24,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "trial_larger": false,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "microbatch_tokens": 128,
+    "cache_ram_mib": 256,
+    "threads": 4,
+    "pid": 23392,
+    "test_slot_maintenance": false,
+    "backend": "vulkan"
+  }
+}

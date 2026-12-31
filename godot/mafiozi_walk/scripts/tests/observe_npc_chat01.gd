@@ -195,6 +195,7 @@ func source_pins() -> Dictionary:
 			"res://scripts/main.gd", "res://scripts/trade/villager60.gd",
 			"res://scripts/enemies/arrow60.gd", "res://scripts/preview_player.gd",
 			"res://scripts/weapons/sword_prototype.gd", "res://scripts/npc/local_model01.gd",
+			"res://scripts/npc/preparation_worker01.gd",
 			"res://scripts/npc/conversation01.gd", "res://scripts/npc/dialogue_log01.gd",
 			"res://scripts/npc/dialogue_theme01.gd", "res://scripts/npc/portrait01.gd",
 			"res://scripts/tests/observe_npc_chat01.gd", get_script().resource_path]:

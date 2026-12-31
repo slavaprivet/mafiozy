@@ -1,0 +1,56 @@
+{
+  "checks": [
+    {
+      "case": "startup_submitted",
+      "passed": true
+    },
+    {
+      "case": "duplicate_startup_rejected",
+      "passed": true
+    },
+    {
+      "case": "mismatch_not_claimed",
+      "passed": true
+    },
+    {
+      "case": "pending_claim_same_id",
+      "passed": true
+    },
+    {
+      "case": "pending_claim_only_once",
+      "passed": true
+    },
+    {
+      "case": "claimed_job_completes_once",
+      "passed": true
+    },
+    {
+      "case": "completed_mismatch_not_claimed",
+      "passed": true
+    },
+    {
+      "case": "completed_claim_has_actual_stats",
+      "passed": true
+    },
+    {
+      "case": "completed_claim_only_once",
+      "passed": true
+    },
+    {
+      "case": "failed_startup_claim_keeps_failure",
+      "passed": true
+    },
+    {
+      "case": "foreground_invalidates_unclaimed_startup_without_wait",
+      "passed": true
+    },
+    {
+      "case": "foreground_reply_survives_old_job",
+      "passed": true
+    }
+  ],
+  "foreground_start_ms": 0.301,
+  "passed": true,
+  "scope": "Protocol fixture only, NOT model/NPC acceptance",
+  "source_sha256": "901f5987faf295f34c5e36c424fdcb11e646c3bdae5897379a8f7e1725e9edc4"
+}

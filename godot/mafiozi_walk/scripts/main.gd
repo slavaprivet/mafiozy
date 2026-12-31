@@ -269,6 +269,10 @@ func _ready() -> void:
 	# The castle scene and --castle=1 are one isolated play mode. Resolve the flag
 	# before any city geometry, residents or services can be instantiated.
 	castle_map = castle_map or OS.get_cmdline_user_args().has("--castle=1")
+	if castle_map and "--npc-chat=1" in OS.get_cmdline_user_args() and Net.role != 2:
+		# Optional prefix inference overlaps early world construction on a bounded
+		# network worker. It never waits here or changes the actual NPC state.
+		load("res://scripts/npc/conversation01.gd").prepare_initial_profile(get_tree())
 	# A below-8 catch-up cap is available only as an explicit diagnostic override.
 	# Normal play must preserve real-time physics; city work is already spread by its
 	# simulation stride and the separate load-only cap below.

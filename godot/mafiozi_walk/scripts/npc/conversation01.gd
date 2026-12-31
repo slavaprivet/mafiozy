@@ -51,6 +51,22 @@ var _check_clock := 0.0
 var _health_at_open: Dictionary = {}
 
 
+static func prepare_initial_profile(tree: SceneTree) -> void:
+	# Forecast only: construct the existing actor's defaults without adding it to
+	# the world or running its lifecycle. Real requests always read the live actor.
+	if tree.root.get_node_or_null("LocalNpcModel01") != null: return
+	var defaults: CharacterBody3D = load("res://scripts/trade/villager60.gd").new()
+	var profile: Node = load("res://scripts/npc/conversation01.gd").new()
+	profile.actor = defaults
+	var messages: Array = profile._opening_preparation_messages()
+	var initial: Node = ModelService.new()
+	initial.name = "LocalNpcModel01"
+	tree.root.add_child(initial)
+	initial.prepare_startup(messages)
+	profile.free()
+	defaults.free()
+
+
 func install(actor_node: CharacterBody3D, player_node: Node3D) -> void:
 	actor = actor_node
 	player = player_node
@@ -63,6 +79,18 @@ func install(actor_node: CharacterBody3D, player_node: Node3D) -> void:
 	service.finished.connect(_reply)
 	service.partial.connect(_partial)
 	_record("installed")
+	# Reuse the exact startup context once; do not send a second preparation.
+	if nearby_preparation_enabled and availability(INF).is_empty():
+		var initial: Dictionary = service.claim_startup_preparation(_opening_preparation_messages())
+		if initial.is_empty(): return # Existing scene-ready fallback stays available.
+		_initial_preparation_pending = false
+		_nearby_attempted = true
+		_preparation_id = int(initial.request_id)
+		_preparation_origin = "startup_opening_context"
+		_record("preparation_adopted", {"id": _preparation_id, "origin": _preparation_origin,
+			"started_ms": initial.started_ms, "already_finished": initial.finished,
+			"fingerprint": initial.fingerprint})
+		if initial.finished: _reply(_preparation_id, "", str(initial.failure), initial.stats)
 
 
 func is_open() -> bool:
@@ -179,9 +207,7 @@ func _try_nearby_preparation() -> void:
 		return
 	# Let existing scene creation finish before optional inference starts.
 	if not bool(player.get_parent().get("preview_ready")): return
-	# Stage1 has one chat NPC. Start its one initial prefix as soon as the world
-	# can process frames, before the player approaches. Never open a connection
-	# from install() while synchronous world construction can stall the poll loop.
+	# Fallback for nonstandard scene entry or a changed initial actor profile.
 	if _initial_preparation_pending:
 		_initial_preparation_pending = false
 		_nearby_attempted = true
@@ -364,7 +390,7 @@ func _process(delta: float) -> void:
 	if _check_clock < 0.25: return
 	_check_clock = 0.0
 	if not is_open():
-		if _preparation_origin == "scene_ready_opening_context" and not availability(INF).is_empty():
+		if _preparation_origin in ["scene_ready_opening_context", "startup_opening_context"] and not availability(INF).is_empty():
 			_cancel_preparation()
 		elif _preparation_origin == "nearby_opening_context" \
 			and (not nearby_preparation_enabled or not availability(24.0).is_empty()):
