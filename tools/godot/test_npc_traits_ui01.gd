@@ -1,4 +1,4 @@
-extends "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_lifecycle01.gd"
+extends "test_npc_lifecycle01.gd"
 ## Existing three residents, assigned profiles, real GUI and real local replies.
 var trait_rows: Array = []
 

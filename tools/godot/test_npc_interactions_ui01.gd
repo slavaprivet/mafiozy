@@ -1,4 +1,4 @@
-extends "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_traits_ui01.gd"
+extends "test_npc_traits_ui01.gd"
 const Profiles = preload("res://scripts/npc/personality01.gd")
 var interaction_rows: Array = []
 

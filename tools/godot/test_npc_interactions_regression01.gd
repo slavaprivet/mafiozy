@@ -1,4 +1,4 @@
-extends "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_interactions_ui01.gd"
+extends "test_npc_interactions_ui01.gd"
 ## Additional genuine cancellation/heldout turns after the complete game flow.
 
 func verify_attack_obstacle(player: Node3D, actor: CharacterBody3D) -> void:
