@@ -1,0 +1,39 @@
+{
+  "evidence": "DELIBERATION01.json",
+  "status": "rejected_profiles_no_integration",
+  "scope": "Actual local4B, recorded actual actor-state fixture, independent questions without generated history. Nonstream HTTP diagnostic; no UI or production integration. Three distinct generation profiles, not an isolated causal thinking benchmark. Internal model traces are not retained. Empty/truncated final replies cannot count as semantic successes.",
+  "elapsed_ms": 236109,
+  "source_stable_during_run": true,
+  "summary": {
+    "production": {
+      "requests": 8,
+      "http200": 8,
+      "nonempty_final": 8,
+      "finish_reasons": {
+        "stop": 8
+      },
+      "median_elapsed_ms": 1807.0
+    },
+    "card_nonthinking": {
+      "requests": 8,
+      "http200": 8,
+      "nonempty_final": 8,
+      "finish_reasons": {
+        "stop": 8
+      },
+      "median_elapsed_ms": 1418.5
+    },
+    "card_thinking": {
+      "requests": 8,
+      "http200": 8,
+      "nonempty_final": 0,
+      "finish_reasons": {
+        "length": 8
+      },
+      "median_elapsed_ms": 26220.5
+    }
+  },
+  "manual_findings": "Both nonthinking profiles still invent money/property/payment. Thinking profile produced no final reply in all8 requests at512-token bound. Empty outputs cannot be semantic successes despite HTTP200 and fixture exit0. No claim about unlimited thinking or all possible settings.",
+  "generation_reference": "D:/KnightLocalAI/larger-README.md (saved upstream model-family recommendations)",
+  "control_api_reference": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b13368/tools/server/README.md (POST /v1/chat/completions/control)"
+}
