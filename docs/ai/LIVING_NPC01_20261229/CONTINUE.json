@@ -1,15 +1,15 @@
 {
-  "status": "in_progress_not_accepted",
-  "goal_status": "usageLimited (live goals.get_goal observed2026-12-31~04:44local); objective incomplete; this user-requested manual continuation still executing bounded checks",
-  "authoritative_handoff": "HANDOFF_20261231_0455.md",
-  "updated_utc": "2026-12-31T01:54:57.703603+00:00",
+  "status": "stage1_in_progress_local_latency_improvement_verified",
+  "goal_status": "active; overall objective incomplete",
+  "authoritative_handoff": "HANDOFF_20261231_LATENCY.md",
+  "updated_utc": "2026-12-31T11:13:25.141068+00:00",
   "source": "D:/MafioziCombat31/living_npc01_20261229",
   "branch": "codex/living-npc-chat01-20261229",
   "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
-  "source_checkpoint": "a09e62d01036e5609b02b22188d06f5cfd7ac8fa",
+  "source_checkpoint": "6bb4a7b8afe50fb2d823ed062569726da1a2f628",
   "staging_checkpoint": "c447075254eff1b96b8448bbcb0af5bf67a2d18c",
   "user_scope": "Continue stage1 only, report actual results. DeepSeek disabled: do not invoke. No later stages.",
-  "active_model": "Fresh normal4B native/loaded-path/health/default receipt verified in FINAL_RUNTIME01.json; post-experiment real nonthinking response in FINAL_NORMAL_REQUEST01.json. PID22912 is historical; fresh identity required.",
+  "active_model": "Normal4B GPU24/b128/ctx4096/threads4 actual identity/health/loaded-path/default receipt verified in NEARBY_FINAL_RUNTIME_20261231.json. PID9332 is historical; fresh native check required. Supervisor47236 observes actual process.",
   "download": {
     "session_id": 37969,
     "state": "TERMINAL exit0/collected. Full9B file SHA verified by installer; INSTALL_larger.json and attribution saved. No active downloader.",
@@ -18,7 +18,7 @@
     "evidence": "INSTALL_LARGER_COMPLETE01.json",
     "header_matches_partial": true
   },
-  "graphical_jobs": "None active; all GUI/headless/download/sampler sessions terminal and collected. Only75926 observes actual local model-server process.",
+  "graphical_jobs": "None active. All GUI/headless/samplers/downloads collected; only model observer47236 remains. Scheduler idle after final checks.",
   "verified": "preparation_ui01 300.18768s/48 checks and prepare_latency_ui01 300.306066s/22 checks,12 genuine played replies total, stderr0, selected source stable and rehashed after commit. Native InputEvents, not human acceptance.",
   "limits": "Semantic quality incomplete; no universal latency/FPS guarantee. Initial lifecycle cold first11.6s remains recorded. No durable memory/chat actions.",
   "evidence": [
@@ -41,7 +41,7 @@
     "state": "session21699 terminal exit0/collected;24 genuine replies,46.772s diagnostic/48.653413s child, stderr0, sources stable and rehashed after commit; actual recorded actor-state fixture, not played world",
     "manual_review": "18 PASS,3 FAIL,3 UNCLEAR. No semantic acceptance. See MODERN_OBSERVED_REVIEW01.json."
   },
-  "next": "No validated generation candidate. Address reliable state-grounded speech using frozen rubric and held-out actual-game review. Automatic goal is usageLimited; user/system controls resumption. No stage2.",
+  "next": "Retain current local first-conversation speed improvement as baseline. Immediate cold/no-preparation case still8-9s: next latency priority is actual immediate first-dialog flow, with fresh-model controls and no fake speedup. Semantic state-grounding remains unaccepted. No stage2/no DeepSeek. Preserve Desktop/production/foreign WIP and user windows.",
   "launcher_checkpoint": "c959a5354572832280105cb22c24bbac4c6ba53e",
   "launcher_recovery": "Old HTTP503 owned-process stop defect reproduced;9 redirected-port/native-process cases PASS; restart intercepted before replacement; actual healthy4B reuse preserved PID/creation/receipt/record. No real model stop.",
   "header_checkpoint": "91678ed9bcb536f9a61aea195f403bdb49c737e6",
@@ -65,7 +65,7 @@
     "evidence": "REAL_MODEL_RECOVERY01.md",
     "replay": "300.159131s actual graphical observation,17 checks,stderr0; actual process interruption/restart and genuine reply after recovery. Functional PASS, bad semantic reply retained."
   },
-  "source_pending": "Only diagnostic tools/report changes in this continuation; game unchanged. Saved with final handoff in the local isolated branch. Unrelated generated imports/evidence left intact.",
+  "source_pending": "No pending game changes. Source/evidence saved at source_checkpoint. Final handoff and post-commit source verification are documentation-only follow-up.",
   "larger_quality": {
     "production_prompt": "17 PASS/6 FAIL/1 UNCLEAR",
     "english_diagnostic": "16 PASS/5 FAIL/3 UNCLEAR",
@@ -83,7 +83,7 @@
     "review": "STATE_TAIL_REVIEW03.json",
     "decision": "Rejected; wrong zero-balance and known hiring-state answers persist; median3247ms vs baseline1642.5ms, not matched performance trial."
   },
-  "goal_status_note": "Tool cannot reactivate usage-limited goals; user/system controls resumption. Do not claim automatic goal work remains active after this turn.",
+  "goal_status_note": "Latest user explicitly reactivated goal and requests lower11s latency; DeepSeek remains disabled.",
   "deliberation": {
     "evidence": "DELIBERATION_REVIEW01.json",
     "status": "TERMINAL session22712 exit0/collected,24 HTTP200 diagnostic requests, but card-thinking produced zero final answers in all8 at512-token bound. Neither nonthinking profile fixed factual errors. No semantic acceptance."
@@ -106,5 +106,50 @@
   "final_runtime_evidence": [
     "FINAL_RUNTIME01.json",
     "FINAL_NORMAL_REQUEST01.json"
-  ]
+  ],
+  "nearby_v1": {
+    "evidence": "NEARBY_V1_REVIEW.json",
+    "scope": "First actual300s functional pass, performance not accepted: warm control contaminated and immediate case13.966s. Candidate/fixture snapshots preserved before dwell/close fixes."
+  },
+  "nearby_cache_erasure": {
+    "evidence": "NEARBY_CACHE_ERASE_PROOF01.json",
+    "passed": true,
+    "actual_erased_tokens": 473,
+    "after_erase_cached_tokens": 0,
+    "note": "Pinned endpoint requires slot-save-path; only explicit QA launcher flag enables it. No slot files saved or restored."
+  },
+  "nearby_v2": {
+    "evidence": "NEARBY_LATENCY_REVIEW02.json",
+    "actual_seconds": 300.330048,
+    "checks": 41,
+    "failed_checks": 0,
+    "raw": "nearby_latency_ui02/NEARBY_LATENCY.json",
+    "timings": "actual cache-erased control first11149/full12751; prepared first970/475/full2253/2253; immediateON full8627/8378 vs OFF9134/9163, allcache256. One or two samples/condition only."
+  },
+  "normal_maintenance_guard": {
+    "evidence": "NEARBY_MAINTENANCE_REUSE_GUARD01.json",
+    "status": "Actual normal reuse refused test profile and preserved PID/record; subsequent explicit normal restart verified endpoint disabled."
+  },
+  "first_walk_startup": {
+    "evidence": "nearby_walk_lifecycle02/NATIVE_APPROACH.json",
+    "first_ms": 6871,
+    "full_ms": 8890,
+    "preparation_failure_ms": 10706,
+    "decision": "Not latency accepted. Genuine reply also invents recent chopping; semantic gate remains open.",
+    "status": "GUI02 terminal53 functional checks PASS, first latency rejected; exact source NEARBY_V3_CONVERSATION_SOURCE.txt."
+  },
+  "first_walk_ready": {
+    "evidence": "nearby_walk_lifecycle03/NATIVE_APPROACH.json",
+    "first_ms": 453,
+    "full_ms": 2234,
+    "cache_tokens": 447,
+    "actual_walk_m": 21.0658187866211,
+    "walk_seconds": 5.376,
+    "walk_process_frame_p95_ms": 21.101,
+    "walk_process_frame_max_ms": 38.463,
+    "preparation_ms": 8535,
+    "status": "TERMINAL:300.165482s observation,336.056108s child,51 checksPASS,7 genuine replies,stderr0,14 selected source pins stable and rehashed after commit; actual controller walk before firstE; local latency feature retained."
+  },
+  "latency_report": "LATENCY_20261231_RU.md",
+  "post_commit_verification": "NEARBY_POST_COMMIT01.json"
 }

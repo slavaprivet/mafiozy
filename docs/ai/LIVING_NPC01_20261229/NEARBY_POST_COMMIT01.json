@@ -1,0 +1,10 @@
+{
+  "observed_utc": "2026-12-31T11:13:25.134056+00:00",
+  "source_checkpoint": "6bb4a7b8afe50fb2d823ed062569726da1a2f628",
+  "selected_gui_source_pins": 14,
+  "all_post_commit_hashes_match": true,
+  "network_transport_unchanged_from_baseline": true,
+  "frozen_context_checks_passed": 26,
+  "exact_archived_sources_recoverable": true,
+  "scope": "Post-commit byte/source verification, not new gameplay/performance acceptance."
+}
