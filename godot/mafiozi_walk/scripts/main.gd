@@ -937,7 +937,7 @@ func _build_castle_map() -> bool:
 			villager.call("install", battlefield.to_global(Vector3(spot.x, ground + 0.1, spot.z)),
 				str(entry[0]), _player, preview_resource_inventory, field_props)
 			preview_villagers60.append(villager)
-			if str(entry[0]) == "woodcutter" and "--npc-chat=1" in OS.get_cmdline_user_args():
+			if "--npc-chat=1" in OS.get_cmdline_user_args() and Net.role != 2:
 				var conversation_script := load("res://scripts/npc/conversation01.gd") as Script
 				if conversation_script != null and conversation_script.can_instantiate():
 					var conversation: Node = conversation_script.new()

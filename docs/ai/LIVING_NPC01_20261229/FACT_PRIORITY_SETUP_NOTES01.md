@@ -1,0 +1,7 @@
+Первый вызов DeepSeek FACT_PRIORITY_PROMPT01 завершился exit0, но файл ответа пуст: usage prompt817/completion8192/reasoning8192. Это не содержательная консультация и не одобрение. Выполнен повтор с коротким отдельным запросом.
+
+Первый scheduler запуск baseline01 завершился до сцены: относительный --path godot/mafiozi_walk разрешался относительно project cwd scheduler. stderr: Invalid project path specified. Процесс быстро завершился, register_child получил Not the caller's direct child. Свежий inventory не обнаружил оставшегося Godot. Сохраняем исходный отказ, следующий запуск использует абсолютный project path; scheduler не обходился и не менялся.
+
+baseline02 остановился до сцены из-за ошибочного доступа Diagnostic.resource_path у preload-класса в новом fixture. Исправлен путь для SHA на явную строку. Игра и scheduler не менялись.
+
+baseline03 завершил330.117231сек наблюдения (371.719695сек child) и20 настоящих ответов за307.567сек от начала диалогов, но scheduler честно FAIL: два ERROR при немедленном удалении диагностического окна между сессиями. _bottom() существующего dialogue_log ждёт два кадра layout; искусственное уничтожение component в том же кадре после finished возобновляло coroutine удалённого экземпляра. Исходный fixture сохранён FACT_PRIORITY_FIXTURE03.gd.txt. Только после terminal исправлен fixture: после close() подождать четыре process_frame, проверить отсутствие _bottom_pending, затем удалять. Production dialogue_log не менялся. Следующий контроль и кандидат используют один исправленный fixture.

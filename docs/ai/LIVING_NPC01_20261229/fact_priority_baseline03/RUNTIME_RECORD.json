@@ -1,0 +1,21 @@
+{
+  "record": {
+    "backend": "vulkan",
+    "batch_threads": 6.0,
+    "batch_tokens": 128.0,
+    "cache_ram_mib": 256.0,
+    "context": 4096.0,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "gpu_layers": 24.0,
+    "microbatch_tokens": 128.0,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "pid": 2208.0,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "started_utc": "2026-12-31T15:16:57.2826742Z",
+    "test_slot_maintenance": false,
+    "threads": 4.0,
+    "trial_larger": false
+  },
+  "scope": "Recorded configuration only; actual process and loaded-model properties require external corroboration"
+}

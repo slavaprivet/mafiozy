@@ -1,0 +1,4 @@
+ERROR: Resumed function '_bottom()' after await, but class instance is gone. At script: res://scripts/npc/dialogue_log01.gd:135
+   at: resume (modules/gdscript/gdscript_function.cpp:323)
+ERROR: Resumed function '_bottom()' after await, but class instance is gone. At script: res://scripts/npc/dialogue_log01.gd:135
+   at: resume (modules/gdscript/gdscript_function.cpp:323)

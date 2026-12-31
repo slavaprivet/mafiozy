@@ -1,0 +1,1370 @@
+{
+  "checks": [
+    {
+      "case": "accepted_miroslav_exact_prompt_preserved",
+      "detail": {
+        "new_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0",
+        "old_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "passed": true
+    },
+    {
+      "case": "miroslav_exact_character_preserved",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_0",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_0",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_1",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_1",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_2",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_2",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_3",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_3",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_4",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_4",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_5",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_5",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_6",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_6",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_7",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_7",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_8",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_8",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_9",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_9",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_10",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_10",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_11",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_11",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_12",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_12",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_13",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_13",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_14",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_14",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_15",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_15",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_16",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_16",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_17",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_17",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_18",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_18",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_19",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_19",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_20",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_20",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_21",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_21",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_22",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_22",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_23",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_23",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_24",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_24",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_25",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_25",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_26",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_26",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_27",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_27",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_28",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_28",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_29",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_29",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_30",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_30",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_31",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_31",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_32",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_32",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_33",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_33",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_34",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_34",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_35",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_35",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_36",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_36",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_37",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_37",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_38",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_38",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_39",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_39",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_40",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_40",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_41",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_41",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_42",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_42",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_43",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_43",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_44",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_44",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_45",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_45",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_46",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_46",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_47",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_47",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_48",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_48",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_49",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_49",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_50",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_50",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_51",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_51",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_52",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_52",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_53",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_53",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_54",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_54",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_55",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_55",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_56",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_56",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_57",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_57",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_58",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_58",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_59",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_59",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_60",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_60",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_61",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_61",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_62",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_62",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_63",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_63",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_64",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_64",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_65",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_65",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_66",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_66",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_67",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_67",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_68",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_68",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_69",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_69",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_70",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_70",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_71",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_71",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_72",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_72",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_73",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_73",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_74",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_74",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_75",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_75",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_76",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_76",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_77",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_77",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_78",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_78",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_79",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_79",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_80",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_80",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_81",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_81",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_82",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_82",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_83",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_83",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_84",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_84",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_85",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_85",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_86",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_86",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_87",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_87",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_88",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_88",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_89",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_89",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_90",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_90",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_91",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_91",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_92",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_92",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_93",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_93",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_94",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_94",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_95",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_95",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_96",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_96",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_97",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_97",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_98",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_98",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_99",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_99",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_100",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_100",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_101",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_101",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_102",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_102",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_103",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_103",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_104",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_104",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_105",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_105",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_106",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_106",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_107",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_107",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_108",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_108",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_109",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_109",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_110",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_110",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_111",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_111",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_112",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_112",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_113",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_113",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_114",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_114",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_115",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_115",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_116",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_116",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_117",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_117",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_118",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_118",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_119",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_119",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_120",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_120",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_121",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_121",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_122",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_122",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_123",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_123",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_124",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_124",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_125",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_125",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_126",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_126",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "deterministic_127",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "independent_axes_127",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "seeded_population_has_variety",
+      "detail": {
+        "combinations": 8
+      },
+      "passed": true
+    },
+    {
+      "case": "assigned_profile_not_rerolled_on_rename",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "callers_cannot_mutate_actor_profile",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "world_session_profile_survives_actor_recreation",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "display_name_separate_from_miroslav",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_tooltip_calm",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_tooltip_curious",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_tooltip_cautious",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_tooltip_gentle",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_tooltip_blunt",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_tooltip_terse",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_tooltip_talkative",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_tooltip_amenable",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_tooltip_stubborn",
+      "detail": {},
+      "passed": true
+    }
+  ],
+  "scope": "Headless profile contracts and exact saved Miroslav prompt equivalence; no model/GUI acceptance"
+}

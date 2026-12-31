@@ -1,0 +1,83 @@
+{
+  "mode": "graphical",
+  "performance_accepted": false,
+  "command": [
+    "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+    "--path",
+    "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+    "--script",
+    "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_fact_priority_ui01.gd",
+    "--",
+    "--npc-chat=1",
+    "--npc-qa-duration=330",
+    "--npc-qa-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/fact_priority_baseline02"
+  ],
+  "passed": false,
+  "lease": {
+    "id": "a2cc971d09c24417b4642f54eb777829",
+    "owner": {
+      "pid": 8852,
+      "creation_filetime": "134432040013959499"
+    },
+    "mode": "graphical",
+    "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk",
+    "access": "read",
+    "children": [
+      {
+        "pid": 6036,
+        "creation_filetime": "134432040023078601",
+        "command_line": "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe --path D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk --script D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_fact_priority_ui01.gd -- --npc-chat=1 --npc-qa-duration=330 --npc-qa-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/fact_priority_baseline02",
+        "command": [
+          "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+          "--path",
+          "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+          "--script",
+          "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_fact_priority_ui01.gd",
+          "--",
+          "--npc-chat=1",
+          "--npc-qa-duration=330",
+          "--npc-qa-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/fact_priority_baseline02"
+        ],
+        "executable": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+        "executable_path": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+        "mode": "graphical",
+        "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk"
+      }
+    ],
+    "deadline": 5203.6841543,
+    "queued_at": 5083.6841543,
+    "ticket": 6405,
+    "inventory_before": [],
+    "editor_identities": [],
+    "queue_wait_seconds": 0.40321229999972275
+  },
+  "child": {
+    "pid": 6036,
+    "creation_filetime": "134432040023078601",
+    "command_line": "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe --path D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk --script D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_fact_priority_ui01.gd -- --npc-chat=1 --npc-qa-duration=330 --npc-qa-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/fact_priority_baseline02",
+    "command": [
+      "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+      "--path",
+      "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+      "--script",
+      "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_fact_priority_ui01.gd",
+      "--",
+      "--npc-chat=1",
+      "--npc-qa-duration=330",
+      "--npc-qa-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/fact_priority_baseline02"
+    ],
+    "executable": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+    "executable_path": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+    "mode": "graphical",
+    "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk"
+  },
+  "exit_code": 1,
+  "elapsed_seconds": 1.613848699999835,
+  "errors": [
+    "SCRIPT ERROR: Parse Error: Cannot find member \"resource_path\" in base \"D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_fact_priority01.gd\".",
+    "ERROR: Failed to load script \"D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_fact_priority_ui01.gd\" with error \"Parse error\"."
+  ],
+  "stderr_bytes": 476,
+  "perf_environment_clean": false,
+  "scope": "Child execution only; owner fixture assertions/source pins and performance comparison remain required"
+}

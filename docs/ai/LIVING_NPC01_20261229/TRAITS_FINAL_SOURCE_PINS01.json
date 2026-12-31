@@ -1,0 +1,12 @@
+{
+  "scope": "Exact selected game sources after GUI/contracts/voice QA; main has separately preserved foreign WIP, its tested hash is in GUI run sources.",
+  "files": {
+    "scripts/npc/conversation01.gd": "3208a9ec43b289b0837821b7e3614abe913f514bb2bde3d2f7f6729368c64cda",
+    "scripts/npc/dialogue_theme01.gd": "8e77f5029422ac5ee35ab3366e0ba8e5565cc41d06052be1251a90eceb13d9d5",
+    "scripts/npc/personality01.gd": "49fdc80d8592cff4bd7f22ae5dca6fee8d7811fd5468dae5c16ccb81104c1bb9",
+    "scripts/npc/trait_icon01.gd": "6861e3fd373b9bd18b170e20562d6b04e7e825d62f60d216e6be79ec7d9e9fb8",
+    "scripts/npc/local_model01.gd": "901f5987faf295f34c5e36c424fdcb11e646c3bdae5897379a8f7e1725e9edc4",
+    "scripts/npc/portrait01.gd": "5ad5fed3cda6031aa22291f209dab59bb53dc0c4c0de6f117117aa6c9ee486bf",
+    "scripts/weapons/sword_prototype.gd": "7815b3bd92f1ef38e8ff251117c97ae402cf2168a91bb88e79463d021a3dc8c2"
+  }
+}

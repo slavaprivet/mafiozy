@@ -1,4 +1,4 @@
-param([ValidateRange(30,540)][int]$Seconds = 540)
+param([ValidateRange(30,540)][int]$Seconds = 540, [switch]$Traits)
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $projectRoot = Join-Path $repoRoot 'godot/mafiozi_walk'
@@ -9,9 +9,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Local model startup failed; no game started.' 
 $stamp = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfff')
 $evidence = Join-Path $repoRoot "docs/ai/LIVING_NPC01_20261229/manual_$stamp"
 $scheduler = Join-Path $PSScriptRoot 'test_scheduler.py'
+$observer = if ($Traits) { Join-Path $PSScriptRoot 'test_npc_traits_ui01.gd' } else { 'res://scripts/tests/observe_npc_chat01.gd' }
+$qaOptions = @('--npc-chat=1', "--npc-qa-duration=$Seconds", "--npc-qa-out=$evidence")
+if ($Traits) { $qaOptions += '--npc-qa-manual=1' } else { $qaOptions += '--npc-qa-clearing=1' }
 Write-Output "Opening bounded NPC chat QA session for $Seconds seconds; evidence: $evidence"
 & python $scheduler run --mode graphical --project $projectRoot --timeout 600 --wait-seconds 120 `
     --out ($evidence + '_run') -- $engine --path $projectRoot `
-    --script 'res://scripts/tests/observe_npc_chat01.gd' -- '--npc-chat=1' `
-    "--npc-qa-duration=$Seconds" '--npc-qa-clearing=1' "--npc-qa-out=$evidence"
+    --script $observer '--' @qaOptions
 if ($LASTEXITCODE -ne 0) { throw 'QA session did not pass; inspect its preserved logs.' }

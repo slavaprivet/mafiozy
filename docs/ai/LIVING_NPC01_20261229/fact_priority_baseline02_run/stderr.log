@@ -1,0 +1,4 @@
+SCRIPT ERROR: Parse Error: Cannot find member "resource_path" in base "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_fact_priority01.gd".
+   at: GDScript::reload (D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_fact_priority_ui01.gd:26)
+ERROR: Failed to load script "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_fact_priority_ui01.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)

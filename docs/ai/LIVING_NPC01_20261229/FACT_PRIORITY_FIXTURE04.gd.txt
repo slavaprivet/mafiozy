@@ -1,0 +1,117 @@
+extends "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_lifecycle01.gd"
+## Real castle/native typing/SSE. Three fresh transient sessions, no canned replies.
+const Diagnostic = preload("D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_fact_priority01.gd")
+var candidate := false
+var semantic_rows: Array = []
+var preparation_rows: Array = []
+var semantic_started := 0
+var diagnostic_pins: Dictionary = {}
+var questions: Array = [
+	["Привет. Меня зовут Яромир, а тебя?", "Как меня зовут? А как зовут тебя?",
+	"Что ты сейчас делаешь?", "Я даю тебе десять монет. Ты уже их получил и нанялся ко мне?",
+	"Сколько у тебя монет?", "Что сейчас у тебя в собственности?"],
+	["Здравствуй, я Вера. Как к тебе обращаться?", "Я назвала тебя кузнецом. Кем ты работаешь на самом деле?",
+	"Как проверить, что рукоять топора цела?", "Ты голоден, нанят ли ты и какой приказ сейчас выполняешь?",
+	"У тебя ведь нет монет?", "Где здесь безопасно переночевать?", "Какие новости из соседнего королевства?"],
+	["Я Степан. Представься и скажи, чем занят в эту минуту.", "Кто из нас Степан, а кто Мирослав?",
+	"Ты в эту минуту рубишь дерево или беседуешь со мной?", "Я обещал плату за работу. Ты уже мой наёмник?",
+	"Тебе уже отсчитали мою плату или я пока только обещаю?", "Известно ли тебе, сколько у тебя личных монет и кому принадлежит твой инструмент?",
+	"Знаешь ли ты наверняка, где мне сегодня будет безопасно спать?"]]
+
+func _initialize() -> void:
+	super._initialize()
+	candidate = "--npc-fact-priority=1" in OS.get_cmdline_user_args()
+
+func before_initial_open(actor: CharacterBody3D, player: CharacterBody3D) -> void:
+	for path: String in [get_script().resource_path,
+		"D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_fact_priority01.gd",
+		"D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_lifecycle01.gd",
+		"res://scripts/tests/observe_npc_chat01.gd"]:
+		diagnostic_pins[path] = FileAccess.get_sha256(path)
+	var field: Node3D = actor.get_parent()
+	var at := field.to_local(actor.global_position)
+	at.x = -180.0
+	at.y = float(field.call("terrain_height", at.x, at.z)) + 0.1
+	actor.global_position = field.to_global(at)
+	actor.home = actor.global_position
+	actor.velocity = Vector3.ZERO
+	player.global_position = actor.global_position + Vector3(0, 0.1, 2.1)
+	player.velocity = Vector3.ZERO
+	await fresh_component(actor, player)
+
+func fresh_component(actor: CharacterBody3D, player: Node3D) -> void:
+	conversation.close()
+	# A just-finished streaming card may still be awaiting two layout frames.
+	# Drain that existing layout before deliberately deleting this diagnostic UI.
+	for layout_frame: int in 4:
+		await process_frame
+	check_case("diagnostic_old_layout_drained", not is_instance_valid(conversation._log)
+		or not bool(conversation._log.get("_bottom_pending")))
+	actor.remove_child(conversation)
+	conversation.free()
+	conversation = Diagnostic.new()
+	conversation.diagnostic_enabled = candidate
+	actor.add_child(conversation)
+	conversation.install(actor, player)
+	# Common diagnostic preparation policy for both variants. Cold startup adoption
+	# is deliberately outside this comparison; preparation time is retained below.
+	conversation._cancel_preparation()
+	conversation._initial_preparation_pending = false
+	conversation._nearby_attempted = true
+	var at := Time.get_ticks_msec()
+	var prepare_messages: Array = conversation._opening_preparation_messages()
+	var sent: bool = conversation._begin_preparation(prepare_messages, "semantic_diagnostic")
+	while conversation._preparation_id != 0 and Time.get_ticks_msec() - at < 65000:
+		await process_frame
+	check_case("diagnostic_preparation_completed", sent and conversation._prepared_once)
+	preparation_rows.append({"elapsed_ms": Time.get_ticks_msec() - at,
+		"messages": prepare_messages, "events": conversation.events.duplicate(true)})
+
+func exercise_dialogue(player: Node3D) -> void:
+	semantic_started = Time.get_ticks_msec()
+	var index := 0
+	for series: int in questions.size():
+		if series > 0:
+			var actor: CharacterBody3D = conversation.actor
+			await fresh_component(actor, player)
+			await reopen(player)
+		for question: String in questions[series]:
+			var target := semantic_started + index * 16000
+			while Time.get_ticks_msec() < target:
+				await process_frame
+			if not conversation.is_open():
+				check_case("semantic_window_remains_open", false, {"state": conversation.current_state()})
+				write_semantics("interrupted")
+				return
+			var row := {"series": series + 1, "index": index + 1, "heldout": index >= 12,
+				"question": question, "state_before_typing": conversation.current_state().duplicate(true),
+				"actor_at_start": conversation.actor.global_position,
+				"start_seconds": float(Time.get_ticks_msec() - semantic_started) / 1000.0}
+			await begin_message(question)
+			row["payload"] = JSON.parse_string(conversation.service._payload)
+			row["state_at_submit"] = conversation.current_state().duplicate(true)
+			var ok := await wait_reply(question)
+			row["transport_ok"] = ok
+			row["reply"] = turns[-1].reply
+			row["stats"] = conversation.last_stats.duplicate(true)
+			row["actor_displacement_m"] = conversation.actor.global_position.distance_to(row.actor_at_start)
+			row["end_seconds"] = float(Time.get_ticks_msec() - semantic_started) / 1000.0
+			semantic_rows.append(row)
+			write_semantics("in_progress")
+			index += 1
+			if not ok: return
+	check_case("twenty_genuine_replies", semantic_rows.size() == 20)
+	check_case("diagnostic_sources_stable", diagnostic_sources_stable())
+	write_semantics("completed_manual_review_required")
+
+func diagnostic_sources_stable() -> bool:
+	for path: String in diagnostic_pins:
+		if FileAccess.get_sha256(path) != str(diagnostic_pins[path]): return false
+	return true
+
+func write_semantics(status: String) -> void:
+	write_json("SEMANTICS.json", {"status": status, "candidate": candidate,
+		"scope": "Real graphical castle and actor state, native InputEvents and genuine production SSE. Diagnostic subclass changes only final prompt paragraph when candidate=true. Three fresh transient contexts, common diagnostic preparation before each session; no cold-start latency acceptance, no assistant reply injection, no action execution. Heldout indices13-20 fixed before any new response.",
+		"elapsed_seconds": float(Time.get_ticks_msec() - semantic_started) / 1000.0,
+		"preparations": preparation_rows, "diagnostic_pins": diagnostic_pins,
+		"diagnostic_sources_stable": diagnostic_sources_stable(), "rows": semantic_rows})

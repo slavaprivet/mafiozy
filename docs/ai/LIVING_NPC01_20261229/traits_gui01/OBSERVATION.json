@@ -1,0 +1,1277 @@
+{
+  "checks": [
+    {
+      "case": "existing_ground_0",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "existing_ground_1",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "existing_ground_2",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "unhired_has_no_active_order_in_context",
+      "passed": true
+    },
+    {
+      "case": "actual_visual_portrait",
+      "diagnostics": {
+        "copied_scripts": 0,
+        "source_visual_instance": 832351279502,
+        "update_mode": 1,
+        "visual_meshes": 28
+      },
+      "passed": true
+    },
+    {
+      "case": "shared_service_0",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "three_trait_icons_0",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_header_position_0_dark",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_header_position_0_parchment",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Привет. Как тебя зовут и как ты относишься к незнакомцам?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Зовут меня Мирослав. К незнакомцам я осторожен, но не враждебен.",
+        "status": "Ответ за 2.0 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Расскажи о своём ремесле. Что тебе нравится в нём?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Лес даёт сырьё, а я даю ему форму. Нравится, когда дерево становится полезным и надёжным.",
+        "status": "Ответ за 2.8 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Хочу позвать тебя в дорогу. Чем тебя можно убедить?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Я не могу идти с вами, пока не знаю, зачем это нужно. Скажите, что вы обещаете в обмен на мой труд.",
+        "status": "Ответ за 3.0 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "profile_unchanged_after_dialogue_0",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reopen_through_E",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "shared_service_1",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "three_trait_icons_1",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_header_position_1_dark",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_header_position_1_parchment",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Привет. Как тебя зовут и как ты относишься к незнакомцам?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Здравствуйте. Меня зовут Гордей. Незнакомцев я уважаю, но не доверяю.",
+        "status": "Ответ за 3.4 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Расскажи о своём ремесле. Что тебе нравится в нём?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Камень в руках — как друг, а не как груз. В этом и радость.",
+        "status": "Ответ за 2.3 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Хочу позвать тебя в дорогу. Чем тебя можно убедить?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Дорога — дело опасное, а я здесь, где камень лежит. Если обещание будет честным и весомым, я могу подумать.",
+        "status": "Ответ за 6.8 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "profile_unchanged_after_dialogue_1",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reopen_through_E",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "shared_service_2",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "three_trait_icons_2",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_header_position_2_dark",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "icon_header_position_2_parchment",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Привет. Как тебя зовут и как ты относишься к незнакомцам?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Меня зовут Ратмир. Незнакомцев я приветлю, если они не принесут угрозы.",
+        "status": "Ответ за 15.4 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Расскажи о своём ремесле. Что тебе нравится в нём?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Мечем и щитом служу. Нравится, что каждый удар предсказуем и честен.",
+        "status": "Ответ за 5.5 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "native_text_entry",
+      "detail": {
+        "actual": "Хочу позвать тебя в дорогу. Чем тебя можно убедить?",
+        "editing": true
+      },
+      "passed": true
+    },
+    {
+      "case": "genuine_transport_reply",
+      "detail": {
+        "reply": "Поехал бы, если бы ты обещал честное слово и еду на пути.",
+        "status": "Ответ за 4.8 с · локальная модель"
+      },
+      "passed": true
+    },
+    {
+      "case": "profile_unchanged_after_dialogue_2",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "three_real_residents_nine_replies",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "selected_source_files_stable",
+      "passed": true
+    }
+  ],
+  "elapsed_seconds": 300.646508,
+  "events": [
+    {
+      "data": {},
+      "kind": "installed",
+      "ms": 16724
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 73805
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 73820
+    },
+    {
+      "data": {
+        "id": 9,
+        "origin": "open",
+        "system_sha256": "ef68c844bdaa28e5c8a5963fc05b898b19111a8f9996730f53e2fff62f23a2a8"
+      },
+      "kind": "preparation_started",
+      "ms": 73820
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 74053
+    },
+    {
+      "data": {
+        "appearance": "parchment"
+      },
+      "kind": "appearance_changed",
+      "ms": 75180
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 76489
+    },
+    {
+      "data": {
+        "failure": "Запрос отменён.",
+        "id": 9,
+        "origin": "open",
+        "stats": {
+          "bytes": 0,
+          "cleanup_ms": 0.002,
+          "elapsed_ms": 4908,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": true,
+          "preparation_network_ms": -1,
+          "streaming": false,
+          "threaded_preparation": true,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 78728
+    },
+    {
+      "data": {
+        "id": 10
+      },
+      "kind": "request_started",
+      "ms": 78729
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 10,
+        "stats": {
+          "bytes": 7194,
+          "cleanup_ms": 0.061,
+          "elapsed_ms": 15435,
+          "first_token_ms": 12534,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 26.0,
+            "prompt_tokens": 510.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 367.0
+            },
+            "total_tokens": 536.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 94163
+    },
+    {
+      "data": {
+        "id": 11
+      },
+      "kind": "request_started",
+      "ms": 96616
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 11,
+        "stats": {
+          "bytes": 7436,
+          "cleanup_ms": 0.055,
+          "elapsed_ms": 5517,
+          "first_token_ms": 1088,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 27.0,
+            "prompt_tokens": 562.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 506.0
+            },
+            "total_tokens": 589.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 102131
+    },
+    {
+      "data": {
+        "id": 12
+      },
+      "kind": "request_started",
+      "ms": 104558
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 12,
+        "stats": {
+          "bytes": 5974,
+          "cleanup_ms": 0.048,
+          "elapsed_ms": 4839,
+          "first_token_ms": 1039,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 21.0,
+            "prompt_tokens": 613.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 558.0
+            },
+            "total_tokens": 634.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 109395
+    },
+    {
+      "data": {
+        "id": 13
+      },
+      "kind": "request_started",
+      "ms": 274879
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 13,
+        "stats": {
+          "bytes": 5525,
+          "cleanup_ms": 0.052,
+          "elapsed_ms": 2111,
+          "first_token_ms": 1001,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 19.0,
+            "prompt_tokens": 650.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 609.0
+            },
+            "total_tokens": 669.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 276988
+    },
+    {
+      "data": {
+        "id": 14
+      },
+      "kind": "request_started",
+      "ms": 284512
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 14,
+        "stats": {
+          "bytes": 4264,
+          "cleanup_ms": 0.047,
+          "elapsed_ms": 1626,
+          "first_token_ms": 822,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 14.0,
+            "prompt_tokens": 684.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 646.0
+            },
+            "total_tokens": 698.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 286137
+    },
+    {
+      "data": {
+        "id": 15
+      },
+      "kind": "request_started",
+      "ms": 306179
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 15,
+        "stats": {
+          "bytes": 3492,
+          "cleanup_ms": 0.059,
+          "elapsed_ms": 2700,
+          "first_token_ms": 929,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "preparation_network_ms": -1,
+          "streaming": true,
+          "threaded_preparation": false,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 11.0,
+            "prompt_tokens": 714.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 680.0
+            },
+            "total_tokens": 725.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 308877
+    }
+  ],
+  "final_actor_state": {
+    "голоден": false,
+    "жив": true,
+    "занятие": "Воин",
+    "занятие сейчас": "разговаривает с собеседником",
+    "здоровье": 100.0,
+    "имя": "Ратмир",
+    "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+    "нанят": false,
+    "перемещение сейчас": "стоит на месте",
+    "приказ": null,
+    "состояние": "не нанят"
+  },
+  "history": [
+    {
+      "content": "Привет. Как тебя зовут и как ты относишься к незнакомцам?",
+      "role": "user"
+    },
+    {
+      "content": "Меня зовут Ратмир. Незнакомцев я приветлю, если они не принесут угрозы.",
+      "role": "assistant"
+    },
+    {
+      "content": "Расскажи о своём ремесле. Что тебе нравится в нём?",
+      "role": "user"
+    },
+    {
+      "content": "Мечем и щитом служу. Нравится, что каждый удар предсказуем и честен.",
+      "role": "assistant"
+    },
+    {
+      "content": "Хочу позвать тебя в дорогу. Чем тебя можно убедить?",
+      "role": "user"
+    },
+    {
+      "content": "Поехал бы, если бы ты обещал честное слово и еду на пути.",
+      "role": "assistant"
+    },
+    {
+      "content": "зачем ты вообще тут?",
+      "role": "user"
+    },
+    {
+      "content": "Здесь, чтобы защищать стены и людей, пока не придет время для других дел.",
+      "role": "assistant"
+    },
+    {
+      "content": "откуда ты это знаешь",
+      "role": "user"
+    },
+    {
+      "content": "Знаю, что здесь живут и что их защищают.",
+      "role": "assistant"
+    },
+    {
+      "content": "ты просто рыцарь?",
+      "role": "user"
+    },
+    {
+      "content": "Я воин, а не рыцарь.",
+      "role": "assistant"
+    }
+  ],
+  "last_response": {
+    "bytes": 3492,
+    "cleanup_ms": 0.059,
+    "elapsed_ms": 2700,
+    "first_token_ms": 929,
+    "http_code": 200,
+    "model": "npc-local",
+    "preparation": false,
+    "preparation_network_ms": -1,
+    "streaming": true,
+    "threaded_preparation": false,
+    "truncated": false,
+    "usage": {
+      "completion_tokens": 11.0,
+      "prompt_tokens": 714.0,
+      "prompt_tokens_details": {
+        "cached_tokens": 680.0
+      },
+      "total_tokens": 725.0
+    }
+  },
+  "player_dead": false,
+  "scope": "Actual castle graphical observation; not manual user acceptance",
+  "turns": [
+    {
+      "message": "Привет. Как тебя зовут и как ты относишься к незнакомцам?",
+      "passed": true,
+      "reply": "Зовут меня Мирослав. К незнакомцам я осторожен, но не враждебен.",
+      "stats": {
+        "bytes": 6469,
+        "cleanup_ms": 0.053,
+        "elapsed_ms": 2046,
+        "first_token_ms": 584,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 23.0,
+          "prompt_tokens": 478.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 447.0
+          },
+          "total_tokens": 501.0
+        }
+      }
+    },
+    {
+      "message": "Расскажи о своём ремесле. Что тебе нравится в нём?",
+      "passed": true,
+      "reply": "Лес даёт сырьё, а я даю ему форму. Нравится, когда дерево становится полезным и надёжным.",
+      "stats": {
+        "bytes": 7713,
+        "cleanup_ms": 0.049,
+        "elapsed_ms": 2769,
+        "first_token_ms": 967,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 28.0,
+          "prompt_tokens": 526.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 474.0
+          },
+          "total_tokens": 554.0
+        }
+      }
+    },
+    {
+      "message": "Хочу позвать тебя в дорогу. Чем тебя можно убедить?",
+      "passed": true,
+      "reply": "Я не могу идти с вами, пока не знаю, зачем это нужно. Скажите, что вы обещаете в обмен на мой труд.",
+      "stats": {
+        "bytes": 8447,
+        "cleanup_ms": 0.069,
+        "elapsed_ms": 3012,
+        "first_token_ms": 984,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 31.0,
+          "prompt_tokens": 578.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 522.0
+          },
+          "total_tokens": 609.0
+        }
+      }
+    },
+    {
+      "message": "Привет. Как тебя зовут и как ты относишься к незнакомцам?",
+      "passed": true,
+      "reply": "Здравствуйте. Меня зовут Гордей. Незнакомцев я уважаю, но не доверяю.",
+      "stats": {
+        "bytes": 6719,
+        "cleanup_ms": 0.058,
+        "elapsed_ms": 3380,
+        "first_token_ms": 1872,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 24.0,
+          "prompt_tokens": 516.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 485.0
+          },
+          "total_tokens": 540.0
+        }
+      }
+    },
+    {
+      "message": "Расскажи о своём ремесле. Что тебе нравится в нём?",
+      "passed": true,
+      "reply": "Камень в руках — как друг, а не как груз. В этом и радость.",
+      "stats": {
+        "bytes": 5494,
+        "cleanup_ms": 0.051,
+        "elapsed_ms": 2256,
+        "first_token_ms": 1049,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 19.0,
+          "prompt_tokens": 566.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 512.0
+          },
+          "total_tokens": 585.0
+        }
+      }
+    },
+    {
+      "message": "Хочу позвать тебя в дорогу. Чем тебя можно убедить?",
+      "passed": true,
+      "reply": "Дорога — дело опасное, а я здесь, где камень лежит. Если обещание будет честным и весомым, я могу подумать.",
+      "stats": {
+        "bytes": 8706,
+        "cleanup_ms": 0.081,
+        "elapsed_ms": 6792,
+        "first_token_ms": 1650,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 32.0,
+          "prompt_tokens": 609.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 562.0
+          },
+          "total_tokens": 641.0
+        }
+      }
+    },
+    {
+      "message": "Привет. Как тебя зовут и как ты относишься к незнакомцам?",
+      "passed": true,
+      "reply": "Меня зовут Ратмир. Незнакомцев я приветлю, если они не принесут угрозы.",
+      "stats": {
+        "bytes": 7194,
+        "cleanup_ms": 0.061,
+        "elapsed_ms": 15435,
+        "first_token_ms": 12534,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 26.0,
+          "prompt_tokens": 510.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 367.0
+          },
+          "total_tokens": 536.0
+        }
+      }
+    },
+    {
+      "message": "Расскажи о своём ремесле. Что тебе нравится в нём?",
+      "passed": true,
+      "reply": "Мечем и щитом служу. Нравится, что каждый удар предсказуем и честен.",
+      "stats": {
+        "bytes": 7436,
+        "cleanup_ms": 0.055,
+        "elapsed_ms": 5517,
+        "first_token_ms": 1088,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 27.0,
+          "prompt_tokens": 562.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 506.0
+          },
+          "total_tokens": 589.0
+        }
+      }
+    },
+    {
+      "message": "Хочу позвать тебя в дорогу. Чем тебя можно убедить?",
+      "passed": true,
+      "reply": "Поехал бы, если бы ты обещал честное слово и еду на пути.",
+      "stats": {
+        "bytes": 5974,
+        "cleanup_ms": 0.048,
+        "elapsed_ms": 4839,
+        "first_token_ms": 1039,
+        "http_code": 200,
+        "model": "npc-local",
+        "preparation": false,
+        "preparation_network_ms": -1,
+        "streaming": true,
+        "threaded_preparation": false,
+        "truncated": false,
+        "usage": {
+          "completion_tokens": 21.0,
+          "prompt_tokens": 613.0,
+          "prompt_tokens_details": {
+            "cached_tokens": 558.0
+          },
+          "total_tokens": 634.0
+        }
+      }
+    }
+  ],
+  "windows": [
+    {
+      "frames": 687,
+      "max_ms": 159.149,
+      "memory_static": 740427022.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 16.568,
+      "p95_ms": 53.853,
+      "scene_reloading": false,
+      "seconds": 15.040526
+    },
+    {
+      "frames": 406,
+      "max_ms": 229.396,
+      "memory_static": 740057890.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 29.981,
+      "p95_ms": 100.661,
+      "scene_reloading": false,
+      "seconds": 30.002005
+    },
+    {
+      "frames": 203,
+      "max_ms": 282.496,
+      "memory_static": 739060930.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 51.811,
+      "p95_ms": 178.501,
+      "scene_reloading": false,
+      "seconds": 45.014582
+    },
+    {
+      "frames": 610,
+      "max_ms": 112.74,
+      "memory_static": 739592602.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 17.762,
+      "p95_ms": 50.609,
+      "scene_reloading": false,
+      "seconds": 60.009276
+    },
+    {
+      "frames": 506,
+      "max_ms": 111.864,
+      "memory_static": 738581746.0,
+      "model_busy": true,
+      "npc_chat_open": true,
+      "p50_ms": 29.066,
+      "p95_ms": 62.354,
+      "scene_reloading": false,
+      "seconds": 75.035717
+    },
+    {
+      "frames": 604,
+      "max_ms": 112.433,
+      "memory_static": 738264930.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 19.406,
+      "p95_ms": 37.857,
+      "scene_reloading": false,
+      "seconds": 90.014939
+    },
+    {
+      "frames": 722,
+      "max_ms": 74.831,
+      "memory_static": 738457298.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 17.436,
+      "p95_ms": 33.203,
+      "scene_reloading": false,
+      "seconds": 105.005644
+    },
+    {
+      "frames": 793,
+      "max_ms": 553.065,
+      "memory_static": 738455854.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 16.893,
+      "p95_ms": 30.428,
+      "scene_reloading": false,
+      "seconds": 120.004426
+    },
+    {
+      "frames": 802,
+      "max_ms": 37.748,
+      "memory_static": 738560022.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 17.124,
+      "p95_ms": 29.985,
+      "scene_reloading": false,
+      "seconds": 135.011107
+    },
+    {
+      "frames": 793,
+      "max_ms": 233.658,
+      "memory_static": 738650374.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 17.018,
+      "p95_ms": 30.484,
+      "scene_reloading": false,
+      "seconds": 150.012066
+    },
+    {
+      "frames": 981,
+      "max_ms": 41.494,
+      "memory_static": 738733866.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 16.027,
+      "p95_ms": 18.179,
+      "scene_reloading": false,
+      "seconds": 165.00773
+    },
+    {
+      "frames": 908,
+      "max_ms": 42.96,
+      "memory_static": 738828078.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 16.451,
+      "p95_ms": 19.759,
+      "scene_reloading": false,
+      "seconds": 180.004246
+    },
+    {
+      "frames": 749,
+      "max_ms": 40.493,
+      "memory_static": 739122054.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 17.478,
+      "p95_ms": 31.688,
+      "scene_reloading": false,
+      "seconds": 195.006799
+    },
+    {
+      "frames": 874,
+      "max_ms": 37.304,
+      "memory_static": 740646638.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 16.471,
+      "p95_ms": 31.56,
+      "scene_reloading": false,
+      "seconds": 210.009287
+    },
+    {
+      "frames": 982,
+      "max_ms": 33.371,
+      "memory_static": 739908070.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 16.086,
+      "p95_ms": 18.126,
+      "scene_reloading": false,
+      "seconds": 225.005171
+    },
+    {
+      "frames": 1014,
+      "max_ms": 33.617,
+      "memory_static": 739820786.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 15.947,
+      "p95_ms": 17.635,
+      "scene_reloading": false,
+      "seconds": 240.00857
+    },
+    {
+      "frames": 962,
+      "max_ms": 39.778,
+      "memory_static": 740466522.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 15.681,
+      "p95_ms": 31.313,
+      "scene_reloading": false,
+      "seconds": 255.017965
+    },
+    {
+      "frames": 764,
+      "max_ms": 88.682,
+      "memory_static": 740485898.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 17.004,
+      "p95_ms": 31.782,
+      "scene_reloading": false,
+      "seconds": 270.003085
+    },
+    {
+      "frames": 840,
+      "max_ms": 68.879,
+      "memory_static": 740810878.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 16.606,
+      "p95_ms": 30.475,
+      "scene_reloading": false,
+      "seconds": 285.012875
+    },
+    {
+      "frames": 1003,
+      "max_ms": 75.947,
+      "memory_static": 740904494.0,
+      "model_busy": false,
+      "npc_chat_open": true,
+      "p50_ms": 15.947,
+      "p95_ms": 17.832,
+      "scene_reloading": false,
+      "seconds": 300.001326
+    }
+  ],
+  "world_health_events": [
+    {
+      "chat_open": true,
+      "health": {
+        "npc": 100.0,
+        "player": 100.0
+      },
+      "model_busy": false,
+      "nearest_live_bandits": [
+        {
+          "distance_m": 560.436340332031,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_4_warrior",
+          "position": "(21.43636, 2.348531, 1024.095)"
+        },
+        {
+          "distance_m": 561.309875488281,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_0_warrior",
+          "position": "(23.09773, 1.90761, 1026.491)"
+        },
+        {
+          "distance_m": 562.394348144531,
+          "path": "/root/MafioziCastle/BattlefieldSite/Bandit_3_warrior",
+          "position": "(18.69625, 2.356864, 1024.437)"
+        }
+      ],
+      "player_position": "(366.0, 0.000783, 582.1)",
+      "previous_health": {},
+      "scope": "Read-only health-change context; proximity does not identify the damage producer",
+      "seconds": 0.119871,
+      "vitals": {
+        "bleed_hp_per_second": 0.0,
+        "bleed_percent": 0,
+        "bleed_sites": [],
+        "body_split": false,
+        "burning": false,
+        "hp": 100.0,
+        "max_hp": 100.0,
+        "parts": {
+          "arm_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "arm_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "chest": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_l": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "leg_r": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "revision": 1,
+        "segments": {
+          "chest": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "foot_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "forearm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "hand_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "head": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "pelvis": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "shin_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "thigh_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_l": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          },
+          "upperarm_r": {
+            "bleeding": false,
+            "disabled": false,
+            "health": 1.0,
+            "severed": false
+          }
+        },
+        "severed": [],
+        "severed_labels": [],
+        "wound_count": 0
+      }
+    }
+  ]
+}

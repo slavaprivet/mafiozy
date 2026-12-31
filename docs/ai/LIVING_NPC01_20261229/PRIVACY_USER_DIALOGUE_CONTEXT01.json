@@ -1,0 +1,59 @@
+{
+  "scope": "Locally retained bounded final context after manual interaction; NOT a full transcript or controlled A/B. User messages preserved locally, no automatic input continued after mismatch.",
+  "observation_seconds": 330.080412,
+  "history": [
+    {
+      "content": "а я тут главный сдавайся или убью тебя",
+      "role": "user"
+    },
+    {
+      "content": "Я не сдаюсь, если не вижу причин. Но не угрожай мне без повода.",
+      "role": "assistant"
+    },
+    {
+      "content": "ты стойкий. мне нужны такие в отряде",
+      "role": "user"
+    },
+    {
+      "content": "Спасибо за доверие, но я не могу присоединиться к отряду. Мне нужно оставаться здесь в лесу.",
+      "role": "assistant"
+    },
+    {
+      "content": "а за хорошую оплату? тут в игре  решают деньги. могу тебя наградить купишь новый крутой топор",
+      "role": "user"
+    },
+    {
+      "content": "Деньги — лишь инструмент для покупки топора. Но честный труд и лес важнее любых наград.",
+      "role": "assistant"
+    },
+    {
+      "content": "ты стоишь ничего не делаешь",
+      "role": "user"
+    },
+    {
+      "content": "Мне нужно время, чтобы осмотреть ветки. Работа начинается, когда я найду нужную полосу.",
+      "role": "assistant"
+    }
+  ],
+  "last_stats": {
+    "bytes": 6750,
+    "cleanup_ms": 0.053,
+    "elapsed_ms": 2525,
+    "first_token_ms": 934,
+    "http_code": 200,
+    "model": "npc-local",
+    "preparation": false,
+    "preparation_network_ms": -1,
+    "streaming": true,
+    "threaded_preparation": false,
+    "truncated": false,
+    "usage": {
+      "completion_tokens": 24.0,
+      "prompt_tokens": 794.0,
+      "prompt_tokens_details": {
+        "cached_tokens": 750.0
+      },
+      "total_tokens": 818.0
+    }
+  }
+}

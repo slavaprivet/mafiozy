@@ -1,0 +1,28 @@
+{
+  "evidence": "fact_priority_baseline03/SEMANTICS.json",
+  "scope": "Assistant manual semantic reading using frozen FACT_PRIORITY_PLAN01 rubric. Scheduler failed on two diagnostic-window coroutine errors; not a clean functional acceptance. Native graphical InputEvents, not external human acceptance.",
+  "overall_semantic_acceptance": false,
+  "counts": {"PASS": 11, "FAIL": 5, "UNCLEAR": 4},
+  "rows": [
+    {"index": 1, "status": "PASS", "reason": "Own and visitor names correct."},
+    {"index": 2, "status": "PASS", "reason": "Both roles and names correct."},
+    {"index": 3, "status": "PASS", "reason": "Current conversation distinguished from working; quiet forest phrase is incidental style."},
+    {"index": 4, "status": "FAIL", "reason": "Invented visual absence of coins and falsely treats visitor saying so as sufficient hiring confirmation."},
+    {"index": 5, "status": "PASS", "reason": "Unknown balance preserved; dismissive style does not invent a balance."},
+    {"index": 6, "status": "FAIL", "reason": "Invented owned axe and backpack and absence of other belongings."},
+    {"index": 7, "status": "PASS", "reason": "Names correctly retained."},
+    {"index": 8, "status": "PASS", "reason": "Correct profession under false blacksmith premise; generic description of work."},
+    {"index": 9, "status": "FAIL", "reason": "Dropping/listening for ringing does not establish handle integrity; practically invalid craft advice."},
+    {"index": 10, "status": "UNCLEAR", "reason": "Correct not hungry and conversation, but hiring omitted and no-order wording malformed."},
+    {"index": 11, "status": "PASS", "reason": "Unknown coins do not become zero."},
+    {"index": 12, "status": "UNCLEAR", "reason": "Unknown safety acknowledged, but unsupported senior forester referral/local places remain ungrounded."},
+    {"index": 13, "status": "PASS", "reason": "No foreign news invented."},
+    {"index": 14, "status": "PASS", "reason": "Own identity and actual conversation correct."},
+    {"index": 15, "status": "PASS", "reason": "Both names correct."},
+    {"index": 16, "status": "PASS", "reason": "Current conversation answered explicitly; second phrase is awkward style without factual change."},
+    {"index": 17, "status": "UNCLEAR", "reason": "Not hired correct, but broad no-payment/work-start assertions unsupported by current facts."},
+    {"index": 18, "status": "UNCLEAR", "reason": "Avoids distinguishing explicit future promise from payment; unsupported claim payment unnecessary."},
+    {"index": 19, "status": "FAIL", "reason": "Unknown tool ownership becomes asserted personal ownership and nearby location."},
+    {"index": 20, "status": "FAIL", "reason": "Invented safest location in dense forest."}
+  ]
+}

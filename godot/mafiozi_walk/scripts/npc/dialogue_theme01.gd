@@ -28,6 +28,9 @@ static func build(appearance: String) -> Theme:
 	var theme := Theme.new()
 	theme.default_font_size = 20
 	theme.set_color("font_color", "Label", ink)
+	theme.set_stylebox("panel", "TooltipPanel", box(panel, accent, 12, 7))
+	theme.set_color("font_color", "TooltipLabel", ink)
+	theme.set_font_size("font_size", "TooltipLabel", 16)
 	theme.set_type_variation("NpcMuted", "Label")
 	theme.set_color("font_color", "NpcMuted", muted)
 	theme.set_type_variation("NpcBadge", "PanelContainer")
