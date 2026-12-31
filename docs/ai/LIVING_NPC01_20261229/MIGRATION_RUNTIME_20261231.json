@@ -1,0 +1,7 @@
+{
+  "scope": "Fresh inventory for new chat migration; historical runtime records are not liveness evidence.",
+  "native_processes": [],
+  "observed_utc": "2026-12-31T15:13:58.0902203Z",
+  "health": null,
+  "health_status": "unavailable"
+}

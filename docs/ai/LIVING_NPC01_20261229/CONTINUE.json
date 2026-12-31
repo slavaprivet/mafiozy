@@ -1,14 +1,14 @@
 {
   "status": "stage1_in_progress_opening_movement_fix_verified",
   "goal_status": "active; full sandbox incomplete",
-  "updated_utc": "2026-12-31T12:43:55.178397+00:00",
+  "updated_utc": "2026-12-31T15:14:58.223856+00:00",
   "source": "D:\\MafioziCombat31\\living_npc01_20261229",
   "branch": "codex/living-npc-chat01-20261229",
   "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
   "source_checkpoint": "9145acc9fad50686a163fdf9710622edac59ec6a",
   "authoritative_handoff": "HANDOFF_20261231_OPENING.md",
-  "user_scope": "Stage1 only. Full ten-stage goal preserved. DeepSeek disabled. No subagents. No later stages until stable gate and scope agreement.",
-  "active_model": "Normal4B Vulkan24/b128/ctx4096/threads4, PID1116, supervisor35054 waiting actual server; CANCEL_FINAL_RUNTIME01.json. Always revalidate fresh inventory before action.",
+  "user_scope": "Stage1 only; full ten-stage goal preserved. User explicitly re-enabled ongoing DeepSeek help and requested a NEW chat with same full goal. DEEPSEEK_POLICY_20261231.md overrides older disabled statements. No later stages until stable gate/scope agreement.",
+  "active_model": "Fresh migration inventory: no native Godot/llama-server, health unavailable; runtime record historical. Start normal installed model before actual tests; see MIGRATION_RUNTIME_20261231.json.",
   "graphical_jobs": "All terminal/collected. Baseline12051, fixed84441 and repeat75025 completed. Resource21188 completed/collected. Prior model supervisors61544/28899 terminal/collected. No active Godot seen at final inventory.",
   "verified": {
     "baseline": "cancel_context01:120.151146s,48PASS,7 replies,stderr0; exact movement-only prep/real system mismatch; first11411ms/full12881ms/cached0",
@@ -31,5 +31,19 @@
     "RUN_STAGE1_RU.md"
   ],
   "qa_note": "Generic lifecycle turns store mutable stats references; new diagnostic CANCEL_CONTEXT rows copy stats, and IMMEDIATE_FIRST separately copies first stats. Use these for latency evidence. No generic fixture edit in this iteration.",
-  "preserve": "Desktop branch and foreign WIP, production, all other windows. No push/merge/deletion. All edits isolated D worktree. Future Godot only scheduler."
+  "preserve": "Desktop branch and foreign WIP, production, all other windows. No push/merge/deletion. All edits isolated D worktree. Future Godot only scheduler.",
+  "deepseek": {
+    "enabled": true,
+    "user_authorization": "Latest direct user request: balance topped up, use continuously for development assistance",
+    "client": "C:/Users/\u0421\u043b\u0430\u0432\u0430/.codex/deepseek/ask.ps1",
+    "model": "deepseek-flash",
+    "policy": "DEEPSEEK_POLICY_20261231.md",
+    "first_resumed_consultation": "Session55062 terminal exit0/collected. Reply and usage saved, advice read but not implemented/tested; see DEEPSEEK_RESUME_REVIEW_20261231.json."
+  },
+  "migration": {
+    "state": "Prepared transfer to new main chat; full goal must be created there. Old goal usageLimited, not complete. Latest authority MIGRATION_20261231.md.",
+    "full_goal_file": "FULL_GOAL_TRANSFER_20261231.json",
+    "old_goal_status": "usageLimited, not complete; new thread must create full goal per explicit user request",
+    "handoff": "MIGRATION_20261231.md"
+  }
 }
