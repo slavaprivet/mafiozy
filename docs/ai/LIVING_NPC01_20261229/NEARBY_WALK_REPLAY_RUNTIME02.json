@@ -1,0 +1,23 @@
+{
+  "scope": "Fresh normal4B process before corrected true first-walk replay; failed first test kept raw. No earlier request submitted to this new process.",
+  "actual_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "record": {
+    "context": 4096,
+    "trial_larger": false,
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "gpu_layers": 24,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "batch_threads": 6,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "microbatch_tokens": 128,
+    "pid": 6896,
+    "test_slot_maintenance": false,
+    "started_utc": "2026-12-31T10:45:10.464786Z",
+    "cache_ram_mib": 256,
+    "batch_tokens": 128,
+    "threads": 4,
+    "backend": "vulkan"
+  },
+  "observed_utc": "2026-12-31T10:45:14.2552276Z"
+}

@@ -77,6 +77,7 @@ func run() -> void:
 		print("NPC_CHAT01_SETUP_FAILED component missing (use --npc-chat=1)")
 		quit(1)
 		return
+	await before_initial_open(actor, player)
 	var press := InputEventKey.new()
 	press.keycode = KEY_E
 	press.physical_keycode = KEY_E
@@ -176,6 +177,11 @@ func record_world_health(now: int) -> void:
 	world_health_events.append(row)
 	previous_health = health.duplicate()
 	print("NPC_CHAT01_WORLD_HEALTH ", JSON.stringify(row))
+
+
+func before_initial_open(_actor: CharacterBody3D, _player: CharacterBody3D) -> void:
+	# Specialized QA can exercise the first physical approach before any chat E.
+	await process_frame
 
 
 func write_json(filename: String, data: Dictionary) -> void:

@@ -1,0 +1,10 @@
+{
+  "scope": "Raw normal-profile300s run,53 functional checks PASS, startup speed NOT accepted",
+  "evidence": "nearby_walk_lifecycle02/NATIVE_APPROACH.json",
+  "first_ms": 6871,
+  "full_ms": 8890,
+  "observed_problem": "Install-time preparation started at14015ms, then finished with HTTP0 connection error at24720ms across scene construction. No final one-token preparation succeeded before first E. Normal fallback reply worked but remained slow.",
+  "fix": "Do not change tested transport. Schedule the one initial preparation from the first scene-ready process tick, independently of distance, before approaching NPC. This avoids starting a connection inside the blocked construction interval. Keep nearby fallback/debounce for other eligible contexts.",
+  "raw_source": "NEARBY_V3_CONVERSATION_SOURCE.txt",
+  "semantic": "Genuine first reply falsely claimed recent chopping; no semantic acceptance."
+}

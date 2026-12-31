@@ -1,0 +1,45 @@
+{
+  "scope": "Measured resource samples filtered to exact owned GUI child PID per run. Whole logs can also include loading/idle/post-child phases. No general FPS acceptance.",
+  "runs": [
+    {
+      "file": "NEARBY_RESOURCES01.jsonl",
+      "run": "nearby_latency_ui01_run",
+      "gui_pid": 11512,
+      "total_samples": 36,
+      "gui_samples": 33,
+      "min_free_ram_kib": 2593316,
+      "peak_gpu_mib": 3454,
+      "child_passed": true
+    },
+    {
+      "file": "NEARBY_RESOURCES02.jsonl",
+      "run": "nearby_latency_ui02_run",
+      "gui_pid": 10736,
+      "total_samples": 36,
+      "gui_samples": 32,
+      "min_free_ram_kib": 2712860,
+      "peak_gpu_mib": 3491,
+      "child_passed": true
+    },
+    {
+      "file": "NEARBY_WALK_RESOURCES01.jsonl",
+      "run": "nearby_walk_lifecycle01_run",
+      "gui_pid": 12132,
+      "total_samples": 24,
+      "gui_samples": 3,
+      "min_free_ram_kib": 2884236,
+      "peak_gpu_mib": 3456,
+      "child_passed": false
+    },
+    {
+      "file": "NEARBY_WALK_RESOURCES02.jsonl",
+      "run": "nearby_walk_lifecycle02_run",
+      "gui_pid": 22228,
+      "total_samples": 42,
+      "gui_samples": 33,
+      "min_free_ram_kib": 2082208,
+      "peak_gpu_mib": 3455,
+      "child_passed": true
+    }
+  ]
+}

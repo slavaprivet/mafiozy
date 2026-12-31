@@ -1,0 +1,158 @@
+{
+  "approach": {
+    "distance_to_actor_m": 2.04377818107605,
+    "elapsed_ms": 5188,
+    "end": "(-179.417, 0.000492, 986.6722)",
+    "moved_m": 20.3257160186768,
+    "preparation_id_before_E": 0,
+    "prepared_before_E": false,
+    "start": "(-180.0, 0.146, 1006.989)",
+    "walk_max_process_frame_ms": 27.2,
+    "walk_p95_process_frame_ms": 13.981,
+    "walk_process_frames": 650
+  },
+  "events": [
+    {
+      "data": {},
+      "kind": "installed",
+      "ms": 14014
+    },
+    {
+      "data": {
+        "id": 1,
+        "origin": "scene_load_opening_context",
+        "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "kind": "preparation_started",
+      "ms": 14015
+    },
+    {
+      "data": {
+        "failure": "Локальная модель недоступна. Запусти start_npc_model01.ps1 и повтори отправку.",
+        "id": 1,
+        "origin": "scene_load_opening_context",
+        "stats": {
+          "bytes": 0,
+          "elapsed_ms": 10706,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": true,
+          "streaming": false,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 24720
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 33681
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 33692
+    },
+    {
+      "data": {
+        "id": 2,
+        "origin": "open",
+        "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "kind": "preparation_started",
+      "ms": 33693
+    },
+    {
+      "data": {
+        "failure": "Запрос отменён.",
+        "id": 2,
+        "origin": "open",
+        "stats": {
+          "bytes": 0,
+          "elapsed_ms": 1376,
+          "first_token_ms": -1,
+          "http_code": 200,
+          "model": "unknown",
+          "preparation": true,
+          "streaming": true,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 35068
+    },
+    {
+      "data": {
+        "id": 3
+      },
+      "kind": "request_started",
+      "ms": 35069
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 3,
+        "stats": {
+          "bytes": 8445,
+          "elapsed_ms": 8890,
+          "first_token_ms": 6871,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "streaming": true,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 31.0,
+            "prompt_tokens": 463.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 256.0
+            },
+            "total_tokens": 494.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 43958
+    }
+  ],
+  "reply": "Я Мирослав, лесоруб из этого поселения.\nТолько что закончил рубить дрова, пока ты спрашиваешь.",
+  "reply_ok": true,
+  "scope": "Before the observer's first E: actual movement from22m using existing controller physics, forward action and scripted camera heading. Initial placement only; no final teleport, invulnerability or supplied answer. Normal model profile, cache not explicitly erased: not an isolated cold-prefix timing control. Followed by independent legacy lifecycle fixture.",
+  "state_before_typing": {
+    "голоден": false,
+    "жив": true,
+    "занятие": "Лесоруб",
+    "занятие сейчас": "разговаривает с собеседником",
+    "здоровье": 100.0,
+    "имя": "Мирослав",
+    "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+    "нанят": false,
+    "перемещение сейчас": "стоит на месте",
+    "приказ": null,
+    "состояние": "не нанят"
+  },
+  "stats": {
+    "bytes": 8445,
+    "elapsed_ms": 8890,
+    "first_token_ms": 6871,
+    "http_code": 200,
+    "model": "npc-local",
+    "preparation": false,
+    "streaming": true,
+    "truncated": false,
+    "usage": {
+      "completion_tokens": 31.0,
+      "prompt_tokens": 463.0,
+      "prompt_tokens_details": {
+        "cached_tokens": 256.0
+      },
+      "total_tokens": 494.0
+    }
+  }
+}

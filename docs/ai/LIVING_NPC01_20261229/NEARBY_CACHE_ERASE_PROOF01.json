@@ -1,0 +1,101 @@
+{
+  "scope": "Actual test-only cache-maintenance API validation; same one-token query before/after erasure. No game state, replies or health injected.",
+  "first": {
+    "http_code": 200,
+    "elapsed_ms": 6275,
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "length",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "З"
+          }
+        }
+      ],
+      "created": 1798713048,
+      "model": "npc-local",
+      "system_fingerprint": "b13368-7b923e60a",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 1,
+        "prompt_tokens": 473,
+        "total_tokens": 474,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-bnRzuQevZsEAlzJvG3QWM9et5ApRoMSm",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 473,
+        "prompt_ms": 6218.033,
+        "prompt_per_token_ms": 13.14594714587738,
+        "prompt_per_second": 76.0690720039601,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      }
+    }
+  },
+  "erase": {
+    "http_code": 200,
+    "elapsed_ms": 8,
+    "response": {
+      "id_slot": 0,
+      "n_erased": 473
+    }
+  },
+  "after_erase": {
+    "http_code": 200,
+    "elapsed_ms": 5909,
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "length",
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "Пр"
+          }
+        }
+      ],
+      "created": 1798713054,
+      "model": "npc-local",
+      "system_fingerprint": "b13368-7b923e60a",
+      "object": "chat.completion",
+      "usage": {
+        "completion_tokens": 1,
+        "prompt_tokens": 473,
+        "total_tokens": 474,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "id": "chatcmpl-K4DqUPcf0siSCjcFPiL4hc6VNyRRTmNR",
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 473,
+        "prompt_ms": 5887.544,
+        "prompt_per_token_ms": 12.447238900634249,
+        "prompt_per_second": 80.33910234895909,
+        "predicted_n": 1,
+        "predicted_ms": 0.001,
+        "predicted_per_token_ms": 0.0,
+        "predicted_per_second": 0.0
+      }
+    }
+  },
+  "final_erase": {
+    "http_code": 200,
+    "elapsed_ms": 8,
+    "response": {
+      "id_slot": 0,
+      "n_erased": 473
+    }
+  },
+  "passed": true,
+  "reference": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b13368/tools/server/README.md"
+}

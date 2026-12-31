@@ -1,0 +1,88 @@
+{
+  "events": [
+    {
+      "data": {},
+      "kind": "installed",
+      "ms": 89118
+    },
+    {
+      "data": {
+        "id": 15,
+        "origin": "scene_load_opening_context",
+        "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "kind": "preparation_started",
+      "ms": 89119
+    },
+    {
+      "data": {
+        "failure": "Локальная модель недоступна. Запусти start_npc_model01.ps1 и повтори отправку.",
+        "id": 15,
+        "origin": "scene_load_opening_context",
+        "stats": {
+          "bytes": 0,
+          "elapsed_ms": 8268,
+          "first_token_ms": -1,
+          "http_code": 0,
+          "model": "unknown",
+          "preparation": true,
+          "streaming": false,
+          "truncated": false,
+          "usage": {}
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 97386
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 100949
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 100959
+    },
+    {
+      "data": {
+        "id": 16,
+        "origin": "open",
+        "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "kind": "preparation_started",
+      "ms": 100960
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 16,
+        "origin": "open",
+        "stats": {
+          "bytes": 1276,
+          "elapsed_ms": 607,
+          "first_token_ms": 592,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": true,
+          "streaming": true,
+          "truncated": true,
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 463.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 447.0
+            },
+            "total_tokens": 464.0
+          }
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 101566
+    }
+  ],
+  "history": [],
+  "status": "Напиши сообщение Мирославу · локальная модель готова."
+}

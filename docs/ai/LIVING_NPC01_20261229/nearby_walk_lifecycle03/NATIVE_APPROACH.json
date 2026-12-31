@@ -1,0 +1,136 @@
+{
+  "approach": {
+    "distance_to_actor_m": 2.04080200195313,
+    "elapsed_ms": 5376,
+    "end": "(-179.3705, 0.000492, 989.8846)",
+    "moved_m": 21.0658187866211,
+    "preparation_id_before_E": 0,
+    "prepared_before_E": true,
+    "start": "(-180.0, 0.146, 1010.941)",
+    "walk_max_process_frame_ms": 38.463,
+    "walk_p95_process_frame_ms": 21.101,
+    "walk_process_frames": 453
+  },
+  "events": [
+    {
+      "data": {},
+      "kind": "installed",
+      "ms": 13996
+    },
+    {
+      "data": {
+        "id": 1,
+        "origin": "scene_ready_opening_context",
+        "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "kind": "preparation_started",
+      "ms": 24713
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 1,
+        "origin": "scene_ready_opening_context",
+        "stats": {
+          "bytes": 1282,
+          "elapsed_ms": 8535,
+          "first_token_ms": 8531,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": true,
+          "streaming": true,
+          "truncated": true,
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 463.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 464.0
+          }
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 33247
+    },
+    {
+      "data": {
+        "appearance": "dark"
+      },
+      "kind": "appearance_changed",
+      "ms": 33886
+    },
+    {
+      "data": {},
+      "kind": "opened",
+      "ms": 33897
+    },
+    {
+      "data": {
+        "id": 2
+      },
+      "kind": "request_started",
+      "ms": 35177
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 2,
+        "stats": {
+          "bytes": 7171,
+          "elapsed_ms": 2234,
+          "first_token_ms": 453,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": false,
+          "streaming": true,
+          "truncated": false,
+          "usage": {
+            "completion_tokens": 26.0,
+            "prompt_tokens": 463.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 447.0
+            },
+            "total_tokens": 489.0
+          }
+        }
+      },
+      "kind": "request_finished",
+      "ms": 37409
+    }
+  ],
+  "reply": "Я Мирослав, лесоруб.\nРаботаю здесь, в лесу, пока не устану.",
+  "reply_ok": true,
+  "scope": "Before the observer's first E: actual movement from22m using existing controller physics, forward action and scripted camera heading. Initial placement only; no final teleport, invulnerability or supplied answer. Normal model profile, cache not explicitly erased: not an isolated cold-prefix timing control. Followed by independent legacy lifecycle fixture.",
+  "state_before_typing": {
+    "голоден": false,
+    "жив": true,
+    "занятие": "Лесоруб",
+    "занятие сейчас": "разговаривает с собеседником",
+    "здоровье": 100.0,
+    "имя": "Мирослав",
+    "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+    "нанят": false,
+    "перемещение сейчас": "стоит на месте",
+    "приказ": null,
+    "состояние": "не нанят"
+  },
+  "stats": {
+    "bytes": 7171,
+    "elapsed_ms": 2234,
+    "first_token_ms": 453,
+    "http_code": 200,
+    "model": "npc-local",
+    "preparation": false,
+    "streaming": true,
+    "truncated": false,
+    "usage": {
+      "completion_tokens": 26.0,
+      "prompt_tokens": 463.0,
+      "prompt_tokens_details": {
+        "cached_tokens": 447.0
+      },
+      "total_tokens": 489.0
+    }
+  }
+}

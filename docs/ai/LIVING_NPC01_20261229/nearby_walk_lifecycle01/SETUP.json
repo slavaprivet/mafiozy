@@ -1,0 +1,20 @@
+{
+  "actor_position": "(-177.9444, 0.000792, 984.3309)",
+  "clearing_setup": true,
+  "duration_planned_seconds": 300.0,
+  "open_via_E": false,
+  "player_position": "(-178.3198, 0.0009, 987.0905)",
+  "scene": "res://scenes/castle.tscn",
+  "setup_scope": "Existing actor/player spatial setup only; no AI disabled, no HP altered",
+  "state": {
+    "голоден": false,
+    "жив": true,
+    "занятие": "Лесоруб",
+    "здоровье": 100.0,
+    "имя": "Мирослав",
+    "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+    "нанят": false,
+    "приказ": null,
+    "состояние": "не нанят"
+  }
+}

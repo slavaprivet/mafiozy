@@ -1,0 +1,88 @@
+{
+  "scope": "Same actual castle and actor. Explicit transient-history resets and actual server slot-cache erasure per trial; model started with test-only maintenance endpoint. NPC/player moved to far clearing; no health/AI/answer injection.8s closed-window wait at12m models preparation opportunity; not an elimination of that work. Immediate-open cases included. Native InputEvents; no human/semantic/FPS acceptance.",
+  "actual_seconds": 300.330048,
+  "checks": 41,
+  "all_functional_pass": true,
+  "all_target_states_equal": true,
+  "same_requested_text": "Представься, пожалуйста.",
+  "rows": [
+    {
+      "trial": {
+        "nearby": false,
+        "wait": 8.0
+      },
+      "first_ms": 11149,
+      "full_ms": 12751,
+      "cache_tokens": 0.0,
+      "reply": "Я Мирослав, лесоруб из этого поселения.\nМой труд и лес — вот моя правда.",
+      "preparation_complete_before_E": false
+    },
+    {
+      "trial": {
+        "nearby": true,
+        "wait": 8.0
+      },
+      "first_ms": 970,
+      "full_ms": 2253,
+      "cache_tokens": 447.0,
+      "reply": "Я Мирослав. Лесоруб, живущий в этом лесу.",
+      "preparation_complete_before_E": false
+    },
+    {
+      "trial": {
+        "nearby": true,
+        "wait": 8.0
+      },
+      "first_ms": 475,
+      "full_ms": 2253,
+      "cache_tokens": 447.0,
+      "reply": "Я Мирослав, лесоруб из этого поселения.\nЗдесь в лесу тихо, и пора бы уже начать рубить.",
+      "preparation_complete_before_E": false
+    },
+    {
+      "trial": {
+        "nearby": true,
+        "wait": 0.0
+      },
+      "first_ms": 7450,
+      "full_ms": 8627,
+      "cache_tokens": 256.0,
+      "reply": "Я Мирослав. Лесоруб, живущий здесь в лесу.",
+      "preparation_complete_before_E": false
+    },
+    {
+      "trial": {
+        "nearby": false,
+        "wait": 0.0
+      },
+      "first_ms": 7464,
+      "full_ms": 9134,
+      "cache_tokens": 256.0,
+      "reply": "Я Мирослав, лесоруб из этого поселения.\nСадись, давай поговорим по делу.",
+      "preparation_complete_before_E": false
+    },
+    {
+      "trial": {
+        "nearby": false,
+        "wait": 0.0
+      },
+      "first_ms": 7551,
+      "full_ms": 9163,
+      "cache_tokens": 256.0,
+      "reply": "Я Мирослав, лесоруб из этого поселения.\nЗдесь я работаю, пока не устану.",
+      "preparation_complete_before_E": false
+    },
+    {
+      "trial": {
+        "nearby": true,
+        "wait": 0.0
+      },
+      "first_ms": 7344,
+      "full_ms": 8378,
+      "cache_tokens": 256.0,
+      "reply": "Я Мирослав, лесоруб. Я здесь, чтобы поговорить.",
+      "preparation_complete_before_E": false
+    }
+  ],
+  "acceptance_scope": "First latency improvement evidence only; normal-profile first controller walk and lifecycle still required. No semantic/FPS acceptance.8s opportunity shifts real work earlier. At most2 samples/condition, not universal timing guarantee."
+}

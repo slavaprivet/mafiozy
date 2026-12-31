@@ -1,0 +1,31 @@
+{
+  "engine": {
+    "build": "official",
+    "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "hex": 263938,
+    "major": 4,
+    "minor": 7,
+    "patch": 2,
+    "status": "stable",
+    "string": "4.7.2-stable (official)",
+    "timestamp": 0
+  },
+  "project": "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk/",
+  "scope": "Selected relevant source files, not a full asset manifest",
+  "selected_source_files": {
+    "D:/MafioziCombat31/living_npc01_20261229/tools/godot/test_npc_nearby_walk_ui01.gd": "b152f47ccbdb5ae918110830041bdf108159156d1b7ceaf4679418076410fa72",
+    "res://project.godot": "386c7db0c88f6a8b93f8d5b50a936bda9e430cbca02776a87b432144881b4db7",
+    "res://scenes/castle.tscn": "d9494e7d83d8a928a327ccbdfbd3cab0ffdd3af25382e1271596b7dbb8a1be80",
+    "res://scripts/enemies/arrow60.gd": "673c412751e6047c50b4bddde5745818d4c2973f66b38382791b5895d0d2a62d",
+    "res://scripts/main.gd": "d81db8d08d3dde26c0d3b6d7528bf81409afe4c5781e639534bf40cdd069985c",
+    "res://scripts/npc/conversation01.gd": "028a09cd8b29a9bba990484cc647d29ef1fb253e5007913bd4e6636d5845b9ec",
+    "res://scripts/npc/dialogue_log01.gd": "e419b5e9c90ce4f6dad5f906a3407aaf3bdb2176043315b3bb7f67a10c9890c2",
+    "res://scripts/npc/dialogue_theme01.gd": "02d5b3889985ce402d66b873b3705ab330d3dcc2fb1299a3476e7c0c171c01e1",
+    "res://scripts/npc/local_model01.gd": "26f08b7a84dfb90f5a9f3ce036eba387db1f7d0722e77116faba6ba53df303a1",
+    "res://scripts/npc/portrait01.gd": "5ad5fed3cda6031aa22291f209dab59bb53dc0c4c0de6f117117aa6c9ee486bf",
+    "res://scripts/preview_player.gd": "b0e284a5fc34687893e79c7cd13918e776b356fe677ddb14c4df5c03f317b239",
+    "res://scripts/tests/observe_npc_chat01.gd": "51cd29994cadd89be6caf3f970348cfc1ce53601d644f9db0c6e6f0431d094cd",
+    "res://scripts/trade/villager60.gd": "0e68279acafb4ace4a0f0b9e8da4f826c6d3ab6e6b201fdc394c768b98652014",
+    "res://scripts/weapons/sword_prototype.gd": "7815b3bd92f1ef38e8ff251117c97ae402cf2168a91bb88e79463d021a3dc8c2"
+  }
+}

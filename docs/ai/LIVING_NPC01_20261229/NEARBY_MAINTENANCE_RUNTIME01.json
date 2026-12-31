@@ -1,0 +1,23 @@
+{
+  "observed_utc": "2026-12-31T10:28:14.1952223Z",
+  "record": {
+    "context": 4096,
+    "trial_larger": false,
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "threads": 4,
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe",
+    "microbatch_tokens": 128,
+    "gpu_layers": 24,
+    "backend": "vulkan",
+    "cache_ram_mib": 256,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "test_slot_maintenance": true,
+    "pid": 9420,
+    "batch_tokens": 128,
+    "started_utc": "2026-12-31T10:28:10.3868501Z",
+    "batch_threads": 6,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf"
+  },
+  "scope": "Temporary API-enabled model profile for explicit cache erasure in QA only; restore normal profile afterward. Inference settings/model unchanged.",
+  "actual_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf"
+}

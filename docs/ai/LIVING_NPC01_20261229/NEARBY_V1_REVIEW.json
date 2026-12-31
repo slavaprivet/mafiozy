@@ -1,0 +1,13 @@
+{
+  "scope": "First actual300s functional run; not final performance acceptance",
+  "status": "functional_pass_performance_not_accepted",
+  "issues": [
+    "No-early-preparation8s control unexpectedly reused447 prompt tokens, so that comparison is contaminated; replace Count-one reset with explicit pinned-server slot erasure.",
+    "Immediate early-preparation case took11790ms first/13966ms full vs7586/9335ms immediate control, different output lengths. No universal speedup accepted.",
+    "Code review identified a possible background restart after immediate explicit Escape: mark explicit close as a background attempt; add closed-range dwell to avoid starting an optional request just before immediate interaction."
+  ],
+  "source_snapshots": [
+    "NEARBY_CANDIDATE_V1_CONVERSATION.txt",
+    "NEARBY_CANDIDATE_V1_FIXTURE.txt"
+  ]
+}

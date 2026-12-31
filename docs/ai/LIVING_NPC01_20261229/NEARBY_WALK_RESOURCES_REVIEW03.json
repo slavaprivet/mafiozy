@@ -1,0 +1,8 @@
+{
+  "scope": "420s resource monitor; GUI metrics filter exact child PID. No general FPS acceptance.",
+  "gui_pid": 16916,
+  "total_samples": 42,
+  "gui_samples": 33,
+  "min_free_ram_kib": 2200396,
+  "peak_gpu_mib": 3494
+}

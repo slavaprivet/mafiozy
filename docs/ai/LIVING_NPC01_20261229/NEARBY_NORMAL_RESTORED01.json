@@ -1,0 +1,26 @@
+{
+  "record": {
+    "cache_ram_mib": 256,
+    "server_sha256": "489ac235aecb3e3778bc2d42dec27d9eb06079cffbd9471a3d20dc97dd68fae2",
+    "microbatch_tokens": 128,
+    "endpoint": "http://127.0.0.1:8086/v1/chat/completions",
+    "trial_larger": false,
+    "pid": 18680,
+    "threads": 4,
+    "batch_tokens": 128,
+    "context": 4096,
+    "batch_threads": 6,
+    "model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+    "gpu_layers": 24,
+    "started_utc": "2026-12-31T10:38:13.8524413Z",
+    "test_slot_maintenance": false,
+    "backend": "vulkan",
+    "server": "D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe"
+  },
+  "actual_model": "D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf",
+  "scope": "Actual restored normal4B GPU24/b128 profile after QA; no test-only maintenance endpoint.",
+  "observed_utc": "2026-12-31T10:38:17.6190217Z",
+  "slot_erase_disabled_http": 501,
+  "native_command": "\"D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe\" -m \"D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf\" --alias npc-local --host 127.0.0.1 --port 8086 -c 4096 -t 4 -tb 6 -ngl 24 -np 1 --no-webui --no-slots --jinja --cache-ram 256 --no-cache-idle-slots -b 128 -ub 128",
+  "verified": true
+}

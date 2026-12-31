@@ -1,4 +1,5 @@
 param([string]$RuntimeRoot = 'D:/KnightLocalAI', [switch]$Restart, [switch]$StopOnly, [switch]$TrialLarger,
+    [switch]$TestSlotMaintenance,
     [ValidateRange(1,8)][int]$Threads = 4,
     [ValidateSet('current','small','balanced','russian','modern','larger')][string]$ModelVariant = 'current',
     [ValidateSet('current','cpu','vulkan')][string]$Backend = 'current',
@@ -105,6 +106,9 @@ if ($listener.Count -gt 0) {
         $live.CommandLine.IndexOf($model, [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
         $live.CommandLine -match "(?:^|\s)-ngl\s+$GpuLayers(?:\s|$)" -and
         $live.CommandLine -match "(?:^|\s)-t\s+$Threads(?:\s|$)"
+    # Test cache erasure must be explicit and cannot silently become normal reuse.
+    $hasSlotMaintenance = $live.CommandLine -match '(?:^|\s)--slot-save-path(?:\s|$)'
+    $matchingTarget = $matchingTarget -and ($hasSlotMaintenance -eq [bool]$TestSlotMaintenance)
     if ($TrialLarger) {
         $matchingTarget = $matchingTarget -and $live.CommandLine -match '(?:^|\s)-b\s+64(?:\s|$)' -and
             $live.CommandLine -match '(?:^|\s)-ub\s+64(?:\s|$)' -and
@@ -135,6 +139,13 @@ if ($StopOnly) { Write-Output 'Recorded owned model server stopped (or was alrea
 $arguments = @('-m', ('"' + $model + '"'), '--alias', 'npc-local', '--host', '127.0.0.1',
     '--port', "$port", '-c', '4096', '-t', "$Threads", '-tb', "$batchThreads", '-ngl', "$GpuLayers", '-np', '1',
     '--no-webui', '--no-slots', '--jinja', '--cache-ram', '256', '--no-cache-idle-slots')
+if ($TestSlotMaintenance) {
+    # Erase-only QA uses the pinned server's slot-action API. No save/restore
+    # requests are issued; normal launches never enable this endpoint.
+    $slotFolder = Join-Path $RuntimeRoot 'qa-slot-maintenance'
+    New-Item -ItemType Directory -Force -Path $slotFolder | Out-Null
+    $arguments += @('--slot-save-path', ('"' + $slotFolder + '"'))
+}
 $batchTokens = $null
 if ([string]$receipt.variant -in @('modern','larger')) {
     # Bound hybrid-model prefill buffers on the user's 16GiB machine.
@@ -153,6 +164,7 @@ $serverProcess.PriorityClass = 'BelowNormal'
     model = $model; threads = $Threads; batch_threads = $batchThreads; cache_ram_mib = 256;
     batch_tokens = $batchTokens; microbatch_tokens = $batchTokens;
     trial_larger = [bool]$TrialLarger;
+    test_slot_maintenance = [bool]$TestSlotMaintenance;
     gpu_layers = $GpuLayers; context = 4096 } |
     ConvertTo-Json | Set-Content -LiteralPath $serverRecordPath -Encoding utf8
 $ready = $false

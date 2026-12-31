@@ -1,0 +1,7 @@
+{
+  "observed_utc": "2026-12-31T10:44:56.4522273Z",
+  "native_command": "\"C:\\Users\\Слава\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\n& tools/godot/monitor_npc01.ps1 -OutputFile D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/NEARBY_WALK_RESOURCES01.jsonl -Seconds 420 -IncludeGpu\"",
+  "reason": "Stop only exact owned resource sampler after its34s child setup failure; preserve partial raw samples. No game/user process stopped.",
+  "pid": 17144,
+  "started_utc": "2026-12-31T10:40:59.5912693Z"
+}

@@ -1,0 +1,67 @@
+{
+  "scope": "Final normal4B real graphical scene; native controller walk BEFORE first E. Not external manual acceptance or full sandbox/FPS/semantic acceptance.",
+  "local_feature_acceptance": true,
+  "observation_seconds": 300.165482,
+  "child_seconds": 336.05610820000584,
+  "checks": 51,
+  "real_reply_count": 7,
+  "first_reply_ms": 2234,
+  "first_token_ms": 453,
+  "walk": {
+    "distance_to_actor_m": 2.04080200195313,
+    "elapsed_ms": 5376,
+    "end": "(-179.3705, 0.000492, 989.8846)",
+    "moved_m": 21.0658187866211,
+    "preparation_id_before_E": 0,
+    "prepared_before_E": true,
+    "start": "(-180.0, 0.146, 1010.941)",
+    "walk_max_process_frame_ms": 38.463,
+    "walk_p95_process_frame_ms": 21.101,
+    "walk_process_frames": 453
+  },
+  "preparation_events": [
+    {
+      "data": {},
+      "kind": "installed",
+      "ms": 13996
+    },
+    {
+      "data": {
+        "id": 1,
+        "origin": "scene_ready_opening_context",
+        "system_sha256": "1cf72b74dfa27f77d0b6aebe6709ee65cbfbefca904bbe71a3eb6e2d4bbaacb0"
+      },
+      "kind": "preparation_started",
+      "ms": 24713
+    },
+    {
+      "data": {
+        "failure": "",
+        "id": 1,
+        "origin": "scene_ready_opening_context",
+        "stats": {
+          "bytes": 1282,
+          "elapsed_ms": 8535,
+          "first_token_ms": 8531,
+          "http_code": 200,
+          "model": "npc-local",
+          "preparation": true,
+          "streaming": true,
+          "truncated": true,
+          "usage": {
+            "completion_tokens": 1.0,
+            "prompt_tokens": 463.0,
+            "prompt_tokens_details": {
+              "cached_tokens": 0.0
+            },
+            "total_tokens": 464.0
+          }
+        }
+      },
+      "kind": "preparation_finished",
+      "ms": 33247
+    }
+  ],
+  "functional_failures": [],
+  "caveat": "8.535s real preparation work shifted before first E. Immediate unprepared cases remain8-9s. Factual dialogue quality remains unaccepted."
+}

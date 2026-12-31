@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "scope": "Actual ordinary reuse refuses test-maintenance profile without restarting, changing record or adopting it.",
+  "record_sha256_unchanged": true,
+  "expected_refusal": "A different model/backend/profile is running; use -Restart for the recorded owned server.",
+  "actual_preserved_pid": 9420,
+  "observed_utc": "2026-12-31T10:38:01.0287845Z"
+}

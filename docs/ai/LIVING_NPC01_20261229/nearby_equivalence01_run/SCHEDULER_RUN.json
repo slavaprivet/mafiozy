@@ -1,0 +1,33 @@
+{
+  "mode": "headless",
+  "performance_accepted": false,
+  "command": [
+    "C:/Users/Слава/AppData/Local/MafioziTools/Godot-4.7.2/Godot_v4.7.2-stable_win64.exe",
+    "--headless",
+    "--path",
+    "D:/MafioziCombat31/living_npc01_20261229/godot/mafiozi_walk",
+    "--script",
+    "D:/MafioziCombat31/living_npc01_20261229/tools/godot/probe_npc_nearby_equivalence01.gd",
+    "--",
+    "--equivalence-out=D:/MafioziCombat31/living_npc01_20261229/docs/ai/LIVING_NPC01_20261229/NEARBY_EQUIVALENCE01.json"
+  ],
+  "passed": false,
+  "lease": {
+    "id": "6d54648eebd74ff8a242ed1a991bc120",
+    "owner": {
+      "pid": 17372,
+      "creation_filetime": "134431860050226824"
+    },
+    "mode": "headless",
+    "project": "d:\\mafiozicombat31\\living_npc01_20261229\\godot\\mafiozi_walk",
+    "access": "read",
+    "children": [],
+    "deadline": 120383.2589356,
+    "queued_at": 120263.2589356,
+    "ticket": 6375,
+    "inventory_before": [],
+    "editor_identities": [],
+    "queue_wait_seconds": 0.4299604999978328
+  },
+  "error": "Child identity drift"
+}

@@ -1,0 +1,7 @@
+{
+  "scope": "Raw first walk run remains FAIL, not300s observation",
+  "evidence": "nearby_walk_lifecycle01_run/SCHEDULER_RUN.json",
+  "reason": "Controller moved17.38m and stopped3.1877m from actor. Existing villager E handler requires<=3.0m, so initialE was rejected and setup quit. Later position2.78m does not retroactively accept E.",
+  "fix": "Walk to2.1m using same native controller, no final teleport or game interaction-radius change. Restart actual normal model for fresh first-chat context before replay.",
+  "source": "NEARBY_WALK_FAILED_FIXTURE01.txt"
+}
