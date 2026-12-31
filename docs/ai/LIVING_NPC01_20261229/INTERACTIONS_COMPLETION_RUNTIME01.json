@@ -1,0 +1,28 @@
+{
+  "observed_utc": "2026-12-31T21:35:45.1790765Z",
+  "registered_children": [],
+  "pending": [],
+  "engine_processes": [
+    {
+      "ProcessId": 17260,
+      "CreationDate": "2027-01-01T00:35:24.835405+03:00",
+      "CommandLine": "\"C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path D:\\MafioziCombat31\\living_npc01_20261229\\godot\\mafiozi_walk --script res://tools/open_world_map_test.gd"
+    },
+    {
+      "ProcessId": 6356,
+      "CreationDate": "2027-01-01T00:35:24.869453+03:00",
+      "CommandLine": "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe --headless --path D:\\MafioziCombat31\\living_npc01_20261229\\godot\\mafiozi_walk --script res://tools/open_world_map_test.gd"
+    }
+  ],
+  "model_process": [
+    {
+      "ProcessId": 2208,
+      "CreationDate": "2026-12-31T18:16:57.282674+03:00",
+      "CommandLine": "\"D:\\KnightLocalAI\\llama-b13368-vulkan\\llama-server.exe\" -m \"D:\\KnightLocalAI\\Qwen3.5-4B-Q4_K_M.gguf\" --alias npc-local --host 127.0.0.1 --port 8086 -c 4096 -t 4 -tb 6 -ngl 24 -np 1 --no-webui --no-slots --jinja --cache-ram 256 --no-cache-idle-slots -b 128 -ub 128"
+    }
+  ],
+  "model_health": {
+    "status": "ok"
+  },
+  "scope": "Read-only completion inventory. Foreign windows/jobs preserved; model left running. No production/push/merge changes."
+}
