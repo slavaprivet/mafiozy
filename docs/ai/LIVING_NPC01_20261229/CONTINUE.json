@@ -1,7 +1,7 @@
 {
-  "status": "npc_latency_icon_verified_authorized_main_publication_ready",
+  "status": "npc_update_published_main_and_manual_review_opened",
   "goal_status": "active; full sandbox incomplete",
-  "updated_utc": "2027-01-01T12:58:07.889821+00:00",
+  "updated_utc": "2027-01-01T13:04:05.692311+00:00",
   "source": "D:/MafioziCombat31/npc_main_review_20270101",
   "branch": "codex/npc-main-20270101",
   "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
@@ -20,7 +20,7 @@
   },
   "change": "open() optional preparation uses existing stationary _opening_preparation_messages() rather than transient _messages_for greeting. submit/current_state/movement/history untouched.",
   "limits": "Full graphical reply times5.693-21.546s across repeats. Warm first-wire speech is faster, full latency and cold prefill NOT solved. No clean globalFPS/global semantic/durable-save/multiplayer acceptance.",
-  "next": "Finish authorized ordinary fast-forward HEAD:main and remote SHA check; open manual -Interactions. Then further latency/prefill work remains within existing NPC scope; no new roadmap stage without agreement.",
+  "next": "Continue measured prefill/full-response latency investigation within current NPC scope; current5.7-21.5second GUI replies remain a limitation. Preserve live manual window, use fresh inventory and scheduler. No new economy/population/durable-memory roadmap stage without agreement.",
   "evidence": [
     "OPENING_CONTEXT_20261231_RU.md",
     "CANCEL_MATCHED_REVIEW02.json",
@@ -74,5 +74,12 @@
     "INTERACTIONS_DELIVERY01.md"
   ],
   "model_runtime_receipt": "INTERACTIONS_RUNTIME_20270101.json; process/health/props observation only, fresh inventory required for current life; no server restart for observation timeouts.",
-  "code_checkpoint": "c4678ff212d7c2f889719f91d3d02075135f331b"
+  "code_checkpoint": "c4678ff212d7c2f889719f91d3d02075135f331b",
+  "publication": {
+    "first_published_sha": "875586dc66dc88757e0f61ffc8a72064876fa145",
+    "remote_main_sha_verified": true,
+    "mode": "ordinary fast-forward HEAD:main; foreign main worktree index/branch/Desktop unchanged",
+    "following_receipt_commit": "documentation only, game sources remain exactly pinned"
+  },
+  "manual_review": "MAIN_OPENED_RESUME02.json; ready E=true,3residents,automatic input disabled,540seconds after setup. Fresh inventory required."
 }

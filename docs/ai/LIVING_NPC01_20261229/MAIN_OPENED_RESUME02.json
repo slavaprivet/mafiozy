@@ -1,0 +1,91 @@
+{
+  "setup": {
+    "actor_position": "(365.9948, 0.000147, 580.0056)",
+    "clearing_setup": false,
+    "duration_planned_seconds": 540.0,
+    "open_via_E": true,
+    "player_position": "(366.0, 0.000783, 582.1)",
+    "scene": "res://scenes/castle.tscn",
+    "setup_scope": "Existing actor/player spatial setup only; no AI disabled, no HP altered",
+    "state": {
+      "голоден": false,
+      "договорённость о движении": "none",
+      "жив": true,
+      "занятие": "Лесоруб",
+      "занятие сейчас": "разговаривает с собеседником",
+      "здоровье": 100.0,
+      "имя": "Мирослав",
+      "личные монеты и имущество": "сведений нет; это не означает нулевой баланс",
+      "нанят": false,
+      "отношение к собеседнику": "Нейтрально",
+      "перемещение сейчас": "стоит на месте",
+      "приказ": null,
+      "раздражение": 0,
+      "состояние": "не нанят"
+    }
+  },
+  "utc": "2027-01-01T13:02:57.5792590Z",
+  "manual": {
+    "residents": [
+      {
+        "position": "(365.9948, 0.000147, 580.0056)",
+        "profile": {
+          "description": "Спокойный, любознательный, осторожный. Ценит честность и свободу, любит лес.",
+          "id": "miroslav_01",
+          "legacy": true,
+          "name": "Мирослав",
+          "traits": [
+            "calm",
+            "curious",
+            "cautious"
+          ]
+        }
+      },
+      {
+        "position": "(373.9505, 0.000835, 581.1443)",
+        "profile": {
+          "description": "Мягкий: говорит вежливо и тепло, даже при отказе. Немногословный: отвечает скупо, обычно одной короткой фразой. Упрямый: держится своего мнения, сопротивляется нажиму; веские доводы всё же могут его убедить.",
+          "id": "resident01:Villager_miner",
+          "legacy": false,
+          "name": "Гордей",
+          "traits": [
+            "gentle",
+            "terse",
+            "stubborn"
+          ]
+        }
+      },
+      {
+        "position": "(384.2324, 0.000901, 579.9944)",
+        "profile": {
+          "description": "Грубый: говорит резко, просто, без морализаторства и философии; может огрызнуться, особенно при хамстве. Немногословный: отвечает скупо, обычно одной короткой фразой. Упрямый: держится своего мнения, сопротивляется нажиму; веские доводы всё же могут его убедить.",
+          "id": "resident01:Villager_warrior",
+          "legacy": false,
+          "name": "Ратмир",
+          "traits": [
+            "blunt",
+            "terse",
+            "stubborn"
+          ]
+        }
+      }
+    ],
+    "scope": "Same existing three residents on actual ground; automatic messages disabled for user exploration. No HP/AI changes."
+  },
+  "scope": "Live user window, automatic input disabled, bounded540seconds after setup. Preserve it; refresh inventory before future process actions.",
+  "publication_candidate": "875586dc66dc88757e0f61ffc8a72064876fa145",
+  "evidence_directory": "manual_20270101T130043937",
+  "publication_status": "Published875586dc to GitHub main, remote SHA matched. Subsequent receipt commit changes documentation only.",
+  "native_processes": [
+    {
+      "ProcessId": 2920,
+      "CreationDate": "2027-01-01T16:00:45.019194+03:00",
+      "Name": "Godot_v4.7.2-stable_win64.exe",
+      "CommandLine": "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe --path D:\\MafioziCombat31\\npc_main_review_20270101\\godot\\mafiozi_walk --script D:\\MafioziCombat31\\npc_main_review_20270101\\tools\\godot\\test_npc_traits_ui01.gd -- --npc-chat=1 --no-open-world --npc-qa-duration=540 --npc-qa-out=D:\\MafioziCombat31\\npc_main_review_20270101\\docs\\ai\\LIVING_NPC01_20261229\\manual_20270101T130043937 --npc-interactions=1 --npc-qa-manual=1"
+    }
+  ],
+  "code_commit": "c4678ff212d7c2f889719f91d3d02075135f331b",
+  "model_health": {
+    "status": "ok"
+  }
+}

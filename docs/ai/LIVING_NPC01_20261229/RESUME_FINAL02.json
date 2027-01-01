@@ -121,7 +121,13 @@
   "remaining_latency_limitation": "Schema order improves warm visible onset only. Full response/cold prefill still variable and not solved; these two GUI runs are repeats of candidate, not matched old/new latency comparison.",
   "cancel_after_visible": "Real native cancellation after7730ms first-visible in03. No state/history effects; partial hidden. Explicit stale-id callbacks ignored; next genuine answer succeeded.",
   "goal_status": "Full original ten-stage sandbox ACTIVE and incomplete; later scope requires agreement.",
-  "publication": "Pending authorized ordinary fast-forward HEAD:main and remote SHA check.",
+  "publication": {
+    "first_published_sha": "875586dc66dc88757e0f61ffc8a72064876fa145",
+    "remote_main_sha_verified": true,
+    "mode": "ordinary fast-forward HEAD:main; foreign main worktree index/branch/Desktop unchanged",
+    "following_receipt_commit": "documentation only, game sources remain exactly pinned"
+  },
   "code_commit": "c4678ff212d7c2f889719f91d3d02075135f331b",
-  "post_commit_selected_hashes_match": true
+  "post_commit_selected_hashes_match": true,
+  "manual_review": "MAIN_OPENED_RESUME02.json; ready E=true,3residents,automatic input disabled,540seconds after setup. Fresh inventory required."
 }
