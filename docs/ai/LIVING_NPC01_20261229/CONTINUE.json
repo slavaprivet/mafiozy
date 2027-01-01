@@ -1,15 +1,15 @@
 {
-  "status": "continued_chat_latency_and_icon_qa_before_authorized_main_publication",
+  "status": "npc_latency_icon_verified_authorized_main_publication_ready",
   "goal_status": "active; full sandbox incomplete",
-  "updated_utc": "2027-01-01T12:49:06.212363+00:00",
+  "updated_utc": "2027-01-01T12:58:07.889821+00:00",
   "source": "D:/MafioziCombat31/npc_main_review_20270101",
   "branch": "codex/npc-main-20270101",
   "base_main": "7e48bc9d6dbcc19c446ebee93c6a2f69317f57f0",
-  "source_checkpoint": "33da0e1212d2b3d35fce4c47a46da305942a1f0e",
+  "source_checkpoint": "c4678ff212d7c2f889719f91d3d02075135f331b",
   "authoritative_handoff": "RESUME_LATENCY02_REVIEW.md",
   "user_scope": "Full goal ACTIVE; latest direct instructions authorize adding the verified NPC update to GitHub main and opening manual review. Latest defects: markedly slower responses and oval attitude icon. Existing follow/stop/social scope preserved, no new economy/population/durable-memory work.",
   "active_model": "Normal real installed4B process verified for this iteration; fresh runtime inventory required. No restart needed for profile changes.",
-  "graphical_jobs": "resume_gui02 completed300.132694s,88/88PASS,11genuine replies,stderr0,21sources stable. resume_gui03 waiting/running through scheduler; fresh status required. Never stop foreign open_world jobs or bypass scheduler.",
+  "graphical_jobs": "All owned automated jobs finished:02=300.132694s/88PASS/11real,03=300.098515s/97PASS/12real,stderr0 each.20common game SHA identical and stable;21pins each includes distinct QAfixture. See RESUME_FINAL02.json. Fresh inventory before manual run.",
   "verified": {
     "baseline": "cancel_context01:120.151146s,48PASS,7 replies,stderr0; exact movement-only prep/real system mismatch; first11411ms/full12881ms/cached0",
     "fixed": "cancel_context02:300.170796s,48PASS,7 replies,stderr0; first521ms/full2091ms/cached447 at same transition",
@@ -19,8 +19,8 @@
     "resources": "32 samples matched by exact child PID+creation: minfree3250252KiB, GPU3422/4096MiB; not fullFPS acceptance"
   },
   "change": "open() optional preparation uses existing stationary _opening_preparation_messages() rather than transient _messages_for greeting. submit/current_state/movement/history untouched.",
-  "limits": "Cold prefill still slow: first actual GUI reply15.988s, subsequent5.825-9.143s in02. Reply-first improves warm wire onset only; no matched GUI speed/FPS/global semantic acceptance. Session-only relations; no durable save/multiplayer acceptance.",
-  "next": "Collect resume_gui03 repeated real graphical300s run including cancellation after first visible text, verify hashes and behavior. After PASS, commit only owned files, fetch and normal fast-forward push HEAD:main, compare remote SHA, open manual -Interactions. Never modify foreign main worktree index/checkout or original living WIP.",
+  "limits": "Full graphical reply times5.693-21.546s across repeats. Warm first-wire speech is faster, full latency and cold prefill NOT solved. No clean globalFPS/global semantic/durable-save/multiplayer acceptance.",
+  "next": "Finish authorized ordinary fast-forward HEAD:main and remote SHA check; open manual -Interactions. Then further latency/prefill work remains within existing NPC scope; no new roadmap stage without agreement.",
   "evidence": [
     "OPENING_CONTEXT_20261231_RU.md",
     "CANCEL_MATCHED_REVIEW02.json",
@@ -39,7 +39,7 @@
     "model": "deepseek-flash",
     "policy": "DEEPSEEK_POLICY_20261231.md",
     "first_resumed_consultation": "Session55062 terminal exit0/collected. Reply and usage saved, advice read but not implemented/tested; see DEEPSEEK_RESUME_REVIEW_20261231.json.",
-    "latest": "DEEPSEEK_RESUME_LATENCY02* read; added real visible-stream cancellation plus explicit stale-id callback rejection checks. Advice verified against production code; not acceptance."
+    "latest": "DEEPSEEK_RESUME_QA02 read and checked. Corrected its reversed ancestor wording: origin/main must be ancestor of publish HEAD. All consultations and usage retained."
   },
   "migration": {
     "state": "Full original objective and latest authorized scope ACTIVE in continuation thread01a2d141-0ec2-78a2-87fe-eeaa5c568c74. Exact receipt CHAT_RESUME_20270101.json; publication worktree attached.",
@@ -74,5 +74,5 @@
     "INTERACTIONS_DELIVERY01.md"
   ],
   "model_runtime_receipt": "INTERACTIONS_RUNTIME_20270101.json; process/health/props observation only, fresh inventory required for current life; no server restart for observation timeouts.",
-  "code_checkpoint": "ce43b748"
+  "code_checkpoint": "c4678ff212d7c2f889719f91d3d02075135f331b"
 }
