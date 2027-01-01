@@ -1,0 +1,5 @@
+{
+  "cancelled_id": 16,
+  "first_visible_ms": 7730,
+  "scope": "Real request cancelled via native UI after first visible words; explicit injected stale-id callbacks only test rejection. Subsequent reply is real local inference."
+}

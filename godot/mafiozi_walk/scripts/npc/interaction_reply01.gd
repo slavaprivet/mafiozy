@@ -17,9 +17,10 @@ static func rules() -> String:
 static func options() -> Dictionary:
 	return {"reply_tokens": 160, "response_format": {"type": "json_schema", "json_schema": {
 		"name": "npc_interaction", "strict": true, "schema": {"type": "object",
-		"properties": {"action": {"type": "string", "enum": ACTIONS}, "tone": {"type": "string", "enum": TONES},
-			"reply": {"type": "string", "minLength": 1, "maxLength": MAX_SPEECH}},
-		"required": ["action", "tone", "reply"], "additionalProperties": false}}}}
+		# Show speech while the envelope streams; effects still require parse_complete.
+		"properties": {"reply": {"type": "string", "minLength": 1, "maxLength": MAX_SPEECH},
+			"tone": {"type": "string", "enum": TONES}, "action": {"type": "string", "enum": ACTIONS}},
+		"required": ["reply", "tone", "action"], "additionalProperties": false}}}}
 
 static func parse_complete(raw: String) -> Dictionary:
 	if raw.length() > MAX_ENVELOPE: return {"ok": false, "error": "envelope_size"}

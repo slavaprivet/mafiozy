@@ -22,6 +22,8 @@ func run() -> void:
 	for i: int in wire.length() + 1:
 		var visible := Reply.visible_reply(wire.left(i))
 		check_case("stream_boundary_%d" % i, speech.begins_with(visible), {"prefix_length": visible.length()})
+		if i < wire.length():
+			check_case("partial_envelope_cannot_commit_%d" % i, not Reply.parse_complete(wire.left(i)).get("ok", false))
 	check_case("complete_visible_speech", Reply.visible_reply(wire) == speech)
 	var escaped := '{"reply":"А\\uD83D\\uDE00Б\\n\\\"да\\\"","tone":"friendly","action":"none"}'
 	for i: int in escaped.length() + 1:

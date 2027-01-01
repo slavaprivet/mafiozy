@@ -1,0 +1,25 @@
+{
+  "selected_source_files": {
+    "D:/MafioziCombat31/npc_main_review_20270101/tools/godot/test_npc_interactions_regression01.gd": "6e56eb8917f76b2be3fe4ba380946393c9cc899c2614ab3698a96abba334d151",
+    "res://project.godot": "386c7db0c88f6a8b93f8d5b50a936bda9e430cbca02776a87b432144881b4db7",
+    "res://scenes/castle.tscn": "d9494e7d83d8a928a327ccbdfbd3cab0ffdd3af25382e1271596b7dbb8a1be80",
+    "res://scripts/enemies/arrow60.gd": "673c412751e6047c50b4bddde5745818d4c2973f66b38382791b5895d0d2a62d",
+    "res://scripts/main.gd": "dc31b6f5745fa703a89dace48eb53432007439944d22c8c3f877ac0f445ed75c",
+    "res://scripts/npc/conversation01.gd": "7e480c2d67975e0b744cc6d10bf4636194b9d22727d3df76cc1e819f30ef544b",
+    "res://scripts/npc/dialogue_log01.gd": "e419b5e9c90ce4f6dad5f906a3407aaf3bdb2176043315b3bb7f67a10c9890c2",
+    "res://scripts/npc/dialogue_theme01.gd": "8e77f5029422ac5ee35ab3366e0ba8e5565cc41d06052be1251a90eceb13d9d5",
+    "res://scripts/npc/interaction_reply01.gd": "14204471eeaf6b3dbf1ee289b4dda32c35b12196cf8e01774a791deac24dc204",
+    "res://scripts/npc/local_model01.gd": "4c798425537908dd13554acd2753ff1c96df56beb2300eba5e9fb4eb9b927d7f",
+    "res://scripts/npc/mood_icon01.gd": "6d248c2f1c684e13332f25dd8ba3044edbb2b49c2add5d399b3e4f8a6874e9cb",
+    "res://scripts/npc/personality01.gd": "2df7d0a97a02b2a65dd27fcf8f236907cb240aa965e9bc64b16afe0381bf92bc",
+    "res://scripts/npc/portrait01.gd": "5ad5fed3cda6031aa22291f209dab59bb53dc0c4c0de6f117117aa6c9ee486bf",
+    "res://scripts/npc/preparation_worker01.gd": "22fd0f6755ceedc757cc9bef05f69b9687adb596519bd9b83895886231034223",
+    "res://scripts/npc/social_state01.gd": "a165d2705b21364157747b2b2c6bb509f7345eb741f4551c9cc837795424afb0",
+    "res://scripts/npc/trait_icon01.gd": "6861e3fd373b9bd18b170e20562d6b04e7e825d62f60d216e6be79ec7d9e9fb8",
+    "res://scripts/preview_player.gd": "b0e284a5fc34687893e79c7cd13918e776b356fe677ddb14c4df5c03f317b239",
+    "res://scripts/quick_controls/day_night_clock.gd": "e4b106166a197776b03ef63884d596b6d6f15d5d13547197bf06bbd3fd785a3a",
+    "res://scripts/tests/observe_npc_chat01.gd": "86ce8ff2cb5bdee2ebd6a8deb19ce1de67bc6a77c1e857f0af8f965e27e2e62f",
+    "res://scripts/trade/villager60.gd": "d7941b4b6e68f2466dfefd50f4e366726d07d8d096b97fe39c5a3138bd2120e5",
+    "res://scripts/weapons/sword_prototype.gd": "7815b3bd92f1ef38e8ff251117c97ae402cf2168a91bb88e79463d021a3dc8c2"
+  }
+}

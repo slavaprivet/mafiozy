@@ -1,0 +1,33 @@
+{
+  "mode": "headless",
+  "performance_accepted": false,
+  "command": [
+    "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe",
+    "--headless",
+    "--path",
+    "godot/mafiozi_walk",
+    "--script",
+    "../../tools/godot/test_interaction_reply01.gd",
+    "--",
+    "--interaction-out=D:/MafioziCombat31/npc_main_review_20270101/docs/ai/LIVING_NPC01_20261229/RESUME_CONTRACT02.json"
+  ],
+  "passed": false,
+  "lease": {
+    "id": "4cff5459c7374cee9fddd3a49967061c",
+    "owner": {
+      "pid": 9304,
+      "creation_filetime": "134432808266602437"
+    },
+    "mode": "headless",
+    "project": "d:\\mafiozicombat31\\npc_main_review_20270101\\godot\\mafiozi_walk",
+    "access": "read",
+    "children": [],
+    "deadline": 82030.213279,
+    "queued_at": 81910.213279,
+    "ticket": 6446,
+    "inventory_before": [],
+    "editor_identities": [],
+    "queue_wait_seconds": 0.44126150000374764
+  },
+  "error": "Not the caller's direct child"
+}

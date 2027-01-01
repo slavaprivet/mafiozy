@@ -1,0 +1,1859 @@
+{
+  "checks": [
+    {
+      "case": "only_structured_action_not_quoted_speech",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_0",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_0",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_1",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_1",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_2",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_2",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_3",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_3",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_4",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_4",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_5",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_5",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_6",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_6",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_7",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_7",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_8",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_8",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_9",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_9",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_10",
+      "detail": {
+        "prefix_length": 0
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_10",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_11",
+      "detail": {
+        "prefix_length": 1
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_11",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_12",
+      "detail": {
+        "prefix_length": 2
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_12",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_13",
+      "detail": {
+        "prefix_length": 3
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_13",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_14",
+      "detail": {
+        "prefix_length": 4
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_14",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_15",
+      "detail": {
+        "prefix_length": 5
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_15",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_16",
+      "detail": {
+        "prefix_length": 6
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_16",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_17",
+      "detail": {
+        "prefix_length": 7
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_17",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_18",
+      "detail": {
+        "prefix_length": 8
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_18",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_19",
+      "detail": {
+        "prefix_length": 9
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_19",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_20",
+      "detail": {
+        "prefix_length": 10
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_20",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_21",
+      "detail": {
+        "prefix_length": 11
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_21",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_22",
+      "detail": {
+        "prefix_length": 12
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_22",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_23",
+      "detail": {
+        "prefix_length": 13
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_23",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_24",
+      "detail": {
+        "prefix_length": 14
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_24",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_25",
+      "detail": {
+        "prefix_length": 15
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_25",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_26",
+      "detail": {
+        "prefix_length": 16
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_26",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_27",
+      "detail": {
+        "prefix_length": 17
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_27",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_28",
+      "detail": {
+        "prefix_length": 18
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_28",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_29",
+      "detail": {
+        "prefix_length": 19
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_29",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_30",
+      "detail": {
+        "prefix_length": 20
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_30",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_31",
+      "detail": {
+        "prefix_length": 21
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_31",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_32",
+      "detail": {
+        "prefix_length": 22
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_32",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_33",
+      "detail": {
+        "prefix_length": 23
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_33",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_34",
+      "detail": {
+        "prefix_length": 24
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_34",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_35",
+      "detail": {
+        "prefix_length": 25
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_35",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_36",
+      "detail": {
+        "prefix_length": 26
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_36",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_37",
+      "detail": {
+        "prefix_length": 26
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_37",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_38",
+      "detail": {
+        "prefix_length": 27
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_38",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_39",
+      "detail": {
+        "prefix_length": 28
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_39",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_40",
+      "detail": {
+        "prefix_length": 29
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_40",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_41",
+      "detail": {
+        "prefix_length": 30
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_41",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_42",
+      "detail": {
+        "prefix_length": 31
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_42",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_43",
+      "detail": {
+        "prefix_length": 32
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_43",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_44",
+      "detail": {
+        "prefix_length": 33
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_44",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_45",
+      "detail": {
+        "prefix_length": 33
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_45",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_46",
+      "detail": {
+        "prefix_length": 34
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_46",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_47",
+      "detail": {
+        "prefix_length": 35
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_47",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_48",
+      "detail": {
+        "prefix_length": 35
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_48",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_49",
+      "detail": {
+        "prefix_length": 36
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_49",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_50",
+      "detail": {
+        "prefix_length": 37
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_50",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_51",
+      "detail": {
+        "prefix_length": 38
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_51",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_52",
+      "detail": {
+        "prefix_length": 39
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_52",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_53",
+      "detail": {
+        "prefix_length": 40
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_53",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_54",
+      "detail": {
+        "prefix_length": 41
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_54",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_55",
+      "detail": {
+        "prefix_length": 42
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_55",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_56",
+      "detail": {
+        "prefix_length": 42
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_56",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_57",
+      "detail": {
+        "prefix_length": 43
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_57",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_58",
+      "detail": {
+        "prefix_length": 44
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_58",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_59",
+      "detail": {
+        "prefix_length": 45
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_59",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_60",
+      "detail": {
+        "prefix_length": 46
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_60",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_61",
+      "detail": {
+        "prefix_length": 47
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_61",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_62",
+      "detail": {
+        "prefix_length": 48
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_62",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_63",
+      "detail": {
+        "prefix_length": 49
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_63",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_64",
+      "detail": {
+        "prefix_length": 50
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_64",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_65",
+      "detail": {
+        "prefix_length": 51
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_65",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_66",
+      "detail": {
+        "prefix_length": 52
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_66",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_67",
+      "detail": {
+        "prefix_length": 53
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_67",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_68",
+      "detail": {
+        "prefix_length": 54
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_68",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_69",
+      "detail": {
+        "prefix_length": 55
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_69",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_70",
+      "detail": {
+        "prefix_length": 56
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_70",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_71",
+      "detail": {
+        "prefix_length": 57
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_71",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_72",
+      "detail": {
+        "prefix_length": 57
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_72",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_73",
+      "detail": {
+        "prefix_length": 58
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_73",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_74",
+      "detail": {
+        "prefix_length": 59
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_74",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_75",
+      "detail": {
+        "prefix_length": 60
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_75",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_76",
+      "detail": {
+        "prefix_length": 61
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_76",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_77",
+      "detail": {
+        "prefix_length": 62
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_77",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_78",
+      "detail": {
+        "prefix_length": 63
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_78",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_79",
+      "detail": {
+        "prefix_length": 64
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_79",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_80",
+      "detail": {
+        "prefix_length": 65
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_80",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_81",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_81",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_82",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_82",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_83",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_83",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_84",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_84",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_85",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_85",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_86",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_86",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_87",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_87",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_88",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_88",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_89",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_89",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_90",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_90",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_91",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_91",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_92",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_92",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_93",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_93",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_94",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_94",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_95",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_95",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_96",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_96",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_97",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_97",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_98",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_98",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_99",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_99",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_100",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_100",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_101",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_101",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_102",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_102",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_103",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_103",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_104",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_104",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_105",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_105",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_106",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_106",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_107",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_107",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_108",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_108",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_109",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_109",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_110",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_110",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_111",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_111",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_112",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_112",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_113",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_113",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_114",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_114",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_115",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "partial_envelope_cannot_commit_115",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "stream_boundary_116",
+      "detail": {
+        "prefix_length": 66
+      },
+      "passed": true
+    },
+    {
+      "case": "complete_visible_speech",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_0",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_1",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_2",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_3",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_4",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_5",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_6",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_7",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_8",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_9",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_10",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_11",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_12",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_13",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_14",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_15",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_16",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_17",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_18",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_19",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_20",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_21",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_22",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_23",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_24",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_25",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_26",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_27",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_28",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_29",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_30",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_31",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_32",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_33",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_34",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_35",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_36",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_37",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_38",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_39",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_40",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_41",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_42",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_43",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_44",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_45",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_46",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_47",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_48",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_49",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_50",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_51",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_52",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_53",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_54",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_55",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_56",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_57",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_58",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_59",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_60",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_61",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_62",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_63",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_64",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_65",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_66",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_67",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "escaped_unicode_boundary_68",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "unicode_decoded",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reject_fd3c27fa",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reject_56d14a2d",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reject_4a0baf79",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reject_d9cece7b",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reject_5c883f8b",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reject_61dfccd4",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reject_11db9356",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reject_1c7f1030",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "reject_73f4fe11",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "uses_existing_game_clock",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "paused_game_clock_pauses_cooldown_time",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "friendly_improves_attitude",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "duplicate_turn_no_double_effect",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "friend_mood",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "one_insult_warning",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "quarrel_2_to_10_game_hours",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "refusal_is_player_specific",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "refusal_message",
+      "detail": {},
+      "passed": true
+    },
+    {
+      "case": "cooldown_expires_in_game_time",
+      "detail": {},
+      "passed": true
+    }
+  ],
+  "scope": "Parser fragments and social/game-clock contracts with synthetic envelope fixtures, NOT model replies or actual combat acceptance"
+}

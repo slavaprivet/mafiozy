@@ -13,13 +13,16 @@ func configure_mood(info: Dictionary) -> void:
 		"furious": explanation = "Ссора: пока не хочет с вами говорить.\nЕщё около %.1f игровых ч." % (ceilf(float(info.get("remaining_hours", 0.0)) * 10.0) / 10.0)
 	tooltip_text = "Отношение к тебе: " + str(info.get("label", "Нейтрально")) + "\n" + explanation
 	custom_minimum_size = Vector2(34, 34)
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_HELP
 	focus_mode = Control.FOCUS_ALL
 	queue_redraw()
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0, size / Vector2(34, 34))
+	var side := minf(size.x, size.y)
+	draw_set_transform((size - Vector2.ONE * side) * 0.5, 0, Vector2.ONE * (side / 34.0))
 	var ink := Color("b9b8a5")
 	if mood in ["friend", "warm"]: ink = Color("73ba84")
 	elif mood == "annoyed": ink = Color("d9ac57")

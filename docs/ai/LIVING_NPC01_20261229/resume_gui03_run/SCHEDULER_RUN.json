@@ -1,0 +1,86 @@
+{
+  "mode": "graphical",
+  "performance_accepted": false,
+  "command": [
+    "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe",
+    "--path",
+    "D:/MafioziCombat31/npc_main_review_20270101/godot/mafiozi_walk",
+    "--script",
+    "D:/MafioziCombat31/npc_main_review_20270101/tools/godot/test_npc_stream_cancel02.gd",
+    "--",
+    "--npc-chat=1",
+    "--npc-interactions=1",
+    "--no-open-world",
+    "--npc-qa-duration=300",
+    "--npc-qa-out=D:/MafioziCombat31/npc_main_review_20270101/docs/ai/LIVING_NPC01_20261229/resume_gui03"
+  ],
+  "passed": true,
+  "lease": {
+    "id": "b81bc5b398f9496b9fbfb13c82f8023f",
+    "owner": {
+      "pid": 4556,
+      "creation_filetime": "134432810881943558"
+    },
+    "mode": "graphical",
+    "project": "d:\\mafiozicombat31\\npc_main_review_20270101\\godot\\mafiozi_walk",
+    "access": "read",
+    "children": [
+      {
+        "pid": 16776,
+        "creation_filetime": "134432813705189039",
+        "command_line": "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe --path D:/MafioziCombat31/npc_main_review_20270101/godot/mafiozi_walk --script D:/MafioziCombat31/npc_main_review_20270101/tools/godot/test_npc_stream_cancel02.gd -- --npc-chat=1 --npc-interactions=1 --no-open-world --npc-qa-duration=300 --npc-qa-out=D:/MafioziCombat31/npc_main_review_20270101/docs/ai/LIVING_NPC01_20261229/resume_gui03",
+        "command": [
+          "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe",
+          "--path",
+          "D:/MafioziCombat31/npc_main_review_20270101/godot/mafiozi_walk",
+          "--script",
+          "D:/MafioziCombat31/npc_main_review_20270101/tools/godot/test_npc_stream_cancel02.gd",
+          "--",
+          "--npc-chat=1",
+          "--npc-interactions=1",
+          "--no-open-world",
+          "--npc-qa-duration=300",
+          "--npc-qa-out=D:/MafioziCombat31/npc_main_review_20270101/docs/ai/LIVING_NPC01_20261229/resume_gui03"
+        ],
+        "executable": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+        "executable_path": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+        "mode": "graphical",
+        "project": "d:\\mafiozicombat31\\npc_main_review_20270101\\godot\\mafiozi_walk"
+      }
+    ],
+    "deadline": 82771.6658998,
+    "queued_at": 82171.6658998,
+    "ticket": 6449,
+    "inventory_before": [],
+    "editor_identities": [],
+    "queue_wait_seconds": 281.7680216000008
+  },
+  "child": {
+    "pid": 16776,
+    "creation_filetime": "134432813705189039",
+    "command_line": "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe --path D:/MafioziCombat31/npc_main_review_20270101/godot/mafiozi_walk --script D:/MafioziCombat31/npc_main_review_20270101/tools/godot/test_npc_stream_cancel02.gd -- --npc-chat=1 --npc-interactions=1 --no-open-world --npc-qa-duration=300 --npc-qa-out=D:/MafioziCombat31/npc_main_review_20270101/docs/ai/LIVING_NPC01_20261229/resume_gui03",
+    "command": [
+      "C:\\Users\\Слава\\AppData\\Local\\MafioziTools\\Godot-4.7.2\\Godot_v4.7.2-stable_win64.exe",
+      "--path",
+      "D:/MafioziCombat31/npc_main_review_20270101/godot/mafiozi_walk",
+      "--script",
+      "D:/MafioziCombat31/npc_main_review_20270101/tools/godot/test_npc_stream_cancel02.gd",
+      "--",
+      "--npc-chat=1",
+      "--npc-interactions=1",
+      "--no-open-world",
+      "--npc-qa-duration=300",
+      "--npc-qa-out=D:/MafioziCombat31/npc_main_review_20270101/docs/ai/LIVING_NPC01_20261229/resume_gui03"
+    ],
+    "executable": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+    "executable_path": "c:\\users\\слава\\appdata\\local\\mafiozitools\\godot-4.7.2\\godot_v4.7.2-stable_win64.exe",
+    "mode": "graphical",
+    "project": "d:\\mafiozicombat31\\npc_main_review_20270101\\godot\\mafiozi_walk"
+  },
+  "exit_code": 0,
+  "elapsed_seconds": 334.4787440999935,
+  "errors": [],
+  "stderr_bytes": 0,
+  "perf_environment_clean": false,
+  "scope": "Child execution only; owner fixture assertions/source pins and performance comparison remain required"
+}

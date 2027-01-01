@@ -1,0 +1,145 @@
+{
+  "elapsed_game_hours": 5.1702504400003,
+  "events": [
+    {
+      "elapsed_hours": 0.0730192833333803,
+      "player": "local_host",
+      "resident": "resident01:Villager_warrior",
+      "result": {
+        "ok": true,
+        "quarrel": false,
+        "refusal_hours": 0,
+        "state": {
+          "anger": 0,
+          "label": "Расположен",
+          "mood": "warm",
+          "rapport": 1,
+          "refusing": false,
+          "remaining_hours": 0.0
+        }
+      },
+      "token": "162403452501:3",
+      "tone": "friendly"
+    },
+    {
+      "elapsed_hours": 0.102932876666721,
+      "player": "local_host",
+      "resident": "resident01:Villager_warrior",
+      "result": {
+        "ok": true,
+        "quarrel": false,
+        "refusal_hours": 0,
+        "state": {
+          "anger": 0,
+          "label": "Дружелюбен",
+          "mood": "friend",
+          "rapport": 2,
+          "refusing": false,
+          "remaining_hours": 0.0
+        }
+      },
+      "token": "162403452501:4",
+      "tone": "friendly"
+    },
+    {
+      "elapsed_hours": 0.128004736666774,
+      "player": "local_host",
+      "resident": "resident01:Villager_warrior",
+      "result": {
+        "ok": true,
+        "quarrel": false,
+        "refusal_hours": 0,
+        "state": {
+          "anger": 0,
+          "label": "Дружелюбен",
+          "mood": "friend",
+          "rapport": 3,
+          "refusing": false,
+          "remaining_hours": 0.0
+        }
+      },
+      "token": "162403452501:5",
+      "tone": "friendly"
+    },
+    {
+      "elapsed_hours": 0.175563503333393,
+      "player": "local_host",
+      "resident": "resident01:Villager_warrior",
+      "result": {
+        "ok": true,
+        "quarrel": false,
+        "refusal_hours": 0,
+        "state": {
+          "anger": 0,
+          "label": "Дружелюбен",
+          "mood": "friend",
+          "rapport": 3,
+          "refusing": false,
+          "remaining_hours": 0.0
+        }
+      },
+      "token": "162403452501:6",
+      "tone": "neutral"
+    },
+    {
+      "elapsed_hours": 0.212379503333466,
+      "player": "local_host",
+      "resident": "resident01:Villager_warrior",
+      "result": {
+        "ok": true,
+        "quarrel": false,
+        "refusal_hours": 0,
+        "state": {
+          "anger": 2,
+          "label": "Раздражён",
+          "mood": "annoyed",
+          "rapport": 2,
+          "refusing": false,
+          "remaining_hours": 0.0
+        }
+      },
+      "token": "162403452501:7",
+      "tone": "hostile"
+    },
+    {
+      "elapsed_hours": 0.235492514444577,
+      "player": "local_host",
+      "resident": "resident01:Villager_warrior",
+      "result": {
+        "ok": true,
+        "quarrel": true,
+        "refusal_hours": 4,
+        "state": {
+          "anger": 3,
+          "label": "Злится",
+          "mood": "furious",
+          "rapport": 1,
+          "refusing": true,
+          "remaining_hours": 4.0
+        }
+      },
+      "token": "162403452501:8",
+      "tone": "threat"
+    },
+    {
+      "elapsed_hours": 5.17011936666697,
+      "player": "local_host",
+      "resident": "resident01:Villager_warrior",
+      "result": {
+        "ok": true,
+        "quarrel": false,
+        "refusal_hours": 0,
+        "state": {
+          "anger": 0,
+          "label": "Дружелюбен",
+          "mood": "friend",
+          "rapport": 2,
+          "refusing": false,
+          "remaining_hours": 0.0
+        }
+      },
+      "token": "162403452501:9",
+      "tone": "friendly"
+    }
+  ]
+}
